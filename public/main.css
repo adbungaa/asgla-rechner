@@ -331,12 +331,15 @@ html .button.save-button:active {
     min-width: 3.2rem;
 }
 
-.entry-row.field.has-addons .control .button.entry-add {
-    border-radius: 0 24px 24px 0 !important;
-}
+/* Ab 961px sitzen Minus und Plus als verbundene Segmentgruppe am Zeilenende. */
+@media screen and (min-width: 961px) {
+    .entry-controls.field.has-addons .control.entry-actions .button.entry-remove {
+        border-radius: 0 !important;
+    }
 
-.entry-row.field.has-addons .control .button.entry-remove {
-    border-radius: 0 !important;
+    .entry-controls.field.has-addons .control.entry-actions .button.entry-add {
+        border-radius: 0 24px 24px 0 !important;
+    }
 }
 
 #qr-camera-reader {
@@ -1507,6 +1510,7 @@ html .button.asgla-vorlage { border: 2px solid #1f5f6e; color: #1f5f6e; backgrou
     .entry-controls .entry-actions {
         order: 2;
         flex: 0 0 auto;
+        gap: 0.5rem;
     }
 
     .entry-controls .entry-actions .button {
