@@ -19249,6 +19249,16 @@ var $author$project$View$Components$showErgebnis = function (model) {
 								$elm$html$Html$text(
 								$author$project$View$Components$nominativMitArtikel(zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(empfaenger) + (' ' + ($author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€ pro Monat.')))))
 							])),
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('ergebnis-disclaimer')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung.')
+							])),
 						hinweisNoetig ? A2(
 						$elm$html$Html$div,
 						_List_fromArray(
@@ -19437,16 +19447,6 @@ var $author$project$View$Components$showErgebnis = function (model) {
 											]))
 									]))
 							]))
-					])),
-				A2(
-				$elm$html$Html$p,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('ergebnis-disclaimer')
-					]),
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung.')
 					])),
 				A2(
 				$elm$html$Html$details,

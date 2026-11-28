@@ -775,6 +775,7 @@ showErgebnis model =
                 ]
             , p [ class "ergebnis-satz" ]
                 [ text (nominativMitArtikel zahler ++ " zahlt " ++ dativMitArtikel empfaenger ++ " " ++ formatEuroRounded zahlbetrag ++ "\u{00A0}€ pro Monat.") ]
+            , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
             , if hinweisNoetig then
                 div [ class "notification is-warning is-light ergebnis-hinweis" ]
                     [ p [] [ text "Hinweis: Das Ergebnis oben beruht auf den berechneten Kostenanteilen. Im Rechenweg können Sie prüfen, ob für einen Elternteil eine ", skriptLink "haftungsanteile" "Begrenzung", text " des Anteils in Betracht kommt, und sie bei Bedarf übernehmen." ]
@@ -829,7 +830,6 @@ showErgebnis model =
                     ]
                 ]
             ]
-        , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
         , details
             (class "ergebnis-details" :: (if detailsOffen then [ attribute "open" "" ] else []))
             [ summary [ class "button is-primary is-outlined ergebnis-details-summary" ]
