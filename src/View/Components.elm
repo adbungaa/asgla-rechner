@@ -129,7 +129,7 @@ viewCheckboxDurchschnittseinkommen model =
                 , span [ class "ml-2" ] [ text "Durchschnitt aus mehreren Monaten berechnen" ]
                 ]
             , p [ class "asgla-help" ]
-                [ text "Nutzen Sie diese Option, wenn das Einkommen schwankt. Sie tragen dann bei den Einkünften mehrere Monate ein und der Rechner bildet den Durchschnitt." ]
+                [ text "Sie tragen dann bei den Einkünften mehrere Monate ein und der Rechner bildet den Durchschnitt." ]
             ]
         ]
 

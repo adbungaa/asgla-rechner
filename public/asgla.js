@@ -20869,7 +20869,7 @@ var $author$project$View$Components$viewCheckboxDurchschnittseinkommen = functio
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text('Nutzen Sie diese Option, wenn das Einkommen schwankt. Sie tragen dann bei den Einkünften mehrere Monate ein und der Rechner bildet den Durchschnitt.')
+								$elm$html$Html$text('Sie tragen dann bei den Einkünften mehrere Monate ein und der Rechner bildet den Durchschnitt.')
 							]))
 					]))
 			]));
