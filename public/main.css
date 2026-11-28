@@ -1907,6 +1907,13 @@ html .ergebnis-details .notification.is-warning.is-light,
 html .ergebnis-details .notification.is-info,
 html .ergebnis-details .notification.is-info.is-light { background-color: var(--asgla-cream); color: var(--asgla-ink); border-left: 4px solid #f9a374; border-radius: 8px; }
 
+/* Defizit-Hinweis hebt sich bewusst rötlicher von den übrigen Creme-Hinweisen ab. */
+html .ergebnis-details .notification.ergebnis-hinweis--deficit {
+    background-color: #fbdcd2;
+    border-left-color: #c95b3f;
+    color: var(--asgla-ink);
+}
+
 /* ---------- Rechenweg: Schritt-Abschnitte & dezente Ergebnissätze ---------- */
 .schritt-abschnitt {
     padding-top: 1.25rem;

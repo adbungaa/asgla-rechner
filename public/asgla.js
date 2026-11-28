@@ -19854,7 +19854,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												$elm$html$Html$div,
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('notification mt-4')
+														$elm$html$Html$Attributes$class('notification mt-4 ergebnis-hinweis--deficit')
 													]),
 												_List_fromArray(
 													[

@@ -963,7 +963,7 @@ showErgebnis model =
                     , if ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0 then
                         div []
                             [ p [ style "color" "#ff0000", class "has-text-centered" ] [ text ("Ungedeckter Kindsbedarf: " ++ formatEuroRounded (ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) ++ "\u{00A0}€") ]
-                            , div [ class "notification mt-4" ]
+                            , div [ class "notification mt-4 ergebnis-hinweis--deficit" ]
                                 [ p []
                                     [ text "Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag."
                                     , case model.vater.selbstbehalt of
