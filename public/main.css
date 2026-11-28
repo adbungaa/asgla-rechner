@@ -1412,9 +1412,9 @@ select:focus-visible,
     box-sizing: border-box;
 }
 
-.entry-row .control.entry-add-control,
-.entry-row .control.entry-remove-control {
+.entry-row .control.entry-actions {
     display: flex;
+    flex-wrap: nowrap;
 }
 
 /* Kind-Tab: "Bereits bezahlt von" bündig auf einer Linie */
@@ -1503,27 +1503,18 @@ html .button.asgla-vorlage { border: 2px solid #1f5f6e; color: #1f5f6e; backgrou
         position: relative;
     }
 
-    .entry-controls .entry-remove-control {
+    .entry-controls .entry-actions {
         order: 2;
         flex: 0 0 auto;
     }
 
-    .entry-controls .entry-remove-control .button {
-        min-width: 44px;
-    }
-
-    .entry-controls .entry-add-control {
-        order: 3;
-        flex: 0 0 auto;
-    }
-
-    .entry-controls .entry-add-control .button {
+    .entry-controls .entry-actions .button {
         min-width: 44px;
         min-height: 44px;
     }
 
     .entry-controls .entry-label {
-        order: 4;
+        order: 3;
         flex: 0 0 100%;
         width: 100% !important;
     }

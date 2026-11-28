@@ -1371,21 +1371,19 @@ viewVorschlagHaftungsanteil model ergebnis elterenteil vorschlag =
 
 viewEntryActionButtons : { isRemovable : Bool, isAtLimit : Bool, onRemove : msg, onAdd : msg } -> List (Html msg)
 viewEntryActionButtons { isRemovable, isAtLimit, onRemove, onAdd } =
-    [ if isRemovable then
-        div [ class "control entry-remove-control" ]
-            [ button
+    [ div [ class "control entry-actions" ]
+        [ if isRemovable then
+            button
                 [ class "button is-light entry-action entry-remove"
                 , onClick onRemove
                 , type_ "button"
                 , attribute "aria-label" "Zeile entfernen"
                 ]
                 [ text "-" ]
-            ]
 
-      else
-        text ""
-    , div [ class "control entry-add-control" ]
-        [ button
+          else
+            text ""
+        , button
             [ class "button is-primary entry-action entry-add"
             , type_ "button"
             , disabled isAtLimit

@@ -21455,15 +21455,15 @@ var $author$project$View$Components$viewEntryActionButtons = function (_v0) {
 	var onAdd = _v0.onAdd;
 	return _List_fromArray(
 		[
-			isRemovable ? A2(
+			A2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('control entry-remove-control')
+					$elm$html$Html$Attributes$class('control entry-actions')
 				]),
 			_List_fromArray(
 				[
-					A2(
+					isRemovable ? A2(
 					$elm$html$Html$button,
 					_List_fromArray(
 						[
@@ -21475,16 +21475,7 @@ var $author$project$View$Components$viewEntryActionButtons = function (_v0) {
 					_List_fromArray(
 						[
 							$elm$html$Html$text('-')
-						]))
-				])) : $elm$html$Html$text(''),
-			A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$class('control entry-add-control')
-				]),
-			_List_fromArray(
-				[
+						])) : $elm$html$Html$text(''),
 					A2(
 					$elm$html$Html$button,
 					_List_fromArray(
