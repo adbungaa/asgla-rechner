@@ -21,6 +21,24 @@ app.ports.getMonthandYear.subscribe(function () {
     });
 });
 
+// Sanft zu einem bereits aufgeklappten Formularabschnitt scrollen und ihn fokussieren.
+app.ports.scrollToElement.subscribe(function (elementId) {
+    requestAnimationFrame(function () {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        element.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "center"
+        });
+
+        if (typeof element.focus === "function") {
+            element.focus({ preventScroll: true });
+        }
+    });
+});
+
 function getFileExtension(fileName) {
     const match = String(fileName || "").match(/\.([^.]+)$/);
     return match ? `.${match[1]}` : "";

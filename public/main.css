@@ -490,6 +490,7 @@ html .button.entry-add:disabled {
     border: 2px solid #69a6b4;
     border-left-width: 8px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    scroll-margin-top: 7rem;
 }
 
 .selbstbehalt-box.is-vater {
@@ -1904,6 +1905,10 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
     background-color: #fbdcd2;
     border-left-color: #c95b3f;
     color: var(--asgla-ink);
+}
+
+.ergebnis-hinweis--deficit .ergebnis-hinweis-aktion {
+    margin-top: 0.75rem;
 }
 
 /* ---------- Rechenweg: Schritt-Abschnitte & dezente Ergebnissätze ---------- */

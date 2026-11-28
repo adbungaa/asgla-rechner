@@ -608,6 +608,52 @@ update msg model =
         OpenSkriptPdf ->
             ( model, openPdfBlob "Skript_ASGLA.pdf" )
 
+        EditSelbstbehalt person ->
+            let
+                zielTab =
+                    case person of
+                        Vater ->
+                            Left
+
+                        Mutter ->
+                            Middle
+
+                elementId =
+                    case person of
+                        Vater ->
+                            "selbstbehalt-vater"
+
+                        Mutter ->
+                            "selbstbehalt-mutter"
+
+                vater =
+                    model.vater
+
+                mutter =
+                    model.mutter
+
+                aktualisierterVater =
+                    if person == Vater then
+                        { vater | showSelbstbehaltOptions = True }
+
+                    else
+                        vater
+
+                aktualisierteMutter =
+                    if person == Mutter then
+                        { mutter | showSelbstbehaltOptions = True }
+
+                    else
+                        mutter
+            in
+            ( { model
+                | activeTab = zielTab
+                , vater = aktualisierterVater
+                , mutter = aktualisierteMutter
+              }
+            , scrollToElement elementId
+            )
+
 
 updateElternDaten : Elternteil -> String -> List StringFieldType -> List StringFieldType -> Selbstbehalt -> Elternteil
 updateElternDaten model haupttaetigkeit weitereEinkuenfte abzugsposten selbstbehalt =
@@ -722,8 +768,9 @@ port startCameraScanner : () -> Cmd msg
 
 port stopCameraScanner : () -> Cmd msg
 
-
 port sendImageForQRDecode : String -> Cmd msg
+
+port scrollToElement : String -> Cmd msg
 
 
 port downloadFile : { name : String, content : String, mimeType : String } -> Cmd msg

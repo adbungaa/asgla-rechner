@@ -475,6 +475,17 @@ selbstbehaltErklaerung typOption =
 
 
 
+selbstbehaltBoxId : Person -> String
+selbstbehaltBoxId person =
+    case person of
+        Vater ->
+            "selbstbehalt-vater"
+
+        Mutter ->
+            "selbstbehalt-mutter"
+
+
+
 -- Selbstbehalt view with radio button
 
 
@@ -528,6 +539,8 @@ viewSelbstbehalt model person =
     in
     div
         [ class ("box mt-5 selbstbehalt-box " ++ personClass)
+        , id (selbstbehaltBoxId person)
+        , attribute "tabindex" "-1"
         ]
         [ div [ class "content" ]
             [ p

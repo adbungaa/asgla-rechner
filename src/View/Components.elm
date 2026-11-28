@@ -977,6 +977,14 @@ showErgebnis model =
                                         _ ->
                                             text " Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob Ergänzen weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen."
                                     ]
+                                , button
+                                    [ class "button is-small ergebnis-hinweis-aktion"
+                                    , type_ "button"
+                                    , onClick (EditSelbstbehalt Mutter)
+                                    ]
+                                    [ span [ class "icon is-small" ] [ i [ class "fas fa-arrow-up", attribute "aria-hidden" "true" ] [] ]
+                                    , span [] [ text "Selbstbehalt der Mutter ändern" ]
+                                    ]
                                 ]
                             ]
 

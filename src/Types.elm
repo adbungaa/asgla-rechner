@@ -277,5 +277,6 @@ type Msg
     | ToggleView AktionToggleViewComponent
     | Export AktionExport
     | OpenSkriptPdf
+    | EditSelbstbehalt Person
     | UpdateHaftungsbetragInput Person String
     | ApplyHaftungsbetraege Float Float HaftungsbetragQuelle

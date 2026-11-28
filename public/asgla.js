@@ -5819,6 +5819,7 @@ var $author$project$Main$subscriptions = function (_v0) {
 };
 var $author$project$Types$ImageFile = {$: 'ImageFile'};
 var $author$project$Types$JsonFile = {$: 'JsonFile'};
+var $author$project$Types$Middle = {$: 'Middle'};
 var $author$project$Types$OnFileRead = function (a) {
 	return {$: 'OnFileRead', a: a};
 };
@@ -16189,6 +16190,7 @@ var $author$project$Main$resetHaftungswerte = function (model) {
 		model,
 		{haftungsbetragMutterInput: '', haftungsbetragMutterSpiegel: $elm$core$Maybe$Nothing, haftungsbetragMutterUebernommen: $elm$core$Maybe$Nothing, haftungsbetragQuelle: $elm$core$Maybe$Nothing, haftungsbetragVaterInput: '', haftungsbetragVaterSpiegel: $elm$core$Maybe$Nothing, haftungsbetragVaterUebernommen: $elm$core$Maybe$Nothing, vorschlagHft: false});
 };
+var $author$project$Main$scrollToElement = _Platform_outgoingPort('scrollToElement', $elm$json$Json$Encode$string);
 var $author$project$Main$sendImageForQRDecode = _Platform_outgoingPort('sendImageForQRDecode', $elm$json$Json$Encode$string);
 var $author$project$Main$startCameraScanner = _Platform_outgoingPort(
 	'startCameraScanner',
@@ -17076,10 +17078,39 @@ var $author$project$Main$update = F2(
 									name: 'Ausgleichsanspruch.png'
 								}));
 				}
-			default:
+			case 'OpenSkriptPdf':
 				return _Utils_Tuple2(
 					model,
 					$author$project$Main$openPdfBlob('Skript_ASGLA.pdf'));
+			default:
+				var person = msg.a;
+				var zielTab = function () {
+					if (person.$ === 'Vater') {
+						return $author$project$Types$Left;
+					} else {
+						return $author$project$Types$Middle;
+					}
+				}();
+				var vater = model.vater;
+				var mutter = model.mutter;
+				var elementId = function () {
+					if (person.$ === 'Vater') {
+						return 'selbstbehalt-vater';
+					} else {
+						return 'selbstbehalt-mutter';
+					}
+				}();
+				var aktualisierterVater = _Utils_eq(person, $author$project$Types$Vater) ? _Utils_update(
+					vater,
+					{showSelbstbehaltOptions: true}) : vater;
+				var aktualisierteMutter = _Utils_eq(person, $author$project$Types$Mutter) ? _Utils_update(
+					mutter,
+					{showSelbstbehaltOptions: true}) : mutter;
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{activeTab: zielTab, mutter: aktualisierteMutter, vater: aktualisierterVater}),
+					$author$project$Main$scrollToElement(elementId));
 		}
 	});
 var $author$project$Types$StopCameraScanner = {$: 'StopCameraScanner'};
@@ -17632,6 +17663,9 @@ var $author$project$View$Components$importFileSection = function (model) {
 			]));
 };
 var $elm$html$Html$section = _VirtualDom_node('section');
+var $author$project$Types$EditSelbstbehalt = function (a) {
+	return {$: 'EditSelbstbehalt', a: a};
+};
 var $author$project$Types$Export = function (a) {
 	return {$: 'Export', a: a};
 };
@@ -19880,6 +19914,42 @@ var $author$project$View$Components$showErgebnis = function (model) {
 																	return $elm$html$Html$text(' Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob Ergänzen weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen.');
 																}
 															}()
+															])),
+														A2(
+														$elm$html$Html$button,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('button is-small ergebnis-hinweis-aktion'),
+																$elm$html$Html$Attributes$type_('button'),
+																$elm$html$Html$Events$onClick(
+																$author$project$Types$EditSelbstbehalt($author$project$Types$Mutter))
+															]),
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$span,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('icon is-small')
+																	]),
+																_List_fromArray(
+																	[
+																		A2(
+																		$elm$html$Html$i,
+																		_List_fromArray(
+																			[
+																				$elm$html$Html$Attributes$class('fas fa-arrow-up'),
+																				A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+																			]),
+																		_List_Nil)
+																	])),
+																A2(
+																$elm$html$Html$span,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Selbstbehalt der Mutter ändern')
+																	]))
 															]))
 													]))
 											])) : $elm$html$Html$text(''),
@@ -21146,7 +21216,6 @@ var $author$project$View$Layout$viewSchritt = F4(
 					A2($elm$html$Html$div, _List_Nil, inhalt)
 				]));
 	});
-var $author$project$Types$Middle = {$: 'Middle'};
 var $author$project$Types$Right = {$: 'Right'};
 var $author$project$Types$Select = function (a) {
 	return {$: 'Select', a: a};
@@ -22070,6 +22139,13 @@ var $author$project$Types$UpdateSelbstbehalt = function (a) {
 	return {$: 'UpdateSelbstbehalt', a: a};
 };
 var $elm$html$Html$Attributes$name = $elm$html$Html$Attributes$stringProperty('name');
+var $author$project$View$Eltern$selbstbehaltBoxId = function (person) {
+	if (person.$ === 'Vater') {
+		return 'selbstbehalt-vater';
+	} else {
+		return 'selbstbehalt-mutter';
+	}
+};
 var $author$project$View$Eltern$selbstbehaltErklaerung = function (typOption) {
 	switch (typOption.$) {
 		case 'Angemessen':
@@ -22169,7 +22245,10 @@ var $author$project$View$Eltern$viewSelbstbehalt = F2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('box mt-5 selbstbehalt-box ' + personClass)
+					$elm$html$Html$Attributes$class('box mt-5 selbstbehalt-box ' + personClass),
+					$elm$html$Html$Attributes$id(
+					$author$project$View$Eltern$selbstbehaltBoxId(person)),
+					A2($elm$html$Html$Attributes$attribute, 'tabindex', '-1')
 				]),
 			_List_fromArray(
 				[
