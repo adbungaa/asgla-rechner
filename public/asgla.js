@@ -21259,12 +21259,18 @@ var $author$project$Types$UpdateElternDaten = F2(
 		return {$: 'UpdateElternDaten', a: a, b: b};
 	});
 var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
-	function (p, haupttaetigkeit) {
+	function (p, modelPerson) {
 		var netto = A2(
 			$elm$core$Maybe$withDefault,
 			0,
-			$author$project$Utils$Format$formatInputToFloat(haupttaetigkeit));
+			$author$project$Utils$Format$formatInputToFloat(modelPerson.haupttaetigkeit));
 		var pauschale = netto * 0.05;
+		var hatPauschale = A2(
+			$elm$core$List$any,
+			function (posten) {
+				return $elm$core$String$trim(posten.bezeichnung) === 'Berufskosten (5 % Pauschale)';
+			},
+			modelPerson.abzugsposten);
 		var hatEinkommen = netto > 0;
 		var pauschaleText = hatEinkommen ? ('5\u00A0% Pauschale (' + ($author$project$Utils$Format$formatEuroRounded(pauschale) + '\u00A0€)')) : '5\u00A0% Pauschale';
 		return A2(
@@ -21348,7 +21354,11 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 								[
 									$elm$html$Html$Attributes$class('button is-small is-light asgla-vorlage'),
 									$elm$html$Html$Attributes$type_('button'),
-									A2($elm$html$Html$Attributes$attribute, 'title', 'Pro gefahrenem Kilometer 0,42 € (bei langen Strecken ab ca. 30 km einfach 0,28 €)'),
+									$elm$html$Html$Attributes$disabled(hatPauschale),
+									A2(
+									$elm$html$Html$Attributes$attribute,
+									'title',
+									hatPauschale ? 'Die 5 %-Pauschale ist bereits angesetzt. Fahrtkosten können dann nicht zusätzlich ausgewählt werden.' : 'Pro gefahrenem Kilometer 0,42 € (bei langen Strecken ab ca. 30 km einfach 0,28 €)'),
 									$elm$html$Html$Events$onClick(
 									A2(
 										$author$project$Types$UpdateElternDaten,
@@ -21383,7 +21393,17 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 											$elm$html$Html$text('Fahrtkosten')
 										]))
 								]))
-						]))
+						])),
+					hatPauschale ? A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('asgla-help')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Fahrtkosten und die 5\u00A0%-Pauschale schließen sich gegenseitig aus.')
+						])) : $elm$html$Html$text('')
 				]));
 	});
 var $author$project$Types$ApplyDurchschnittseinkommen = {$: 'ApplyDurchschnittseinkommen'};
@@ -22630,7 +22650,7 @@ var $author$project$View$Eltern$viewEltern = F2(
 												[
 													$elm$html$Html$text('Nur ausfüllen, wenn es solche Posten gibt. Tragen Sie je Posten den Betrag in Euro und eine Bezeichnung ein, z. B. 120 € für Fahrtkosten.')
 												])),
-											A2($author$project$View$Eltern$viewAbzugsVorlagen, p, modelPerson.haupttaetigkeit),
+											A2($author$project$View$Eltern$viewAbzugsVorlagen, p, modelPerson),
 											A2(
 											$elm$html$Html$div,
 											_List_fromArray(

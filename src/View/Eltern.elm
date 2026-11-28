@@ -10,6 +10,7 @@ import Types
         ( AktionPosten(..)
         , AktionToggleViewComponent(..)
         , AktionUpdateElternDaten(..)
+        , Elternteil
         , Model
         , Msg(..)
         , Person(..)
@@ -63,7 +64,7 @@ viewEltern model p =
                         ]
                     , Html.p [ class "asgla-help asgla-help-top" ]
                         [ text "Nur ausfüllen, wenn es solche Posten gibt. Tragen Sie je Posten den Betrag in Euro und eine Bezeichnung ein, z. B. 120 € für Fahrtkosten." ]
-                    , viewAbzugsVorlagen p modelPerson.haupttaetigkeit
+                    , viewAbzugsVorlagen p modelPerson
                     , div
                         [ class "control" ]
                         (List.indexedMap (viewElternPosten Abzugsposten model p) modelPerson.abzugsposten)
@@ -79,17 +80,22 @@ viewEltern model p =
 -- Vorlagen für Abzüge (Werte laut Skript: 5 % Pauschale, Fahrtkosten 0,42 €/km)
 
 
-viewAbzugsVorlagen : Person -> String -> Html Msg
-viewAbzugsVorlagen p haupttaetigkeit =
+viewAbzugsVorlagen : Person -> Elternteil -> Html Msg
+viewAbzugsVorlagen p modelPerson =
     let
         netto =
-            formatInputToFloat haupttaetigkeit |> Maybe.withDefault 0
+            formatInputToFloat modelPerson.haupttaetigkeit |> Maybe.withDefault 0
 
         pauschale =
             netto * 0.05
 
         hatEinkommen =
             netto > 0
+
+        hatPauschale =
+            List.any
+                (\posten -> String.trim posten.bezeichnung == "Berufskosten (5 % Pauschale)")
+                modelPerson.abzugsposten
 
         pauschaleText =
             if hatEinkommen then
@@ -123,13 +129,26 @@ viewAbzugsVorlagen p haupttaetigkeit =
             , button
                 [ class "button is-small is-light asgla-vorlage"
                 , type_ "button"
-                , attribute "title" "Pro gefahrenem Kilometer 0,42 € (bei langen Strecken ab ca. 30 km einfach 0,28 €)"
+                , disabled hatPauschale
+                , attribute "title"
+                    (if hatPauschale then
+                        "Die 5 %-Pauschale ist bereits angesetzt. Fahrtkosten können dann nicht zusätzlich ausgewählt werden."
+
+                     else
+                        "Pro gefahrenem Kilometer 0,42 € (bei langen Strecken ab ca. 30 km einfach 0,28 €)"
+                    )
                 , onClick (UpdateElternDaten p (ChangePosten (AddAbzugsVorlage "Fahrtkosten (0,42 € je km)" "")))
                 ]
                 [ span [ class "icon is-small" ] [ Html.i [ class "fas fa-car", attribute "aria-hidden" "true" ] [] ]
                 , span [] [ text "Fahrtkosten" ]
                 ]
             ]
+        , if hatPauschale then
+            Html.p [ class "asgla-help" ]
+                [ text "Fahrtkosten und die 5\u{00A0}%-Pauschale schließen sich gegenseitig aus." ]
+
+          else
+            text ""
         ]
 
 
