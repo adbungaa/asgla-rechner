@@ -22151,7 +22151,7 @@ var $author$project$View$Eltern$selbstbehaltErklaerung = function (typOption) {
 		case 'Angemessen':
 			return 'Standard: Dieser Betrag gilt, wenn Sie nichts anderes angeben.';
 		case 'NotwendigErwerbstaetig':
-			return 'Ein niedrigerer Betrag, z. B. bei geringem Einkommen. Mit dem Häkchen darunter gilt er für nicht erwerbstätige Personen.';
+			return 'Ein niedrigerer Betrag, z. B. bei geringem Einkommen. Mit dem Häkchen daneben gilt er für nicht erwerbstätige Personen.';
 		case 'NotwendigNichtErwerbstaetig':
 			return 'Ein niedrigerer Betrag, z. B. bei geringem Einkommen, für nicht erwerbstätige Personen.';
 		default:

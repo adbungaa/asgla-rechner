@@ -465,7 +465,7 @@ selbstbehaltErklaerung typOption =
             "Standard: Dieser Betrag gilt, wenn Sie nichts anderes angeben."
 
         NotwendigErwerbstaetig _ ->
-            "Ein niedrigerer Betrag, z. B. bei geringem Einkommen. Mit dem Häkchen darunter gilt er für nicht erwerbstätige Personen."
+            "Ein niedrigerer Betrag, z. B. bei geringem Einkommen. Mit dem Häkchen daneben gilt er für nicht erwerbstätige Personen."
 
         NotwendigNichtErwerbstaetig _ ->
             "Ein niedrigerer Betrag, z. B. bei geringem Einkommen, für nicht erwerbstätige Personen."
