@@ -18694,6 +18694,25 @@ var $author$project$View$Components$zusatzKachel = A2(
 			$elm$html$Html$text('Anteil an den Kosten des Kindes')
 		]));
 var $author$project$View$Components$showErgebnis = function (model) {
+	var zusatzbedarfGesamt = $elm$core$List$sum(
+		A2(
+			$elm$core$List$map,
+			function (item) {
+				return A2(
+					$elm$core$Maybe$withDefault,
+					0,
+					$author$project$Utils$Format$formatInputToFloat(item.kosten));
+			},
+			model.kind.mehrbedarf)) + $elm$core$List$sum(
+		A2(
+			$elm$core$List$map,
+			function (item) {
+				return A2(
+					$elm$core$Maybe$withDefault,
+					0,
+					$author$project$Utils$Format$formatInputToFloat(item.kosten));
+			},
+			model.kind.sonderbedarf));
 	var viewSchrittKopf = F2(
 		function (nummer, titel) {
 			return A2(
@@ -18763,6 +18782,12 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var sonderbedarfPositionen = A2(
+		$elm$core$List$filter,
+		function (item) {
+			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
+		},
+		model.kind.sonderbedarf);
 	var rowWithLines = F2(
 		function (lines, value) {
 			return A2(
@@ -18835,6 +18860,12 @@ var $author$project$View$Components$showErgebnis = function (model) {
 			return $author$project$Types$Vater;
 		}
 	}();
+	var mehrbedarfPositionen = A2(
+		$elm$core$List$filter,
+		function (item) {
+			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
+		},
+		model.kind.mehrbedarf);
 	var kindergeldBetreuungsanteil = $author$project$Constants$getKindergeld(model.jahr) / 4;
 	var kindEinkuenfteSum = $elm$core$List$sum(
 		A2(
@@ -19119,6 +19150,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var zwischensummeVorKindergeld = ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf + ($author$project$Constants$getKindergeld(model.jahr) / 2);
 	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
 	var deckelungOffen = _Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing) && ((_Utils_cmp(
 		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
@@ -19662,87 +19694,37 @@ var $author$project$View$Components$showErgebnis = function (model) {
 															A2(
 															row,
 															'Zusätzliche Kosten des Kindes',
-															$author$project$Utils$Format$formatEuroRounded(
-																$elm$core$List$sum(
-																	A2(
-																		$elm$core$List$map,
-																		function (item) {
-																			return A2(
-																				$elm$core$Maybe$withDefault,
-																				0,
-																				$author$project$Utils$Format$formatInputToFloat(item.kosten));
-																		},
-																		model.kind.mehrbedarf)) + $elm$core$List$sum(
-																	A2(
-																		$elm$core$List$map,
-																		function (item) {
-																			return A2(
-																				$elm$core$Maybe$withDefault,
-																				0,
-																				$author$project$Utils$Format$formatInputToFloat(item.kosten));
-																		},
-																		model.kind.sonderbedarf))) + '\u00A0€'),
-															A2(
-															row,
-															'davon Mehrbedarf',
-															$author$project$Utils$Format$formatEuroRounded(
-																$elm$core$List$sum(
-																	A2(
-																		$elm$core$List$map,
-																		function (item) {
-																			return A2(
-																				$elm$core$Maybe$withDefault,
-																				0,
-																				$author$project$Utils$Format$formatInputToFloat(item.kosten));
-																		},
-																		model.kind.mehrbedarf))) + '\u00A0€')
+															$author$project$Utils$Format$formatEuroRounded(zusatzbedarfGesamt) + '\u00A0€')
 														]),
 													_Utils_ap(
-														A2(
-															$elm$core$List$map,
-															function (item) {
-																return A2(
-																	row,
-																	'\u00A0\u00A0' + (item.bezeichnung + (' \u00A0\u00A0 (' + (A2(
-																		$elm$core$Maybe$withDefault,
-																		'noch nicht bezahlt',
-																		A2(
-																			$elm$core$Maybe$map,
-																			function (bezahler) {
-																				return 'bezahlt von ' + $author$project$Utils$Format$personToString(bezahler);
-																			},
-																			item.bezahltVon)) + ')'))),
-																	$author$project$Utils$Format$formatEuroRounded(
-																		A2(
-																			$elm$core$Maybe$withDefault,
-																			0,
-																			$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
-															},
+														$elm$core$List$isEmpty(mehrbedarfPositionen) ? _List_Nil : A2(
+															$elm$core$List$cons,
+															A2(row, 'Mehrbedarf', ''),
 															A2(
-																$elm$core$List$filter,
+																$elm$core$List$map,
 																function (item) {
-																	return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-																},
-																model.kind.mehrbedarf)),
-														_Utils_ap(
-															_List_fromArray(
-																[
-																	A2(
-																	row,
-																	'davon Sonderbedarf',
-																	$author$project$Utils$Format$formatEuroRounded(
-																		$elm$core$List$sum(
+																	return A2(
+																		row,
+																		'\u00A0\u00A0' + (item.bezeichnung + (' \u00A0\u00A0 (' + (A2(
+																			$elm$core$Maybe$withDefault,
+																			'noch nicht bezahlt',
 																			A2(
-																				$elm$core$List$map,
-																				function (item) {
-																					return A2(
-																						$elm$core$Maybe$withDefault,
-																						0,
-																						$author$project$Utils$Format$formatInputToFloat(item.kosten));
+																				$elm$core$Maybe$map,
+																				function (bezahler) {
+																					return 'bezahlt von ' + $author$project$Utils$Format$personToString(bezahler);
 																				},
-																				model.kind.sonderbedarf))) + '\u00A0€')
-																]),
-															_Utils_ap(
+																				item.bezahltVon)) + ')'))),
+																		$author$project$Utils$Format$formatEuroRounded(
+																			A2(
+																				$elm$core$Maybe$withDefault,
+																				0,
+																				$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
+																},
+																mehrbedarfPositionen)),
+														_Utils_ap(
+															$elm$core$List$isEmpty(sonderbedarfPositionen) ? _List_Nil : A2(
+																$elm$core$List$cons,
+																A2(row, 'Sonderbedarf', ''),
 																A2(
 																	$elm$core$List$map,
 																	function (item) {
@@ -19763,32 +19745,31 @@ var $author$project$View$Components$showErgebnis = function (model) {
 																					0,
 																					$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
 																	},
-																	A2(
-																		$elm$core$List$filter,
-																		function (item) {
-																			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-																		},
-																		model.kind.sonderbedarf)),
-																_Utils_ap(
-																	(!$elm$core$List$isEmpty(kindEinkuenftePositionen)) ? _List_fromArray(
-																		[
-																			A2(
-																			rowWithLines,
-																			kindEinkuenfteZeilen,
-																			$author$project$Utils$Format$formatEuroRounded(anzurechnendeKindEinkuenfte) + '\u00A0€')
-																		]) : _List_Nil,
-																	_List_fromArray(
-																		[
-																			A2(
-																			row,
-																			'Abzug hälftiges Kindergeld',
-																			$author$project$Utils$Format$formatEuroRounded(
-																				$author$project$Constants$getKindergeld(model.jahr) / 2) + '\u00A0€'),
-																			A2(
-																			row,
-																			'Gesamtbedarf',
-																			$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
-																		])))))))
+																	sonderbedarfPositionen)),
+															_Utils_ap(
+																(!$elm$core$List$isEmpty(kindEinkuenftePositionen)) ? _List_fromArray(
+																	[
+																		A2(
+																		rowWithLines,
+																		kindEinkuenfteZeilen,
+																		$author$project$Utils$Format$formatEuroRounded(anzurechnendeKindEinkuenfte) + '\u00A0€')
+																	]) : _List_Nil,
+																_List_fromArray(
+																	[
+																		A2(
+																		row,
+																		'Zwischensumme vor Abzug des hälftigen Kindergeldes',
+																		$author$project$Utils$Format$formatEuroRounded(zwischensummeVorKindergeld) + '\u00A0€'),
+																		A2(
+																		row,
+																		'Abzug hälftiges Kindergeld',
+																		$author$project$Utils$Format$formatEuroRounded(
+																			$author$project$Constants$getKindergeld(model.jahr) / 2) + '\u00A0€'),
+																		A2(
+																		row,
+																		'Gesamtbedarf',
+																		$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
+																	]))))))
 											]))
 									])),
 								A2(

@@ -587,6 +587,21 @@ showErgebnis model =
                         (formatInputToFloat item.kosten |> Maybe.withDefault 0) /= 0
                     )
 
+        mehrbedarfPositionen =
+            List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.mehrbedarf
+
+        sonderbedarfPositionen =
+            List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.sonderbedarf
+
+        zusatzbedarfGesamt =
+            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.mehrbedarf)
+                + List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.sonderbedarf)
+
+        zwischensummeVorKindergeld =
+            ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf
+                + toFloat (getKindergeld model.jahr)
+                / 2
+
         kindEinkuenfteUeberschrift =
             "Abzug "
                 ++ (if model.kind.alter < 18 then
@@ -880,25 +895,34 @@ showErgebnis model =
                                        )
                                 )
                                 (formatEuroRounded (Maybe.withDefault 0 ergebnis.regelbedarf) ++ "\u{00A0}€")
-                             , row "Zusätzliche Kosten des Kindes" (formatEuroRounded (List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.mehrbedarf) + List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.sonderbedarf)) ++ "\u{00A0}€")
-                             , row "davon Mehrbedarf" (formatEuroRounded (List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.mehrbedarf)) ++ "\u{00A0}€")
+                             , row "Zusätzliche Kosten des Kindes" (formatEuroRounded zusatzbedarfGesamt ++ "\u{00A0}€")
                              ]
-                                -- mehrbedarf list rows
-                                ++ List.map
-                                    (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ " \u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
-                                    (List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.mehrbedarf)
-                                ++ [ row "davon Sonderbedarf" (formatEuroRounded (List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.sonderbedarf)) ++ "\u{00A0}€") ]
-                                -- sonderbedarf list rows
-                                ++ List.map
-                                    (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ "\u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
-                                    (List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.sonderbedarf)
+                                ++ (if List.isEmpty mehrbedarfPositionen then
+                                        []
+
+                                    else
+                                        row "Mehrbedarf" ""
+                                            :: List.map
+                                                (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ " \u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
+                                                mehrbedarfPositionen
+                                   )
+                                ++ (if List.isEmpty sonderbedarfPositionen then
+                                        []
+
+                                    else
+                                        row "Sonderbedarf" ""
+                                            :: List.map
+                                                (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ "\u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
+                                                sonderbedarfPositionen
+                                   )
                                 ++ (if not (List.isEmpty kindEinkuenftePositionen) then
                                         [ rowWithLines kindEinkuenfteZeilen (formatEuroRounded anzurechnendeKindEinkuenfte ++ "\u{00A0}€") ]
 
                                     else
                                         []
                                    )
-                                ++ [ row "Abzug hälftiges Kindergeld" (formatEuroRounded (toFloat (getKindergeld model.jahr) / 2) ++ "\u{00A0}€")
+                                ++ [ row "Zwischensumme vor Abzug des hälftigen Kindergeldes" (formatEuroRounded zwischensummeVorKindergeld ++ "\u{00A0}€")
+                                   , row "Abzug hälftiges Kindergeld" (formatEuroRounded (toFloat (getKindergeld model.jahr) / 2) ++ "\u{00A0}€")
                                    , row "Gesamtbedarf" (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€")
                                    ]
                             )
