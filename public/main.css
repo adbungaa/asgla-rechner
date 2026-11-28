@@ -1915,6 +1915,106 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
     margin-top: 0.75rem;
 }
 
+/* Haftungsbetrag-Hinweise: ein einzelner Hinweis nutzt die volle Breite,
+   bei zwei Hinweisen stehen sie nebeneinander. */
+.asgla-hinweis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+    margin-top: 1rem;
+}
+
+.hhinweis {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+.hhinweis-text,
+.hhinweis-aktionen,
+.hhinweis-form {
+    width: 100%;
+}
+
+.hhinweis-callout-inhalt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.hhinweis-callout-icon {
+    flex: 0 0 auto;
+    margin-top: 0.15rem;
+    color: #565c6b;
+}
+
+.hhinweis-aktionen {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    border: 1px solid #d7dbe4;
+    border-radius: 10px;
+    background-color: #ffffff;
+    padding: 1rem;
+}
+
+.hhinweis-aktionen-titel {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #404654;
+}
+
+.hhinweis-aktionen .button {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+}
+
+.hhinweis-form-inner {
+    box-sizing: border-box;
+    border: 1px solid #d7dbe4;
+    border-radius: 10px;
+    background-color: #f8f9fc;
+    padding: 1rem;
+}
+
+.hhinweis-form-titel {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #404654;
+}
+
+.hhinweis-form-felder {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+.hhinweis-form-felder .field {
+    margin-bottom: 0;
+}
+
+.hhinweis-form-button {
+    width: 100%;
+    margin-top: 0.75rem;
+}
+
+.hhinweis-form-inner .asgla-help {
+    margin-top: 0.6rem;
+}
+
 /* ---------- Rechenweg: Schritt-Abschnitte & dezente Ergebnissätze ---------- */
 .schritt-abschnitt {
     padding-top: 1.25rem;

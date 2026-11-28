@@ -570,6 +570,33 @@ showErgebnis model =
                 , td [ class "has-text-right", style "padding" "0.5rem" ] [ text value ]
                 ]
 
+        row3 label vaterWert mutterWert =
+            tr []
+                [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ] [ text label ]
+                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text vaterWert ]
+                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text mutterWert ]
+                ]
+
+        originalHaftungsbetragVater =
+            formatEuroRounded ergebnis.haftungsbetragVaterVorBegrenzung
+                ++ "\u{00A0}€"
+                ++ (if model.haftungsbetragVaterUebernommen /= Nothing then
+                        " (übernommen)"
+
+                    else
+                        ""
+                   )
+
+        originalHaftungsbetragMutter =
+            formatEuroRounded ergebnis.haftungsbetragMutterVorBegrenzung
+                ++ "\u{00A0}€"
+                ++ (if model.haftungsbetragMutterUebernommen /= Nothing then
+                        " (übernommen)"
+
+                    else
+                        ""
+                   )
+
         kindEinkuenfteSum =
             List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.einkuenfte)
 
@@ -746,6 +773,59 @@ showErgebnis model =
                 && (((model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0) > hoechstbetragVater)
                         || ((model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0) > hoechstbetragMutter)
                    )
+
+        zeigeBegrenzungVater =
+            ergebnis.haftungsbetragVaterVorBegrenzung > ergebnis.haftungsbetragVater
+
+        zeigeBegrenzungMutter =
+            ergebnis.haftungsbetragMutterVorBegrenzung > ergebnis.haftungsbetragMutter
+
+        zeigeHaftungsbetragHinweisVater =
+            (model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0) > hoechstbetragVater
+
+        zeigeHaftungsbetragHinweisMutter =
+            (model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0) > hoechstbetragMutter
+
+        vaterHinweise =
+            if zeigeBegrenzungVater || zeigeHaftungsbetragHinweisVater then
+                [ div []
+                    [ viewBegrenzungHinweis
+                        "Vaters"
+                        ergebnis.haftungsbetragVaterVorBegrenzung
+                        ergebnis.haftungsbetragVater
+                        ergebnis.verteilbarerBetragVater
+                    , if zeigeHaftungsbetragHinweisVater then
+                        viewHHinweisAnteilEltern model ergebnis Vater ergebnis.bereinigtesEinkommenVater ergebnis.haftungsbetragVater ergebnis.haftungsbetragMutter
+
+                      else
+                        text ""
+                    ]
+                ]
+
+            else
+                []
+
+        mutterHinweise =
+            if zeigeBegrenzungMutter || zeigeHaftungsbetragHinweisMutter then
+                [ div []
+                    [ viewBegrenzungHinweis
+                        "Mutters"
+                        ergebnis.haftungsbetragMutterVorBegrenzung
+                        ergebnis.haftungsbetragMutter
+                        ergebnis.verteilbarerBetragMutter
+                    , if zeigeHaftungsbetragHinweisMutter then
+                        viewHHinweisAnteilEltern model ergebnis Mutter ergebnis.bereinigtesEinkommenMutter ergebnis.haftungsbetragVater ergebnis.haftungsbetragMutter
+
+                      else
+                        text ""
+                    ]
+                ]
+
+            else
+                []
+
+        hinweise =
+            vaterHinweise ++ mutterHinweise
 
         hinweisNoetig =
             ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0
@@ -930,36 +1010,32 @@ showErgebnis model =
                     ]
                 , div [ class "schritt-abschnitt" ]
                     [ viewSchrittKopf "3" "Kostenanteile & Ausgleich vor Kindergeldverrechnung"
-                    , div [ class "schritt-fazit mt-0 mb-4" ]
-                        [ viewFazitZeile "Anteil Vater am Gesamtbedarf" (formatEuroRounded ergebnis.haftungsbetragVater ++ "\u{00A0}€")
-                        , viewFazitZeile "Anteil Mutter am Gesamtbedarf" (formatEuroRounded ergebnis.haftungsbetragMutter ++ "\u{00A0}€")
-                        ]
-                    , div [ class "columns is-variable is-3" ]
-                        [ div [ class "column" ]
-                            [ viewBegrenzungHinweis
-                                "Vaters"
-                                ergebnis.haftungsbetragVaterVorBegrenzung
-                                ergebnis.haftungsbetragVater
-                                ergebnis.verteilbarerBetragVater
-                            , if (model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0) > hoechstbetragVater then
-                                viewHHinweisAnteilEltern model ergebnis Vater ergebnis.bereinigtesEinkommenVater ergebnis.haftungsbetragVater ergebnis.haftungsbetragMutter
-
-                              else
-                                text ""
+                    , p [ class "asgla-help asgla-help-top" ]
+                        [ text "Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert." ]
+                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
+                        [ thead []
+                            [ tr []
+                                [ th [ class "has-text-left" ] [ text "Bezeichnung" ]
+                                , th [ class "has-text-right" ] [ text "Vater" ]
+                                , th [ class "has-text-right" ] [ text "Mutter" ]
+                                ]
                             ]
-                        , div [ class "column" ]
-                            [ viewBegrenzungHinweis
-                                "Mutters"
-                                ergebnis.haftungsbetragMutterVorBegrenzung
-                                ergebnis.haftungsbetragMutter
-                                ergebnis.verteilbarerBetragMutter
-                            , if (model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0) > hoechstbetragMutter then
-                                viewHHinweisAnteilEltern model ergebnis Mutter ergebnis.bereinigtesEinkommenMutter ergebnis.haftungsbetragVater ergebnis.haftungsbetragMutter
-
-                              else
-                                text ""
+                        , tbody []
+                            [ tr []
+                                [ td [ class "has-text-left", style "padding" "0.5rem" ] [ text "Gesamtbedarf des Kindes (siehe Schritt 2)" ]
+                                , td [ attribute "colspan" "2", class "has-text-right", style "padding" "0.5rem" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
+                                ]
+                            , row3 "Haftungsanteil (siehe Schritt 1)" (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}%") (formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
+                            , row3 "Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)" originalHaftungsbetragVater originalHaftungsbetragMutter
+                            , row3 "Verteilbarer Betrag (siehe Schritt 1)" (formatEuroRounded ergebnis.verteilbarerBetragVater ++ "\u{00A0}€") (formatEuroRounded ergebnis.verteilbarerBetragMutter ++ "\u{00A0}€")
+                            , row3 "Haftungsbetrag nach Begrenzung (= Anteil am Gesamtbedarf)" (formatEuroRounded ergebnis.haftungsbetragVater ++ "\u{00A0}€") (formatEuroRounded ergebnis.haftungsbetragMutter ++ "\u{00A0}€")
                             ]
                         ]
+                    , if List.isEmpty hinweise then
+                        text ""
+
+                      else
+                        div [ class "asgla-hinweis-grid" ] hinweise
                     , if ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0 then
                         div []
                             [ p [ style "color" "#ff0000", class "has-text-centered" ] [ text ("Ungedeckter Kindsbedarf: " ++ formatEuroRounded (ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) ++ "\u{00A0}€") ]
@@ -1132,7 +1208,7 @@ viewErgebnisKachel icon labelInhalt wert =
 viewBegrenzungHinweis : String -> Float -> Float -> Float -> Html msg
 viewBegrenzungHinweis elternteilGenitiv urspruenglicherBetrag begrenzterBetrag verteilbarerBetrag =
     if urspruenglicherBetrag > begrenzterBetrag then
-        div [ class "notification is-warning is-light mt-2" ]
+        div [ class "notification is-warning is-light" ]
             [ text
                 ("Der ursprünglich berechnete Haftungsbetrag "
                     ++ elternteilGenitiv
@@ -1190,20 +1266,32 @@ viewHHinweisAnteilEltern model ergebnis elterenteil einkommen anteilVater anteil
             else
                 " (noch nicht angewendet)"
     in
-    div [ class "mt-4" ]
-        [ div
-            [ class "notification is-info"
-            , style "background-color" "#ddddeb"
+    div [ class "hhinweis" ]
+        [ div [ class "hhinweis-text" ]
+            [ div
+                [ class "notification is-info hhinweis-callout"
+                , style "background-color" "#ddddeb"
+                ]
+                [ div [ class "hhinweis-callout-inhalt" ]
+                    [ span [ class "hhinweis-callout-icon", attribute "aria-hidden" "true" ]
+                        [ i [ class "fas fa-circle-info" ] [] ]
+                    , div []
+                        [ text ("Der Haftungsbetrag von " ++ elternText ++ " (" ++ formatEuroRounded spiegelWert ++ "\u{00A0}€) ist höher als der Zahlungsbetrag, der im ")
+                        , skriptLink "haftungsanteile" "Residenzmodell"
+                        , text (" (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)")
+                        , p [ class "mt-2" ] [ text ("Möglicher Anteil von " ++ elternText ++ " bei Begrenzung: " ++ formatEuroRounded (Maybe.withDefault 0 hoechstbetrag) ++ "\u{00A0}€" ++ statusText) ]
+                        ]
+                    ]
+                ]
             ]
-            [ text ("Der Haftungsbetrag von " ++ elternText ++ " (" ++ formatEuroRounded spiegelWert ++ "\u{00A0}€) ist höher als der Zahlungsbetrag, der im ")
-            , skriptLink "haftungsanteile" "Residenzmodell"
-            , text (" (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)")
-            , p [ class "mt-2" ] [ text ("Möglicher Anteil von " ++ elternText ++ " bei Begrenzung: " ++ formatEuroRounded (Maybe.withDefault 0 hoechstbetrag) ++ "\u{00A0}€" ++ statusText) ]
+        , div [ class "hhinweis-aktionen" ]
+            [ p [ class "hhinweis-aktionen-titel" ] [ text "Aktion für Begrenzung auswählen" ]
+            , button [ class "button is-primary", type_ "button", onClick (ApplyHaftungsbetraege vaterWert mutterWert Vorschlag) ] [ text "Vorgeschlagenen Haftungsanteil übernehmen" ]
+            , button [ class "button", type_ "button", onClick (ToggleView ToggleVorschlagHft) ] [ text "Stattdessen Haftungsanteile für Eltern individuell festsetzen" ]
             ]
-        , button [ class "button is-small mt-2", type_ "button", onClick (ApplyHaftungsbetraege vaterWert mutterWert Vorschlag) ] [ text "Vorgeschlagenen Haftungsanteil übernehmen" ]
-        , button [ class "button is-small mt-2", type_ "button", onClick (ToggleView ToggleVorschlagHft) ] [ text "Stattdessen Haftungsanteile für Eltern individuell festsetzen" ]
         , if model.vorschlagHft == True then
-            viewVorschlagHaftungsanteil model ergebnis elterenteil (Maybe.withDefault 0 hoechstbetrag)
+            div [ class "hhinweis-form" ]
+                [ viewVorschlagHaftungsanteil model ergebnis elterenteil (Maybe.withDefault 0 hoechstbetrag) ]
 
           else
             text ""
@@ -1344,36 +1432,39 @@ viewVorschlagHaftungsanteil model ergebnis elterenteil vorschlag =
             formatInputToFloat model.haftungsbetragMutterInput
                 |> Maybe.withDefault vorschlagMutter
     in
-    div [ class "mt-4", style "margin-bottom" "1rem", style "background-color" "#f5f5f5", style "padding" "1rem", style "border-radius" "8px" ]
-        [ div [ class "field" ]
-            [ label [ class "label" ] [ text "Vater (€)" ]
-            , input
-                [ class "input"
-                , type_ "text"
-                , placeholder (formatEuroRounded vorschlagVater)
-                , value model.haftungsbetragVaterInput
-                , onInput (UpdateHaftungsbetragInput Vater)
+    div [ class "hhinweis-form-inner" ]
+        [ p [ class "hhinweis-form-titel" ] [ text "Individuelle Haftungsanteile festsetzen" ]
+        , div [ class "hhinweis-form-felder" ]
+            [ div [ class "field" ]
+                [ label [ class "label" ] [ text "Vater (€)" ]
+                , input
+                    [ class "input"
+                    , type_ "text"
+                    , placeholder (formatEuroRounded vorschlagVater)
+                    , value model.haftungsbetragVaterInput
+                    , onInput (UpdateHaftungsbetragInput Vater)
+                    ]
+                    []
                 ]
-                []
-            ]
-        , div [ class "field" ]
-            [ label [ class "label" ] [ text "Mutter (€)" ]
-            , input
-                [ class "input"
-                , type_ "text"
-                , placeholder (formatEuroRounded vorschlagMutter)
-                , value model.haftungsbetragMutterInput
-                , onInput (UpdateHaftungsbetragInput Mutter)
+            , div [ class "field" ]
+                [ label [ class "label" ] [ text "Mutter (€)" ]
+                , input
+                    [ class "input"
+                    , type_ "text"
+                    , placeholder (formatEuroRounded vorschlagMutter)
+                    , value model.haftungsbetragMutterInput
+                    , onInput (UpdateHaftungsbetragInput Mutter)
+                    ]
+                    []
                 ]
-                []
             ]
         , button
-            [ class "button is-primary"
+            [ class "button is-primary hhinweis-form-button"
             , type_ "button"
             , onClick (ApplyHaftungsbetraege vaterWert mutterWert Individuell)
             ]
-            [ text "Werte Übernehmen" ]
-        , p [] [ text "Bitte nutzen Sie diese Funktion nur, wenn bei Ihnen ein Sonderfall vorliegt." ]
+            [ text "Werte übernehmen" ]
+        , p [ class "asgla-help" ] [ text "Bitte nutzen Sie diese Funktion nur, wenn bei Ihnen ein Sonderfall vorliegt." ]
         ]
 
 

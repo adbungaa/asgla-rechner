@@ -18144,7 +18144,7 @@ var $author$project$View$Components$viewBegrenzungHinweis = F4(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('notification is-warning is-light mt-2')
+					$elm$html$Html$Attributes$class('notification is-warning is-light')
 				]),
 			_List_fromArray(
 				[
@@ -18241,94 +18241,112 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F4(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('mt-4'),
-					A2($elm$html$Html$Attributes$style, 'margin-bottom', '1rem'),
-					A2($elm$html$Html$Attributes$style, 'background-color', '#f5f5f5'),
-					A2($elm$html$Html$Attributes$style, 'padding', '1rem'),
-					A2($elm$html$Html$Attributes$style, 'border-radius', '8px')
+					$elm$html$Html$Attributes$class('hhinweis-form-inner')
 				]),
 			_List_fromArray(
 				[
 					A2(
-					$elm$html$Html$div,
+					$elm$html$Html$p,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('field')
+							$elm$html$Html$Attributes$class('hhinweis-form-titel')
 						]),
 					_List_fromArray(
 						[
-							A2(
-							$elm$html$Html$label,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('label')
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Vater (€)')
-								])),
-							A2(
-							$elm$html$Html$input,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('input'),
-									$elm$html$Html$Attributes$type_('text'),
-									$elm$html$Html$Attributes$placeholder(
-									$author$project$Utils$Format$formatEuroRounded(vorschlagVater)),
-									$elm$html$Html$Attributes$value(model.haftungsbetragVaterInput),
-									$elm$html$Html$Events$onInput(
-									$author$project$Types$UpdateHaftungsbetragInput($author$project$Types$Vater))
-								]),
-							_List_Nil)
+							$elm$html$Html$text('Individuelle Haftungsanteile festsetzen')
 						])),
 					A2(
 					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('field')
+							$elm$html$Html$Attributes$class('hhinweis-form-felder')
 						]),
 					_List_fromArray(
 						[
 							A2(
-							$elm$html$Html$label,
+							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('label')
+									$elm$html$Html$Attributes$class('field')
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text('Mutter (€)')
+									A2(
+									$elm$html$Html$label,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('label')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Vater (€)')
+										])),
+									A2(
+									$elm$html$Html$input,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('input'),
+											$elm$html$Html$Attributes$type_('text'),
+											$elm$html$Html$Attributes$placeholder(
+											$author$project$Utils$Format$formatEuroRounded(vorschlagVater)),
+											$elm$html$Html$Attributes$value(model.haftungsbetragVaterInput),
+											$elm$html$Html$Events$onInput(
+											$author$project$Types$UpdateHaftungsbetragInput($author$project$Types$Vater))
+										]),
+									_List_Nil)
 								])),
 							A2(
-							$elm$html$Html$input,
+							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('input'),
-									$elm$html$Html$Attributes$type_('text'),
-									$elm$html$Html$Attributes$placeholder(
-									$author$project$Utils$Format$formatEuroRounded(vorschlagMutter)),
-									$elm$html$Html$Attributes$value(model.haftungsbetragMutterInput),
-									$elm$html$Html$Events$onInput(
-									$author$project$Types$UpdateHaftungsbetragInput($author$project$Types$Mutter))
+									$elm$html$Html$Attributes$class('field')
 								]),
-							_List_Nil)
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$label,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('label')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Mutter (€)')
+										])),
+									A2(
+									$elm$html$Html$input,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('input'),
+											$elm$html$Html$Attributes$type_('text'),
+											$elm$html$Html$Attributes$placeholder(
+											$author$project$Utils$Format$formatEuroRounded(vorschlagMutter)),
+											$elm$html$Html$Attributes$value(model.haftungsbetragMutterInput),
+											$elm$html$Html$Events$onInput(
+											$author$project$Types$UpdateHaftungsbetragInput($author$project$Types$Mutter))
+										]),
+									_List_Nil)
+								]))
 						])),
 					A2(
 					$elm$html$Html$button,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('button is-primary'),
+							$elm$html$Html$Attributes$class('button is-primary hhinweis-form-button'),
 							$elm$html$Html$Attributes$type_('button'),
 							$elm$html$Html$Events$onClick(
 							A3($author$project$Types$ApplyHaftungsbetraege, vaterWert, mutterWert, $author$project$Types$Individuell))
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text('Werte Übernehmen')
+							$elm$html$Html$text('Werte übernehmen')
 						])),
 					A2(
 					$elm$html$Html$p,
-					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('asgla-help')
+						]),
 					_List_fromArray(
 						[
 							$elm$html$Html$text('Bitte nutzen Sie diese Funktion nur, wenn bei Ihnen ein Sonderfall vorliegt.')
@@ -18355,7 +18373,7 @@ var $author$project$View$Components$viewHHinweisAnteilEltern = F6(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('mt-4')
+					$elm$html$Html$Attributes$class('hhinweis')
 				]),
 			_List_fromArray(
 				[
@@ -18363,60 +18381,129 @@ var $author$project$View$Components$viewHHinweisAnteilEltern = F6(
 					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('notification is-info'),
-							A2($elm$html$Html$Attributes$style, 'background-color', '#ddddeb')
+							$elm$html$Html$Attributes$class('hhinweis-text')
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text(
-							'Der Haftungsbetrag von ' + (elternText + (' (' + ($author$project$Utils$Format$formatEuroRounded(spiegelWert) + '\u00A0€) ist höher als der Zahlungsbetrag, der im ')))),
-							A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Residenzmodell'),
-							$elm$html$Html$text(' (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)'),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('notification is-info hhinweis-callout'),
+									A2($elm$html$Html$Attributes$style, 'background-color', '#ddddeb')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('hhinweis-callout-inhalt')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$span,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('hhinweis-callout-icon'),
+													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+												]),
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-circle-info')
+														]),
+													_List_Nil)
+												])),
+											A2(
+											$elm$html$Html$div,
+											_List_Nil,
+											_List_fromArray(
+												[
+													$elm$html$Html$text(
+													'Der Haftungsbetrag von ' + (elternText + (' (' + ($author$project$Utils$Format$formatEuroRounded(spiegelWert) + '\u00A0€) ist höher als der Zahlungsbetrag, der im ')))),
+													A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Residenzmodell'),
+													$elm$html$Html$text(' (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)'),
+													A2(
+													$elm$html$Html$p,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('mt-2')
+														]),
+													_List_fromArray(
+														[
+															$elm$html$Html$text(
+															'Möglicher Anteil von ' + (elternText + (' bei Begrenzung: ' + ($author$project$Utils$Format$formatEuroRounded(
+																A2($elm$core$Maybe$withDefault, 0, hoechstbetrag)) + ('\u00A0€' + statusText)))))
+														]))
+												]))
+										]))
+								]))
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('hhinweis-aktionen')
+						]),
+					_List_fromArray(
+						[
 							A2(
 							$elm$html$Html$p,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('mt-2')
+									$elm$html$Html$Attributes$class('hhinweis-aktionen-titel')
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(
-									'Möglicher Anteil von ' + (elternText + (' bei Begrenzung: ' + ($author$project$Utils$Format$formatEuroRounded(
-										A2($elm$core$Maybe$withDefault, 0, hoechstbetrag)) + ('\u00A0€' + statusText)))))
+									$elm$html$Html$text('Aktion für Begrenzung auswählen')
+								])),
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('button is-primary'),
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Events$onClick(
+									A3($author$project$Types$ApplyHaftungsbetraege, vaterWert, mutterWert, $author$project$Types$Vorschlag))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Vorgeschlagenen Haftungsanteil übernehmen')
+								])),
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('button'),
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Events$onClick(
+									$author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Stattdessen Haftungsanteile für Eltern individuell festsetzen')
 								]))
 						])),
-					A2(
-					$elm$html$Html$button,
+					model.vorschlagHft ? A2(
+					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('button is-small mt-2'),
-							$elm$html$Html$Attributes$type_('button'),
-							$elm$html$Html$Events$onClick(
-							A3($author$project$Types$ApplyHaftungsbetraege, vaterWert, mutterWert, $author$project$Types$Vorschlag))
+							$elm$html$Html$Attributes$class('hhinweis-form')
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text('Vorgeschlagenen Haftungsanteil übernehmen')
-						])),
-					A2(
-					$elm$html$Html$button,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('button is-small mt-2'),
-							$elm$html$Html$Attributes$type_('button'),
-							$elm$html$Html$Events$onClick(
-							$author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft))
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text('Stattdessen Haftungsanteile für Eltern individuell festsetzen')
-						])),
-					model.vorschlagHft ? A4(
-					$author$project$View$Components$viewVorschlagHaftungsanteil,
-					model,
-					ergebnis,
-					elterenteil,
-					A2($elm$core$Maybe$withDefault, 0, hoechstbetrag)) : $elm$html$Html$text('')
+							A4(
+							$author$project$View$Components$viewVorschlagHaftungsanteil,
+							model,
+							ergebnis,
+							elterenteil,
+							A2($elm$core$Maybe$withDefault, 0, hoechstbetrag))
+						])) : $elm$html$Html$text('')
 				]));
 	});
 var $elm$html$Html$li = _VirtualDom_node('li');
@@ -18854,6 +18941,49 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var row3 = F3(
+		function (label, vaterWert, mutterWert) {
+			return A2(
+				$elm$html$Html$tr,
+				_List_Nil,
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$td,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('has-text-left'),
+								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+								A2($elm$html$Html$Attributes$style, 'vertical-align', 'top')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(label)
+							])),
+						A2(
+						$elm$html$Html$td,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('has-text-right'),
+								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(vaterWert)
+							])),
+						A2(
+						$elm$html$Html$td,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('has-text-right'),
+								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(mutterWert)
+							]))
+					]));
+		});
 	var row = F2(
 		function (label, value) {
 			return A2(
@@ -18970,10 +19100,18 @@ var $author$project$View$Components$showErgebnis = function (model) {
 		$elm$core$Maybe$withDefault,
 		hoechstbetragFallback,
 		A3($author$project$Constants$getHoechstbetrag, model.jahr, ergebnis.bereinigtesEinkommenMutter, model.kind.alter));
+	var zeigeHaftungsbetragHinweisMutter = _Utils_cmp(
+		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
+		hoechstbetragMutter) > 0;
 	var hoechstbetragVater = A2(
 		$elm$core$Maybe$withDefault,
 		hoechstbetragFallback,
 		A3($author$project$Constants$getHoechstbetrag, model.jahr, ergebnis.bereinigtesEinkommenVater, model.kind.alter));
+	var zeigeHaftungsbetragHinweisVater = _Utils_cmp(
+		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
+		hoechstbetragVater) > 0;
+	var originalHaftungsbetragMutter = $author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutterVorBegrenzung) + ('\u00A0€' + ((!_Utils_eq(model.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing)) ? ' (übernommen)' : ''));
+	var originalHaftungsbetragVater = $author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVaterVorBegrenzung) + ('\u00A0€' + ((!_Utils_eq(model.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing)) ? ' (übernommen)' : ''));
 	var renderPersonSection = F2(
 		function (title, person) {
 			var weitereEinkuenfte = function () {
@@ -19184,6 +19322,31 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var zeigeBegrenzungMutter = _Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0;
+	var mutterHinweise = (zeigeBegrenzungMutter || zeigeHaftungsbetragHinweisMutter) ? _List_fromArray(
+		[
+			A2(
+			$elm$html$Html$div,
+			_List_Nil,
+			_List_fromArray(
+				[
+					A4($author$project$View$Components$viewBegrenzungHinweis, 'Mutters', ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter, ergebnis.verteilbarerBetragMutter),
+					zeigeHaftungsbetragHinweisMutter ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Mutter, ergebnis.bereinigtesEinkommenMutter, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+				]))
+		]) : _List_Nil;
+	var zeigeBegrenzungVater = _Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0;
+	var vaterHinweise = (zeigeBegrenzungVater || zeigeHaftungsbetragHinweisVater) ? _List_fromArray(
+		[
+			A2(
+			$elm$html$Html$div,
+			_List_Nil,
+			_List_fromArray(
+				[
+					A4($author$project$View$Components$viewBegrenzungHinweis, 'Vaters', ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater, ergebnis.verteilbarerBetragVater),
+					zeigeHaftungsbetragHinweisVater ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Vater, ergebnis.bereinigtesEinkommenVater, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+				]))
+		]) : _List_Nil;
+	var hinweise = _Utils_ap(vaterHinweise, mutterHinweise);
 	var zwischensummeVorKindergeld = ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf + ($author$project$Constants$getKindergeld(model.jahr) / 2);
 	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
 	var deckelungOffen = _Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing) && ((_Utils_cmp(
@@ -19816,57 +19979,125 @@ var $author$project$View$Components$showErgebnis = function (model) {
 									[
 										A2(viewSchrittKopf, '3', 'Kostenanteile & Ausgleich vor Kindergeldverrechnung'),
 										A2(
-										$elm$html$Html$div,
+										$elm$html$Html$p,
 										_List_fromArray(
 											[
-												$elm$html$Html$Attributes$class('schritt-fazit mt-0 mb-4')
+												$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
 											]),
 										_List_fromArray(
 											[
-												A2(
-												viewFazitZeile,
-												'Anteil Vater am Gesamtbedarf',
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + '\u00A0€'),
-												A2(
-												viewFazitZeile,
-												'Anteil Mutter am Gesamtbedarf',
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + '\u00A0€')
+												$elm$html$Html$text('Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert.')
 											])),
 										A2(
-										$elm$html$Html$div,
+										$elm$html$Html$table,
 										_List_fromArray(
 											[
-												$elm$html$Html$Attributes$class('columns is-variable is-3')
+												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
 											]),
 										_List_fromArray(
 											[
 												A2(
-												$elm$html$Html$div,
+												$elm$html$Html$thead,
+												_List_Nil,
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('column')
-													]),
-												_List_fromArray(
-													[
-														A4($author$project$View$Components$viewBegrenzungHinweis, 'Vaters', ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater, ergebnis.verteilbarerBetragVater),
-														(_Utils_cmp(
-														A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
-														hoechstbetragVater) > 0) ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Vater, ergebnis.bereinigtesEinkommenVater, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+														A2(
+														$elm$html$Html$tr,
+														_List_Nil,
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$th,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('has-text-left')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Bezeichnung')
+																	])),
+																A2(
+																$elm$html$Html$th,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('has-text-right')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Vater')
+																	])),
+																A2(
+																$elm$html$Html$th,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('has-text-right')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Mutter')
+																	]))
+															]))
 													])),
 												A2(
-												$elm$html$Html$div,
+												$elm$html$Html$tbody,
+												_List_Nil,
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('column')
-													]),
-												_List_fromArray(
-													[
-														A4($author$project$View$Components$viewBegrenzungHinweis, 'Mutters', ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter, ergebnis.verteilbarerBetragMutter),
-														(_Utils_cmp(
-														A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
-														hoechstbetragMutter) > 0) ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Mutter, ergebnis.bereinigtesEinkommenMutter, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+														A2(
+														$elm$html$Html$tr,
+														_List_Nil,
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$td,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('has-text-left'),
+																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
+																	])),
+																A2(
+																$elm$html$Html$td,
+																_List_fromArray(
+																	[
+																		A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
+																		$elm$html$Html$Attributes$class('has-text-right'),
+																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text(
+																		$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
+																	]))
+															])),
+														A3(
+														row3,
+														'Haftungsanteil (siehe Schritt 1)',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + '\u00A0%',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%'),
+														A3(row3, 'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)', originalHaftungsbetragVater, originalHaftungsbetragMutter),
+														A3(
+														row3,
+														'Verteilbarer Betrag (siehe Schritt 1)',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragVater) + '\u00A0€',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragMutter) + '\u00A0€'),
+														A3(
+														row3,
+														'Haftungsbetrag nach Begrenzung (= Anteil am Gesamtbedarf)',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + '\u00A0€',
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + '\u00A0€')
 													]))
 											])),
+										$elm$core$List$isEmpty(hinweise) ? $elm$html$Html$text('') : A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('asgla-hinweis-grid')
+											]),
+										hinweise),
 										((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) ? A2(
 										$elm$html$Html$div,
 										_List_Nil,
