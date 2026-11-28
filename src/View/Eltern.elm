@@ -1,7 +1,7 @@
 module View.Eltern exposing (viewEltern)
 
 import Constants exposing (getSelbstbehalt)
-import Elternteil exposing (calculateDurchschnittseinkommen)
+import Elternteil exposing (calculateDurchschnittseinkommen, calculatePauschale)
 import Html exposing (Html, button, div, h4, input, label, option, p, select, span, text)
 import Html.Attributes exposing (attribute, checked, class, classList, disabled, for, id, name, placeholder, selected, style, type_, value)
 import Html.Events exposing (onClick, onInput)
@@ -83,14 +83,11 @@ viewEltern model p =
 viewAbzugsVorlagen : Person -> Elternteil -> Html Msg
 viewAbzugsVorlagen p modelPerson =
     let
-        netto =
-            formatInputToFloat modelPerson.haupttaetigkeit |> Maybe.withDefault 0
-
         pauschale =
-            netto * 0.05
+            calculatePauschale modelPerson.haupttaetigkeit modelPerson.weitereEinkuenfte
 
-        hatEinkommen =
-            netto > 0
+        hatAktivesEinkommen =
+            pauschale > 0
 
         hatPauschale =
             List.any
@@ -98,7 +95,7 @@ viewAbzugsVorlagen p modelPerson =
                 modelPerson.abzugsposten
 
         pauschaleText =
-            if hatEinkommen then
+            if hatAktivesEinkommen then
                 "5\u{00A0}% Pauschale (" ++ formatEuroRounded pauschale ++ "\u{00A0}€)"
 
             else
@@ -107,16 +104,16 @@ viewAbzugsVorlagen p modelPerson =
     div [ class "asgla-vorlagen" ]
         [ span [ class "asgla-vorlagen-titel" ]
             [ text "Schnell hinzufügen: "
-            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
+            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
             ]
         , div [ class "asgla-vorlagen-buttons" ]
             [ button
                 [ class "button is-small is-light asgla-vorlage"
                 , type_ "button"
-                , disabled (not hatEinkommen)
+                , disabled (not hatAktivesEinkommen)
                 , attribute "title"
-                    (if hatEinkommen then
-                        "Berufsbedingte Aufwendungen: im Allgemeinen 5 % des Nettoeinkommens"
+                    (if hatAktivesEinkommen then
+                        "Berufsbedingte Aufwendungen: im Allgemeinen 5 % des aktiven Einkommens"
 
                      else
                         "Bitte tragen Sie zuerst das Einkommen ein."

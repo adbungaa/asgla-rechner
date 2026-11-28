@@ -552,13 +552,19 @@ update msg model =
                         , showErgebnis = False
                         , vater =
                             if neuesDurchschnitt then
-                                { vater | weitereEinkuenfte = leereWeitereEinkuenfte }
+                                { vater
+                                    | weitereEinkuenfte = leereWeitereEinkuenfte
+                                    , abzugsposten = updatePauschaleInAbzuege vater.haupttaetigkeit leereWeitereEinkuenfte vater.abzugsposten
+                                }
 
                             else
                                 vater
                         , mutter =
                             if neuesDurchschnitt then
-                                { mutter | weitereEinkuenfte = leereWeitereEinkuenfte }
+                                { mutter
+                                    | weitereEinkuenfte = leereWeitereEinkuenfte
+                                    , abzugsposten = updatePauschaleInAbzuege mutter.haupttaetigkeit leereWeitereEinkuenfte mutter.abzugsposten
+                                }
 
                             else
                                 mutter
@@ -608,7 +614,7 @@ updateElternDaten model haupttaetigkeit weitereEinkuenfte abzugsposten selbstbeh
     { model
         | haupttaetigkeit = haupttaetigkeit
         , weitereEinkuenfte = weitereEinkuenfte
-        , abzugsposten = updatePauschaleInAbzuege haupttaetigkeit abzugsposten
+        , abzugsposten = updatePauschaleInAbzuege haupttaetigkeit weitereEinkuenfte abzugsposten
         , selbstbehalt = selbstbehalt
     }
 

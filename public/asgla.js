@@ -16102,6 +16102,39 @@ var $author$project$Kind$removeBedarf = F3(
 			model,
 			{error: $elm$core$Maybe$Nothing, kind: updatedData});
 	});
+var $author$project$Elternteil$aktiveEinkunftsarten = _List_fromArray(
+	['Nebentätigkeit', 'Überstundenvergütungen', 'Selbstständige Tätigkeit', 'Fiktives Einkommen']);
+var $author$project$Elternteil$calculateAktivesEinkommen = F2(
+	function (haupttaetigkeit, weitereEinkuenfte) {
+		var haupt = A2(
+			$elm$core$Maybe$withDefault,
+			0,
+			$author$project$Utils$Format$formatInputToFloat(haupttaetigkeit));
+		var aktiveWeitereEinkuenfte = $author$project$Elternteil$calculateWeitereEinkuenfte(
+			A2(
+				$elm$core$List$filter,
+				function (posten) {
+					return A2(
+						$elm$core$List$member,
+						$elm$core$String$trim(posten.bezeichnung),
+						$author$project$Elternteil$aktiveEinkunftsarten);
+				},
+				weitereEinkuenfte));
+		return haupt + aktiveWeitereEinkuenfte;
+	});
+var $author$project$Elternteil$updatePauschaleInAbzuege = F3(
+	function (haupttaetigkeit, weitereEinkuenfte, abzugsposten) {
+		var basis = A2($author$project$Elternteil$calculateAktivesEinkommen, haupttaetigkeit, weitereEinkuenfte);
+		var neuerBetrag = (basis > 0) ? $author$project$Utils$Format$formatEuroRounded(basis * 0.05) : '';
+		return A2(
+			$elm$core$List$map,
+			function (f) {
+				return ($elm$core$String$trim(f.bezeichnung) === 'Berufskosten (5 % Pauschale)') ? _Utils_update(
+					f,
+					{kosten: neuerBetrag}) : f;
+			},
+			abzugsposten);
+	});
 var $author$project$Elternteil$removePosten = F4(
 	function (person, postenType, index, model) {
 		var modelPerson = function () {
@@ -16131,7 +16164,10 @@ var $author$project$Elternteil$removePosten = F4(
 				case 'WeitereEinkuenfte':
 					return _Utils_update(
 						modelPerson,
-						{weitereEinkuenfte: newList});
+						{
+							abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, modelPerson.haupttaetigkeit, newList, modelPerson.abzugsposten),
+							weitereEinkuenfte: newList
+						});
 				default:
 					return _Utils_update(
 						modelPerson,
@@ -16224,28 +16260,12 @@ var $author$project$Kind$updateBedarf = F4(
 			model,
 			{kind: updatedData});
 	});
-var $author$project$Elternteil$updatePauschaleInAbzuege = F2(
-	function (haupttaetigkeit, abzugsposten) {
-		var netto = A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			$author$project$Utils$Format$formatInputToFloat(haupttaetigkeit));
-		var neuerBetrag = (netto > 0) ? $author$project$Utils$Format$formatEuroRounded(netto * 0.05) : '';
-		return A2(
-			$elm$core$List$map,
-			function (f) {
-				return ($elm$core$String$trim(f.bezeichnung) === 'Berufskosten (5 % Pauschale)') ? _Utils_update(
-					f,
-					{kosten: neuerBetrag}) : f;
-			},
-			abzugsposten);
-	});
 var $author$project$Main$updateElternDaten = F5(
 	function (model, haupttaetigkeit, weitereEinkuenfte, abzugsposten, selbstbehalt) {
 		return _Utils_update(
 			model,
 			{
-				abzugsposten: A2($author$project$Elternteil$updatePauschaleInAbzuege, haupttaetigkeit, abzugsposten),
+				abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, haupttaetigkeit, weitereEinkuenfte, abzugsposten),
 				haupttaetigkeit: haupttaetigkeit,
 				selbstbehalt: selbstbehalt,
 				weitereEinkuenfte: weitereEinkuenfte
@@ -16294,7 +16314,10 @@ var $author$project$Elternteil$updatePosten = F5(
 				case 'WeitereEinkuenfte':
 					return _Utils_update(
 						modelPerson,
-						{weitereEinkuenfte: updatedPosten});
+						{
+							abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, modelPerson.haupttaetigkeit, updatedPosten, modelPerson.abzugsposten),
+							weitereEinkuenfte: updatedPosten
+						});
 				default:
 					return _Utils_update(
 						modelPerson,
@@ -16999,11 +17022,17 @@ var $author$project$Main$update = F2(
 									durchschnittseinkommen: neuesDurchschnitt,
 									mutter: neuesDurchschnitt ? _Utils_update(
 										mutter,
-										{weitereEinkuenfte: leereWeitereEinkuenfte}) : mutter,
+										{
+											abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, mutter.haupttaetigkeit, leereWeitereEinkuenfte, mutter.abzugsposten),
+											weitereEinkuenfte: leereWeitereEinkuenfte
+										}) : mutter,
 									showErgebnis: false,
 									vater: neuesDurchschnitt ? _Utils_update(
 										vater,
-										{weitereEinkuenfte: leereWeitereEinkuenfte}) : vater
+										{
+											abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, vater.haupttaetigkeit, leereWeitereEinkuenfte, vater.abzugsposten),
+											weitereEinkuenfte: leereWeitereEinkuenfte
+										}) : vater
 								}),
 							$elm$core$Platform$Cmd$none);
 					default:
@@ -21258,21 +21287,21 @@ var $author$project$Types$UpdateElternDaten = F2(
 	function (a, b) {
 		return {$: 'UpdateElternDaten', a: a, b: b};
 	});
+var $author$project$Elternteil$calculatePauschale = F2(
+	function (haupttaetigkeit, weitereEinkuenfte) {
+		return A2($author$project$Elternteil$calculateAktivesEinkommen, haupttaetigkeit, weitereEinkuenfte) * 0.05;
+	});
 var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 	function (p, modelPerson) {
-		var netto = A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			$author$project$Utils$Format$formatInputToFloat(modelPerson.haupttaetigkeit));
-		var pauschale = netto * 0.05;
+		var pauschale = A2($author$project$Elternteil$calculatePauschale, modelPerson.haupttaetigkeit, modelPerson.weitereEinkuenfte);
 		var hatPauschale = A2(
 			$elm$core$List$any,
 			function (posten) {
 				return $elm$core$String$trim(posten.bezeichnung) === 'Berufskosten (5 % Pauschale)';
 			},
 			modelPerson.abzugsposten);
-		var hatEinkommen = netto > 0;
-		var pauschaleText = hatEinkommen ? ('5\u00A0% Pauschale (' + ($author$project$Utils$Format$formatEuroRounded(pauschale) + '\u00A0€)')) : '5\u00A0% Pauschale';
+		var hatAktivesEinkommen = pauschale > 0;
+		var pauschaleText = hatAktivesEinkommen ? ('5\u00A0% Pauschale (' + ($author$project$Utils$Format$formatEuroRounded(pauschale) + '\u00A0€)')) : '5\u00A0% Pauschale';
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -21290,7 +21319,7 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text('Schnell hinzufügen: '),
-							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
+							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
 						])),
 					A2(
 					$elm$html$Html$div,
@@ -21306,11 +21335,11 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 								[
 									$elm$html$Html$Attributes$class('button is-small is-light asgla-vorlage'),
 									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Attributes$disabled(!hatEinkommen),
+									$elm$html$Html$Attributes$disabled(!hatAktivesEinkommen),
 									A2(
 									$elm$html$Html$Attributes$attribute,
 									'title',
-									hatEinkommen ? 'Berufsbedingte Aufwendungen: im Allgemeinen 5 % des Nettoeinkommens' : 'Bitte tragen Sie zuerst das Einkommen ein.'),
+									hatAktivesEinkommen ? 'Berufsbedingte Aufwendungen: im Allgemeinen 5 % des aktiven Einkommens' : 'Bitte tragen Sie zuerst das Einkommen ein.'),
 									$elm$html$Html$Events$onClick(
 									A2(
 										$author$project$Types$UpdateElternDaten,

@@ -4,6 +4,7 @@ module Elternteil exposing
     , calculateDurchschnittseinkommen
     , calculateEinkommen
     , calculateGesamtEinkommen
+    , calculatePauschale
     , calculateWeitereEinkuenfte
     , getAkusativElternTitle
     , getDativElternTitle
@@ -51,6 +52,37 @@ calculateDurchschnittseinkommen einkommen =
 calculateWeitereEinkuenfte : List StringFieldType -> Float
 calculateWeitereEinkuenfte postenList =
     List.sum (List.map (\field -> formatInputToFloat field.kosten |> Maybe.withDefault 0) postenList)
+
+
+{-| Einkünfte, die als aktive Erwerbseinkünfte in die 5-%-Pauschale einfließen.
+Miet- und Kapitaleinkünfte sowie Sozialleistungen und Steuererstattungen zählen nicht dazu.
+-}
+aktiveEinkunftsarten : List String
+aktiveEinkunftsarten =
+    [ "Nebentätigkeit"
+    , "Überstundenvergütungen"
+    , "Selbstständige Tätigkeit"
+    , "Fiktives Einkommen"
+    ]
+
+
+calculateAktivesEinkommen : String -> List StringFieldType -> Float
+calculateAktivesEinkommen haupttaetigkeit weitereEinkuenfte =
+    let
+        haupt =
+            formatInputToFloat haupttaetigkeit |> Maybe.withDefault 0
+
+        aktiveWeitereEinkuenfte =
+            weitereEinkuenfte
+                |> List.filter (\posten -> List.member (String.trim posten.bezeichnung) aktiveEinkunftsarten)
+                |> calculateWeitereEinkuenfte
+    in
+    haupt + aktiveWeitereEinkuenfte
+
+
+calculatePauschale : String -> List StringFieldType -> Float
+calculatePauschale haupttaetigkeit weitereEinkuenfte =
+    calculateAktivesEinkommen haupttaetigkeit weitereEinkuenfte * 0.05
 
 
 calculateEinkommen : Elternteil -> Float
@@ -235,15 +267,15 @@ addAbzugsVorlage person bezeichnung kosten model =
             { model | error = Just ("Zu viele Posten (Max. " ++ String.fromInt (maxPostenCount Abzugsposten) ++ ")") }
 
 
-updatePauschaleInAbzuege : String -> List StringFieldType -> List StringFieldType
-updatePauschaleInAbzuege haupttaetigkeit abzugsposten =
+updatePauschaleInAbzuege : String -> List StringFieldType -> List StringFieldType -> List StringFieldType
+updatePauschaleInAbzuege haupttaetigkeit weitereEinkuenfte abzugsposten =
     let
-        netto =
-            formatInputToFloat haupttaetigkeit |> Maybe.withDefault 0
+        basis =
+            calculateAktivesEinkommen haupttaetigkeit weitereEinkuenfte
 
         neuerBetrag =
-            if netto > 0 then
-                formatEuroRounded (netto * 0.05)
+            if basis > 0 then
+                formatEuroRounded (basis * 0.05)
 
             else
                 ""
@@ -294,6 +326,7 @@ removePosten person postenType index model =
                 WeitereEinkuenfte ->
                     { modelPerson
                         | weitereEinkuenfte = newList
+                        , abzugsposten = updatePauschaleInAbzuege modelPerson.haupttaetigkeit newList modelPerson.abzugsposten
                     }
 
                 EinkommenzumDurchschnittsberechnung ->
@@ -365,7 +398,10 @@ updatePosten person personType index field model =
                     { modelPerson | abzugsposten = updatedPosten }
 
                 WeitereEinkuenfte ->
-                    { modelPerson | weitereEinkuenfte = updatedPosten }
+                    { modelPerson
+                        | weitereEinkuenfte = updatedPosten
+                        , abzugsposten = updatePauschaleInAbzuege modelPerson.haupttaetigkeit updatedPosten modelPerson.abzugsposten
+                    }
 
                 EinkommenzumDurchschnittsberechnung ->
                     { modelPerson | einkommenZumDurchschnittsberechnung = updatedPosten }
