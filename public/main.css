@@ -609,7 +609,8 @@ html .selbstbehalt-box.is-mutter .button.selbstbehalt-button:hover {
 
 /* Schrittleiste "So geht's" in der Kopfkarte */
 .asgla-so-gehts {
-    background-color: var(--asgla-cream);
+    background-color: #ddddeb;
+    color: #2b303b;
     border-radius: 16px;
     padding: 1rem 1.25rem;
     margin-top: 0.5rem;
@@ -618,7 +619,7 @@ html .selbstbehalt-box.is-mutter .button.selbstbehalt-button:hover {
 .asgla-so-gehts-title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--asgla-teal-900);
+    color: #2b303b;
     margin: 0 0 0.6rem;
 }
 
@@ -637,7 +638,7 @@ html .selbstbehalt-box.is-mutter .button.selbstbehalt-button:hover {
     align-items: center;
     gap: 0.45rem;
     font-weight: 600;
-    color: var(--asgla-teal-900);
+    color: #2b303b;
 }
 
 .asgla-step-chip + .asgla-step-chip::before {
