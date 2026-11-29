@@ -20240,7 +20240,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 																	_List_fromArray(
 																		[
 																			A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
-																			$elm$html$Html$Attributes$class('has-text-right'),
+																			$elm$html$Html$Attributes$class('has-text-centered'),
 																			A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
 																			A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
 																		]),
@@ -20266,7 +20266,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 															[
 																A3(
 																row3,
-																'Manuell übernommener Haftungsbetrag',
+																'Übernommener Haftungsbetrag',
 																uebernommenerWertText($author$project$Types$Vater),
 																uebernommenerWertText($author$project$Types$Mutter))
 															]) : _List_Nil,

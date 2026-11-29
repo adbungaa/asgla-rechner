@@ -1082,13 +1082,13 @@ showErgebnis model =
                         , tbody []
                             ([ tr []
                                 [ td [ class "has-text-left", style "padding" "0.5rem" ] [ text "Gesamtbedarf des Kindes (siehe Schritt 2)" ]
-                                , td [ attribute "colspan" "2", class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Betrag" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
+                                , td [ attribute "colspan" "2", class "has-text-centered", style "padding" "0.5rem", attribute "data-label" "Betrag" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
                                 ]
                              , row3 "Haftungsanteil (siehe Schritt 1)" (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}%") (formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
                              , row3 "Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)" (formatEuroRounded berechneterHaftungsbetragVater ++ "\u{00A0}€") (formatEuroRounded berechneterHaftungsbetragMutter ++ "\u{00A0}€")
                              ]
                                 ++ (if hatUebernommenenHaftungsbetrag then
-                                        [ row3 "Manuell übernommener Haftungsbetrag" (uebernommenerWertText Vater) (uebernommenerWertText Mutter) ]
+                                        [ row3 "Übernommener Haftungsbetrag" (uebernommenerWertText Vater) (uebernommenerWertText Mutter) ]
 
                                     else
                                         []

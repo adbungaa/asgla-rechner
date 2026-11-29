@@ -1923,12 +1923,22 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
 }
 
 /* Die Herleitungstabelle nutzt auf schmalen Screens gestapelte Zeilen,
-   damit "(übernommen)" und die Spaltenköpfe keinen Überlauf erzeugen. */
+   damit die drei Spalten und ihre Werte keinen Überlauf erzeugen. */
 .ergebnis-details table.asgla-herleitung th,
 .ergebnis-details table.asgla-herleitung td,
 .ergebnis-details table.asgla-herleitung th.has-text-right,
 .ergebnis-details table.asgla-herleitung td.has-text-right {
     white-space: normal;
+}
+
+/* Gleiche Breite für Vater und Mutter, unabhängig von der Textlänge der Zellen. */
+.ergebnis-details table.asgla-herleitung {
+    table-layout: fixed;
+}
+
+.ergebnis-details table.asgla-herleitung th:nth-child(2),
+.ergebnis-details table.asgla-herleitung th:nth-child(3) {
+    width: 8rem;
 }
 
 @media screen and (max-width: 480px) {
@@ -1994,6 +2004,11 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
 .hhinweis-aktionen,
 .hhinweis-form {
     width: 100%;
+}
+
+.hhinweis-form {
+    max-width: 48rem;
+    margin: 0.75rem auto 0;
 }
 
 .hhinweis-callout-inhalt {
