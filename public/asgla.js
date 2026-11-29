@@ -17700,7 +17700,7 @@ var $author$project$View$Components$importFileSection = function (model) {
 									]),
 								_List_fromArray(
 									[
-										$elm$html$Html$text('Gespeicherten Text hier einfügen')
+										$elm$html$Html$text('Gespeicherten Text hier einfügen (JSON-Format)')
 									])),
 								A2(
 								$elm$html$Html$textarea,
@@ -17708,7 +17708,7 @@ var $author$project$View$Components$importFileSection = function (model) {
 									[
 										$elm$html$Html$Attributes$id('json-import'),
 										$elm$html$Html$Attributes$class('textarea'),
-										$elm$html$Html$Attributes$placeholder('Gespeicherten Text hier einfügen'),
+										$elm$html$Html$Attributes$placeholder('Gespeicherten Text hier einfügen (JSON-Format)'),
 										$elm$html$Html$Attributes$rows(3),
 										$elm$html$Html$Events$onInput(
 										function (input) {
@@ -21791,7 +21791,7 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text('Schnell hinzufügen: '),
-							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
+							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
 						])),
 					A2(
 					$elm$html$Html$div,
@@ -22241,6 +22241,17 @@ var $author$project$View$Eltern$viewElternPosten = F5(
 																	$elm$html$Html$option,
 																	_List_fromArray(
 																		[
+																			$elm$html$Html$Attributes$value('Elterngeld'),
+																			$elm$html$Html$Attributes$selected(currentBezeichnung === 'Elterngeld')
+																		]),
+																	_List_fromArray(
+																		[
+																			$elm$html$Html$text('Elterngeld')
+																		])),
+																	A2(
+																	$elm$html$Html$option,
+																	_List_fromArray(
+																		[
 																			$elm$html$Html$Attributes$value('Selbstständige Tätigkeit'),
 																			$elm$html$Html$Attributes$selected(currentBezeichnung === 'Selbstständige Tätigkeit')
 																		]),
@@ -22369,7 +22380,16 @@ var $author$project$View$Eltern$viewElternPosten = F5(
 							_List_fromArray(
 								[
 									$elm$html$Html$text('Bitte wählen Sie die Art der Einkunft.')
-								])) : $elm$html$Html$text('')
+								])) : ((_Utils_eq(postenType, $author$project$Types$WeitereEinkuenfte) && ($elm$core$String$trim(eingabe.bezeichnung) === 'Elterngeld')) ? A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('asgla-help')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Nur den Betrag eintragen, der über dem Sockelbetrag von 300\u00A0€ liegt (Nr. 2.5 der Leitlinien 2026). Liegt ein Ausnahmefall nach § 11 BEEG vor, den vollen Betrag eintragen.')
+								])) : $elm$html$Html$text(''))
 						]))
 				]));
 	});
@@ -23037,7 +23057,7 @@ var $author$project$View$Eltern$viewWeitereEinkuenfte = F2(
 								[
 									$elm$html$Html$text('optional')
 								])),
-							$author$project$View$Components$showTooltip('Hierzu gehören z.B. Mieteinnahmen, Kapitalerträge, Steuererstattungen (1/12 je Monat), Elterngeld, etc. ' + 'Auch der Vorteil durch mietfreies Wohnen im eigenen Haus ist hier zu berücksichtigen.')
+							$author$project$View$Components$showTooltip('Hierzu gehören z.B. Mieteinnahmen, Kapitalerträge, Steuererstattungen (1/12 je Monat), Elterngeld, etc. ' + ('Beim Elterngeld tragen Sie bitte nur den über dem Sockelbetrag von 300\u00A0€ liegenden Betrag ein (Nr. 2.5 der Leitlinien 2026); bei einem Ausnahmefall nach § 11 BEEG den vollen Betrag. ' + 'Auch der Vorteil durch mietfreies Wohnen im eigenen Haus ist hier zu berücksichtigen.'))
 						])),
 					A2(
 					$elm$html$Html$p,

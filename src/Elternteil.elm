@@ -56,6 +56,7 @@ calculateWeitereEinkuenfte postenList =
 
 {-| Einkünfte, die als aktive Erwerbseinkünfte in die 5-%-Pauschale einfließen.
 Miet- und Kapitaleinkünfte sowie Sozialleistungen und Steuererstattungen zählen nicht dazu.
+Elterngeld ist Lohnersatz und bleibt ebenfalls außen vor (Nr. 2.5 der Leitlinien 2026).
 -}
 aktiveEinkunftsarten : List String
 aktiveEinkunftsarten =

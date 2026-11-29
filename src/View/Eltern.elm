@@ -111,7 +111,7 @@ viewAbzugsVorlagen p modelPerson =
     div [ class "asgla-vorlagen" ]
         [ span [ class "asgla-vorlagen-titel" ]
             [ text "Schnell hinzufügen: "
-            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
+            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
             ]
         , div [ class "asgla-vorlagen-buttons" ]
             [ button
@@ -231,7 +231,7 @@ viewWeitereEinkuenfte model p =
         [ label [ class "label" ]
             [ text "Weitere Einkünfte (€) "
             , span [ class "asgla-optional" ] [ text "optional" ]
-            , showTooltip ("Hierzu gehören z.B. Mieteinnahmen, Kapitalerträge, Steuererstattungen (1/12 je Monat), Elterngeld, etc. " ++ "Auch der Vorteil durch mietfreies Wohnen im eigenen Haus ist hier zu berücksichtigen.")
+            , showTooltip ("Hierzu gehören z.B. Mieteinnahmen, Kapitalerträge, Steuererstattungen (1/12 je Monat), Elterngeld, etc. " ++ "Beim Elterngeld tragen Sie bitte nur den über dem Sockelbetrag von 300\u{00A0}€ liegenden Betrag ein (Nr. 2.5 der Leitlinien 2026); bei einem Ausnahmefall nach § 11 BEEG den vollen Betrag. " ++ "Auch der Vorteil durch mietfreies Wohnen im eigenen Haus ist hier zu berücksichtigen.")
             ]
         , Html.p [ class "asgla-help asgla-help-top" ]
             [ text "Zum Beispiel Mieteinnahmen, Zinsen oder Elterngeld. Steuererstattungen tragen Sie anteilig je Monat ein (1/12)." ]
@@ -420,6 +420,7 @@ viewElternPosten postenType model p index eingabe =
                                 , option [ value "Nebentätigkeit", selected (currentBezeichnung == "Nebentätigkeit") ] [ text "Nebentätigkeit" ]
                                 , option [ value "Überstundenvergütungen", selected (currentBezeichnung == "Überstundenvergütungen") ] [ text "Überstundenvergütungen" ]
                                 , option [ value "Sozialleistungen", selected (currentBezeichnung == "Sozialleistungen") ] [ text "Sozialleistungen" ]
+                                , option [ value "Elterngeld", selected (currentBezeichnung == "Elterngeld") ] [ text "Elterngeld" ]
                                 , option [ value "Selbstständige Tätigkeit", selected (currentBezeichnung == "Selbstständige Tätigkeit") ] [ text "Selbstständige Tätigkeit" ]
                                 , option [ value "1/12 Steuererstattung", selected (currentBezeichnung == "1/12 Steuererstattung") ] [ text "1/12 Steuererstattung" ]
                                 , option [ value "Fiktives Einkommen", selected (currentBezeichnung == "Fiktives Einkommen") ] [ text "Fiktives Einkommen" ]
@@ -461,6 +462,10 @@ viewElternPosten postenType model p index eingabe =
             [ moneyHelp eingabe.kosten
             , if postenType == WeitereEinkuenfte && String.isEmpty (String.trim eingabe.bezeichnung) && not (String.isEmpty (String.trim eingabe.kosten)) then
                 Html.p [ class "asgla-art-hinweis" ] [ text "Bitte wählen Sie die Art der Einkunft." ]
+
+              else if postenType == WeitereEinkuenfte && String.trim eingabe.bezeichnung == "Elterngeld" then
+                Html.p [ class "asgla-help" ]
+                    [ text "Nur den Betrag eintragen, der über dem Sockelbetrag von 300\u{00A0}€ liegt (Nr. 2.5 der Leitlinien 2026). Liegt ein Ausnahmefall nach § 11 BEEG vor, den vollen Betrag eintragen." ]
 
               else
                 text ""
