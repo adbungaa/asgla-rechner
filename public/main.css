@@ -1834,8 +1834,8 @@ html .button.asgla-vorlage { border: 2px solid #1f5f6e; color: #1f5f6e; backgrou
 @keyframes asgla-einblenden { from { opacity: 0; max-height: 0; transform: translateY(-6px); } to { opacity: 1; max-height: 14rem; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .asgla-bezahlt, .skript-flash { animation: none; } }
 
-/* ---------- +/- Buttons exakt so hoch wie die Felder (Desktop: 40 px; mobil bleiben 44 px) ---------- */
-@media screen and (min-width: 769px) {
+/* ---------- +/- Buttons exakt so hoch wie die Felder (Desktop ab 961 px: 40 px; darunter 44 px) ---------- */
+@media screen and (min-width: 961px) {
     html .entry-row .button.entry-action,
     html .entry-row .entry-remove,
     html .entry-row .entry-add { min-height: 40px; height: 40px; padding-top: 0; padding-bottom: 0; }
@@ -1911,8 +1911,63 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
     color: var(--asgla-ink);
 }
 
-.ergebnis-hinweis--deficit .ergebnis-hinweis-aktion {
+.ergebnis-hinweis-aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 0.75rem;
+}
+
+.ergebnis-hinweis-aktionen .ergebnis-hinweis-aktion {
+    margin: 0;
+}
+
+/* Die Herleitungstabelle nutzt auf schmalen Screens gestapelte Zeilen,
+   damit "(übernommen)" und die Spaltenköpfe keinen Überlauf erzeugen. */
+.ergebnis-details table.asgla-herleitung th,
+.ergebnis-details table.asgla-herleitung td,
+.ergebnis-details table.asgla-herleitung th.has-text-right,
+.ergebnis-details table.asgla-herleitung td.has-text-right {
+    white-space: normal;
+}
+
+@media screen and (max-width: 480px) {
+    .ergebnis-details table.asgla-herleitung,
+    .ergebnis-details table.asgla-herleitung tbody,
+    .ergebnis-details table.asgla-herleitung tr,
+    .ergebnis-details table.asgla-herleitung td {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .ergebnis-details table.asgla-herleitung thead {
+        display: none;
+    }
+
+    .ergebnis-details table.asgla-herleitung tr {
+        border: 0;
+        border-bottom: 1px solid #e3eef1;
+        padding: 0.35rem 0;
+    }
+
+    .ergebnis-details table.asgla-herleitung td {
+        border: 0;
+        padding: 0.15rem 0.5rem !important;
+        text-align: left !important;
+        white-space: normal;
+    }
+
+    .ergebnis-details table.asgla-herleitung td + td {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .ergebnis-details table.asgla-herleitung td + td::before {
+        content: attr(data-label) ":";
+        font-weight: 600;
+    }
 }
 
 /* Haftungsbetrag-Hinweise: ein einzelner Hinweis nutzt die volle Breite,

@@ -573,8 +573,8 @@ showErgebnis model =
         row3 label vaterWert mutterWert =
             tr []
                 [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ] [ text label ]
-                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text vaterWert ]
-                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text mutterWert ]
+                , td [ class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Vater" ] [ text vaterWert ]
+                , td [ class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Mutter" ] [ text mutterWert ]
                 ]
 
         originalHaftungsbetragVater =
@@ -827,6 +827,47 @@ showErgebnis model =
         hinweise =
             vaterHinweise ++ mutterHinweise
 
+        selbstbehaltIstAngemessen selbstbehalt =
+            case selbstbehalt of
+                Angemessen _ ->
+                    True
+
+                _ ->
+                    False
+
+        elternMitAngemessenemSelbstbehalt =
+            List.filterMap identity
+                [ if selbstbehaltIstAngemessen model.vater.selbstbehalt then
+                    Just Vater
+
+                  else
+                    Nothing
+                , if selbstbehaltIstAngemessen model.mutter.selbstbehalt then
+                    Just Mutter
+
+                  else
+                    Nothing
+                ]
+
+        selbstbehaltAktion person =
+            let
+                genitiv =
+                    case person of
+                        Vater ->
+                            "des Vaters"
+
+                        Mutter ->
+                            "der Mutter"
+            in
+            button
+                [ class "button is-small ergebnis-hinweis-aktion"
+                , type_ "button"
+                , onClick (EditSelbstbehalt person)
+                ]
+                [ span [ class "icon is-small" ] [ i [ class "fas fa-arrow-up", attribute "aria-hidden" "true" ] [] ]
+                , span [] [ text ("Selbstbehalt " ++ genitiv ++ " ändern") ]
+                ]
+
         hinweisNoetig =
             ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0
                 || ergebnis.haftungsbetragVaterVorBegrenzung > ergebnis.haftungsbetragVater
@@ -1012,7 +1053,7 @@ showErgebnis model =
                     [ viewSchrittKopf "3" "Kostenanteile & Ausgleich vor Kindergeldverrechnung"
                     , p [ class "asgla-help asgla-help-top" ]
                         [ text "Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert." ]
-                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
+                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung" ]
                         [ thead []
                             [ tr []
                                 [ th [ class "has-text-left" ] [ text "Bezeichnung" ]
@@ -1023,7 +1064,7 @@ showErgebnis model =
                         , tbody []
                             [ tr []
                                 [ td [ class "has-text-left", style "padding" "0.5rem" ] [ text "Gesamtbedarf des Kindes (siehe Schritt 2)" ]
-                                , td [ attribute "colspan" "2", class "has-text-right", style "padding" "0.5rem" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
+                                , td [ attribute "colspan" "2", class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Betrag" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
                                 ]
                             , row3 "Haftungsanteil (siehe Schritt 1)" (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}%") (formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
                             , row3 "Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)" originalHaftungsbetragVater originalHaftungsbetragMutter
@@ -1042,25 +1083,22 @@ showErgebnis model =
                             , div [ class "notification mt-4 ergebnis-hinweis--deficit" ]
                                 [ p []
                                     [ text "Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag."
-                                    , case model.vater.selbstbehalt of
-                                        Angemessen _ ->
-                                            span []
-                                                [ text " Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen "
-                                                , skriptLink "sockelbetrag" "Selbstbehalts"
-                                                , text " den notwendigen Selbstbehalt anzusetzen."
-                                                ]
+                                    , if List.isEmpty elternMitAngemessenemSelbstbehalt then
+                                        text " Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen."
 
-                                        _ ->
-                                            text " Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob Ergänzen weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen."
+                                      else
+                                        span []
+                                            [ text " Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen "
+                                            , skriptLink "sockelbetrag" "Selbstbehalts"
+                                            , text " den notwendigen Selbstbehalt anzusetzen."
+                                            ]
                                     ]
-                                , button
-                                    [ class "button is-small ergebnis-hinweis-aktion"
-                                    , type_ "button"
-                                    , onClick (EditSelbstbehalt Mutter)
-                                    ]
-                                    [ span [ class "icon is-small" ] [ i [ class "fas fa-arrow-up", attribute "aria-hidden" "true" ] [] ]
-                                    , span [] [ text "Selbstbehalt der Mutter ändern" ]
-                                    ]
+                                , if List.isEmpty elternMitAngemessenemSelbstbehalt then
+                                    text ""
+
+                                  else
+                                    div [ class "ergebnis-hinweis-aktionen" ]
+                                        (List.map selbstbehaltAktion elternMitAngemessenemSelbstbehalt)
                                 ]
                             ]
 
@@ -1440,6 +1478,7 @@ viewVorschlagHaftungsanteil model ergebnis elterenteil vorschlag =
                 , input
                     [ class "input"
                     , type_ "text"
+                    , attribute "aria-label" "Haftungsbetrag Vater in Euro"
                     , placeholder (formatEuroRounded vorschlagVater)
                     , value model.haftungsbetragVaterInput
                     , onInput (UpdateHaftungsbetragInput Vater)
@@ -1451,6 +1490,7 @@ viewVorschlagHaftungsanteil model ergebnis elterenteil vorschlag =
                 , input
                     [ class "input"
                     , type_ "text"
+                    , attribute "aria-label" "Haftungsbetrag Mutter in Euro"
                     , placeholder (formatEuroRounded vorschlagMutter)
                     , value model.haftungsbetragMutterInput
                     , onInput (UpdateHaftungsbetragInput Mutter)

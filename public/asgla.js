@@ -5995,6 +5995,16 @@ var $author$project$Kind$addBedarf = F2(
 				});
 		}
 	});
+var $author$project$Elternteil$ausblendenFuerPosten = F2(
+	function (postenType, model) {
+		if (postenType.$ === 'EinkommenzumDurchschnittsberechnung') {
+			return model;
+		} else {
+			return _Utils_update(
+				model,
+				{showErgebnis: false});
+		}
+	});
 var $author$project$Elternteil$addPosten = F3(
 	function (person, postenType, model) {
 		var modelPerson = function () {
@@ -6059,13 +6069,19 @@ var $author$project$Elternteil$addPosten = F3(
 				}
 			}();
 			if (person.$ === 'Vater') {
-				return _Utils_update(
-					model,
-					{vater: updatedData});
+				return A2(
+					$author$project$Elternteil$ausblendenFuerPosten,
+					postenType,
+					_Utils_update(
+						model,
+						{vater: updatedData}));
 			} else {
-				return _Utils_update(
-					model,
-					{mutter: updatedData});
+				return A2(
+					$author$project$Elternteil$ausblendenFuerPosten,
+					postenType,
+					_Utils_update(
+						model,
+						{mutter: updatedData}));
 			}
 		} else {
 			return _Utils_update(
@@ -6077,42 +6093,8 @@ var $author$project$Elternteil$addPosten = F3(
 				});
 		}
 	});
-var $elm$core$List$all = F2(
-	function (isOkay, list) {
-		return !A2(
-			$elm$core$List$any,
-			A2($elm$core$Basics$composeL, $elm$core$Basics$not, isOkay),
-			list);
-	});
-var $elm$core$List$filter = F2(
-	function (isGood, list) {
-		return A3(
-			$elm$core$List$foldr,
-			F2(
-				function (x, xs) {
-					return isGood(x) ? A2($elm$core$List$cons, x, xs) : xs;
-				}),
-			_List_Nil,
-			list);
-	});
-var $elm$core$List$maybeCons = F3(
-	function (f, mx, xs) {
-		var _v0 = f(mx);
-		if (_v0.$ === 'Just') {
-			var x = _v0.a;
-			return A2($elm$core$List$cons, x, xs);
-		} else {
-			return xs;
-		}
-	});
-var $elm$core$List$filterMap = F2(
-	function (f, xs) {
-		return A3(
-			$elm$core$List$foldr,
-			$elm$core$List$maybeCons(f),
-			_List_Nil,
-			xs);
-	});
+var $author$project$Elternteil$aktiveEinkunftsarten = _List_fromArray(
+	['Nebentätigkeit', 'Überstundenvergütungen', 'Selbstständige Tätigkeit', 'Fiktives Einkommen']);
 var $elm$core$List$head = function (list) {
 	if (list.b) {
 		var x = list.a;
@@ -6194,6 +6176,167 @@ var $author$project$Utils$Format$formatInputToFloat = function (input) {
 		},
 		$elm$core$String$toFloat(normalized));
 };
+var $elm$core$List$sum = function (numbers) {
+	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
+};
+var $author$project$Elternteil$calculateWeitereEinkuenfte = function (postenList) {
+	return $elm$core$List$sum(
+		A2(
+			$elm$core$List$map,
+			function (field) {
+				return A2(
+					$elm$core$Maybe$withDefault,
+					0,
+					$author$project$Utils$Format$formatInputToFloat(field.kosten));
+			},
+			postenList));
+};
+var $elm$core$List$filter = F2(
+	function (isGood, list) {
+		return A3(
+			$elm$core$List$foldr,
+			F2(
+				function (x, xs) {
+					return isGood(x) ? A2($elm$core$List$cons, x, xs) : xs;
+				}),
+			_List_Nil,
+			list);
+	});
+var $elm$core$List$member = F2(
+	function (x, xs) {
+		return A2(
+			$elm$core$List$any,
+			function (a) {
+				return _Utils_eq(a, x);
+			},
+			xs);
+	});
+var $author$project$Elternteil$calculateAktivesEinkommen = F2(
+	function (haupttaetigkeit, weitereEinkuenfte) {
+		var haupt = A2(
+			$elm$core$Maybe$withDefault,
+			0,
+			$author$project$Utils$Format$formatInputToFloat(haupttaetigkeit));
+		var aktiveWeitereEinkuenfte = $author$project$Elternteil$calculateWeitereEinkuenfte(
+			A2(
+				$elm$core$List$filter,
+				function (posten) {
+					return A2(
+						$elm$core$List$member,
+						$elm$core$String$trim(posten.bezeichnung),
+						$author$project$Elternteil$aktiveEinkunftsarten);
+				},
+				weitereEinkuenfte));
+		return haupt + aktiveWeitereEinkuenfte;
+	});
+var $elm$core$String$fromFloat = _String_fromNumber;
+var $elm$core$String$cons = _String_cons;
+var $elm$core$String$fromChar = function (_char) {
+	return A2($elm$core$String$cons, _char, '');
+};
+var $elm$core$Bitwise$and = _Bitwise_and;
+var $elm$core$Bitwise$shiftRightBy = _Bitwise_shiftRightBy;
+var $elm$core$String$repeatHelp = F3(
+	function (n, chunk, result) {
+		return (n <= 0) ? result : A3(
+			$elm$core$String$repeatHelp,
+			n >> 1,
+			_Utils_ap(chunk, chunk),
+			(!(n & 1)) ? result : _Utils_ap(result, chunk));
+	});
+var $elm$core$String$repeat = F2(
+	function (n, chunk) {
+		return A3($elm$core$String$repeatHelp, n, chunk, '');
+	});
+var $elm$core$String$padRight = F3(
+	function (n, _char, string) {
+		return _Utils_ap(
+			string,
+			A2(
+				$elm$core$String$repeat,
+				n - $elm$core$String$length(string),
+				$elm$core$String$fromChar(_char)));
+	});
+var $elm$core$List$tail = function (list) {
+	if (list.b) {
+		var x = list.a;
+		var xs = list.b;
+		return $elm$core$Maybe$Just(xs);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Utils$Format$formatEuroRounded = function (number) {
+	var roundedUp = $elm$core$Basics$round(number * 100) / 100;
+	var parts = A2(
+		$elm$core$String$split,
+		'.',
+		$elm$core$String$fromFloat(roundedUp));
+	var euros = A2(
+		$elm$core$Maybe$withDefault,
+		'0',
+		$elm$core$List$head(parts));
+	var cents = function () {
+		var _v0 = $elm$core$List$tail(parts);
+		if (((_v0.$ === 'Just') && _v0.a.b) && (!_v0.a.b.b)) {
+			var _v1 = _v0.a;
+			var decimals = _v1.a;
+			return A3(
+				$elm$core$String$padRight,
+				2,
+				_Utils_chr('0'),
+				A2($elm$core$String$left, 2, decimals));
+		} else {
+			return '00';
+		}
+	}();
+	return euros + (',' + cents);
+};
+var $author$project$Elternteil$updatePauschaleInAbzuege = F3(
+	function (haupttaetigkeit, weitereEinkuenfte, abzugsposten) {
+		var basis = A2($author$project$Elternteil$calculateAktivesEinkommen, haupttaetigkeit, weitereEinkuenfte);
+		var neuerBetrag = (basis > 0) ? $author$project$Utils$Format$formatEuroRounded(basis * 0.05) : '';
+		return A2(
+			$elm$core$List$map,
+			function (f) {
+				return ($elm$core$String$trim(f.bezeichnung) === 'Berufskosten (5 % Pauschale)') ? _Utils_update(
+					f,
+					{kosten: neuerBetrag}) : f;
+			},
+			abzugsposten);
+	});
+var $author$project$Main$aktualisierePauschale = function (person) {
+	return _Utils_update(
+		person,
+		{
+			abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, person.haupttaetigkeit, person.weitereEinkuenfte, person.abzugsposten)
+		});
+};
+var $elm$core$List$all = F2(
+	function (isOkay, list) {
+		return !A2(
+			$elm$core$List$any,
+			A2($elm$core$Basics$composeL, $elm$core$Basics$not, isOkay),
+			list);
+	});
+var $elm$core$List$maybeCons = F3(
+	function (f, mx, xs) {
+		var _v0 = f(mx);
+		if (_v0.$ === 'Just') {
+			var x = _v0.a;
+			return A2($elm$core$List$cons, x, xs);
+		} else {
+			return xs;
+		}
+	});
+var $elm$core$List$filterMap = F2(
+	function (f, xs) {
+		return A3(
+			$elm$core$List$foldr,
+			$elm$core$List$maybeCons(f),
+			_List_Nil,
+			xs);
+	});
 var $author$project$Utils$Validation$isValidNumber = function (str) {
 	var _v0 = $author$project$Utils$Format$formatInputToFloat(str);
 	if (_v0.$ === 'Just') {
@@ -6217,9 +6360,6 @@ var $author$project$Utils$Format$renderSelbstbehaltBetrag = function (selb) {
 			var betrag = selb.a;
 			return betrag;
 	}
-};
-var $elm$core$List$sum = function (numbers) {
-	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
 };
 var $elm$core$Basics$ge = _Utils_ge;
 var $author$project$Utils$Validation$isValidAge = function (age) {
@@ -6496,18 +6636,6 @@ var $author$project$Calculation$calculateBereitsGezahlterZusatzbedarf = F4(
 						mehrbedarf,
 						_Utils_ap(sonderbedarf, erbrachteLeistungen)))));
 	});
-var $author$project$Elternteil$calculateWeitereEinkuenfte = function (postenList) {
-	return $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (field) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(field.kosten));
-			},
-			postenList));
-};
 var $author$project$Elternteil$calculateEinkommen = function (elternteil) {
 	var weitereEinkuenfte = $author$project$Elternteil$calculateWeitereEinkuenfte(elternteil.weitereEinkuenfte);
 	var haupttaetigkeit = A2(
@@ -7495,69 +7623,6 @@ var $author$project$Main$downloadFile = _Platform_outgoingPort(
 				]));
 	});
 var $elm$json$Json$Encode$bool = _Json_wrap;
-var $elm$core$String$fromFloat = _String_fromNumber;
-var $elm$core$String$cons = _String_cons;
-var $elm$core$String$fromChar = function (_char) {
-	return A2($elm$core$String$cons, _char, '');
-};
-var $elm$core$Bitwise$and = _Bitwise_and;
-var $elm$core$Bitwise$shiftRightBy = _Bitwise_shiftRightBy;
-var $elm$core$String$repeatHelp = F3(
-	function (n, chunk, result) {
-		return (n <= 0) ? result : A3(
-			$elm$core$String$repeatHelp,
-			n >> 1,
-			_Utils_ap(chunk, chunk),
-			(!(n & 1)) ? result : _Utils_ap(result, chunk));
-	});
-var $elm$core$String$repeat = F2(
-	function (n, chunk) {
-		return A3($elm$core$String$repeatHelp, n, chunk, '');
-	});
-var $elm$core$String$padRight = F3(
-	function (n, _char, string) {
-		return _Utils_ap(
-			string,
-			A2(
-				$elm$core$String$repeat,
-				n - $elm$core$String$length(string),
-				$elm$core$String$fromChar(_char)));
-	});
-var $elm$core$List$tail = function (list) {
-	if (list.b) {
-		var x = list.a;
-		var xs = list.b;
-		return $elm$core$Maybe$Just(xs);
-	} else {
-		return $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Utils$Format$formatEuroRounded = function (number) {
-	var roundedUp = $elm$core$Basics$round(number * 100) / 100;
-	var parts = A2(
-		$elm$core$String$split,
-		'.',
-		$elm$core$String$fromFloat(roundedUp));
-	var euros = A2(
-		$elm$core$Maybe$withDefault,
-		'0',
-		$elm$core$List$head(parts));
-	var cents = function () {
-		var _v0 = $elm$core$List$tail(parts);
-		if (((_v0.$ === 'Just') && _v0.a.b) && (!_v0.a.b.b)) {
-			var _v1 = _v0.a;
-			var decimals = _v1.a;
-			return A3(
-				$elm$core$String$padRight,
-				2,
-				_Utils_chr('0'),
-				A2($elm$core$String$left, 2, decimals));
-		} else {
-			return '00';
-		}
-	}();
-	return euros + (',' + cents);
-};
 var $author$project$ImportExport$encodeSelbstbehalt = function (selbstbehalt) {
 	switch (selbstbehalt.$) {
 		case 'Angemessen':
@@ -16033,15 +16098,6 @@ var $author$project$Utils$Validation$inputAgeOrBirthdayToAge = F3(
 					$author$project$Utils$Validation$parseBirthday(trimmedValue)));
 		}
 	});
-var $elm$core$List$member = F2(
-	function (x, xs) {
-		return A2(
-			$elm$core$List$any,
-			function (a) {
-				return _Utils_eq(a, x);
-			},
-			xs);
-	});
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $author$project$Main$openPdfBlob = _Platform_outgoingPort('openPdfBlob', $elm$json$Json$Encode$string);
@@ -16103,39 +16159,6 @@ var $author$project$Kind$removeBedarf = F3(
 			model,
 			{error: $elm$core$Maybe$Nothing, kind: updatedData});
 	});
-var $author$project$Elternteil$aktiveEinkunftsarten = _List_fromArray(
-	['Nebentätigkeit', 'Überstundenvergütungen', 'Selbstständige Tätigkeit', 'Fiktives Einkommen']);
-var $author$project$Elternteil$calculateAktivesEinkommen = F2(
-	function (haupttaetigkeit, weitereEinkuenfte) {
-		var haupt = A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			$author$project$Utils$Format$formatInputToFloat(haupttaetigkeit));
-		var aktiveWeitereEinkuenfte = $author$project$Elternteil$calculateWeitereEinkuenfte(
-			A2(
-				$elm$core$List$filter,
-				function (posten) {
-					return A2(
-						$elm$core$List$member,
-						$elm$core$String$trim(posten.bezeichnung),
-						$author$project$Elternteil$aktiveEinkunftsarten);
-				},
-				weitereEinkuenfte));
-		return haupt + aktiveWeitereEinkuenfte;
-	});
-var $author$project$Elternteil$updatePauschaleInAbzuege = F3(
-	function (haupttaetigkeit, weitereEinkuenfte, abzugsposten) {
-		var basis = A2($author$project$Elternteil$calculateAktivesEinkommen, haupttaetigkeit, weitereEinkuenfte);
-		var neuerBetrag = (basis > 0) ? $author$project$Utils$Format$formatEuroRounded(basis * 0.05) : '';
-		return A2(
-			$elm$core$List$map,
-			function (f) {
-				return ($elm$core$String$trim(f.bezeichnung) === 'Berufskosten (5 % Pauschale)') ? _Utils_update(
-					f,
-					{kosten: neuerBetrag}) : f;
-			},
-			abzugsposten);
-	});
 var $author$project$Elternteil$removePosten = F4(
 	function (person, postenType, index, model) {
 		var modelPerson = function () {
@@ -16176,13 +16199,19 @@ var $author$project$Elternteil$removePosten = F4(
 			}
 		}();
 		if (person.$ === 'Vater') {
-			return _Utils_update(
-				model,
-				{error: $elm$core$Maybe$Nothing, vater: updatedData});
+			return A2(
+				$author$project$Elternteil$ausblendenFuerPosten,
+				postenType,
+				_Utils_update(
+					model,
+					{error: $elm$core$Maybe$Nothing, vater: updatedData}));
 		} else {
-			return _Utils_update(
-				model,
-				{error: $elm$core$Maybe$Nothing, mutter: updatedData});
+			return A2(
+				$author$project$Elternteil$ausblendenFuerPosten,
+				postenType,
+				_Utils_update(
+					model,
+					{error: $elm$core$Maybe$Nothing, mutter: updatedData}));
 		}
 	});
 var $author$project$Main$resetHaftungswerte = function (model) {
@@ -16327,13 +16356,19 @@ var $author$project$Elternteil$updatePosten = F5(
 			}
 		}();
 		if (person.$ === 'Vater') {
-			return _Utils_update(
-				model,
-				{vater: updatedData});
+			return A2(
+				$author$project$Elternteil$ausblendenFuerPosten,
+				personType,
+				_Utils_update(
+					model,
+					{vater: updatedData}));
 		} else {
-			return _Utils_update(
-				model,
-				{mutter: updatedData});
+			return A2(
+				$author$project$Elternteil$ausblendenFuerPosten,
+				personType,
+				_Utils_update(
+					model,
+					{mutter: updatedData}));
 		}
 	});
 var $author$project$Constants$selbstbehalte = $elm$core$Dict$fromList(
@@ -16852,12 +16887,12 @@ var $author$project$Main$update = F2(
 										kind: decodedData.kind,
 										kindergeldEmpfaenger: $author$project$Utils$Format$stringToPerson(decodedData.kindergeldEmpfaenger),
 										monat: decodedData.monat,
-										mutter: decodedData.mutter,
+										mutter: $author$project$Main$aktualisierePauschale(decodedData.mutter),
 										qrIsProcessing: false,
 										qrResult: $elm$core$Maybe$Just(result),
 										showCameraScanner: false,
 										showErgebnis: false,
-										vater: decodedData.vater
+										vater: $author$project$Main$aktualisierePauschale(decodedData.vater)
 									}),
 								$author$project$Main$stopCameraScanner(_Utils_Tuple0));
 						} else {
@@ -18287,6 +18322,7 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F4(
 										[
 											$elm$html$Html$Attributes$class('input'),
 											$elm$html$Html$Attributes$type_('text'),
+											A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Haftungsbetrag Vater in Euro'),
 											$elm$html$Html$Attributes$placeholder(
 											$author$project$Utils$Format$formatEuroRounded(vorschlagVater)),
 											$elm$html$Html$Attributes$value(model.haftungsbetragVaterInput),
@@ -18319,6 +18355,7 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F4(
 										[
 											$elm$html$Html$Attributes$class('input'),
 											$elm$html$Html$Attributes$type_('text'),
+											A2($elm$html$Html$Attributes$attribute, 'aria-label', 'Haftungsbetrag Mutter in Euro'),
 											$elm$html$Html$Attributes$placeholder(
 											$author$project$Utils$Format$formatEuroRounded(vorschlagMutter)),
 											$elm$html$Html$Attributes$value(model.haftungsbetragMutterInput),
@@ -18909,6 +18946,58 @@ var $author$project$View$Components$showErgebnis = function (model) {
 			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
 		},
 		model.kind.sonderbedarf);
+	var selbstbehaltIstAngemessen = function (selbstbehalt) {
+		if (selbstbehalt.$ === 'Angemessen') {
+			return true;
+		} else {
+			return false;
+		}
+	};
+	var selbstbehaltAktion = function (person) {
+		var genitiv = function () {
+			if (person.$ === 'Vater') {
+				return 'des Vaters';
+			} else {
+				return 'der Mutter';
+			}
+		}();
+		return A2(
+			$elm$html$Html$button,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('button is-small ergebnis-hinweis-aktion'),
+					$elm$html$Html$Attributes$type_('button'),
+					$elm$html$Html$Events$onClick(
+					$author$project$Types$EditSelbstbehalt(person))
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('icon is-small')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$i,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('fas fa-arrow-up'),
+									A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+								]),
+							_List_Nil)
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Selbstbehalt ' + (genitiv + ' ändern'))
+						]))
+				]));
+	};
 	var rowWithLines = F2(
 		function (lines, value) {
 			return A2(
@@ -18965,7 +19054,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+								A2($elm$html$Html$Attributes$attribute, 'data-label', 'Vater')
 							]),
 						_List_fromArray(
 							[
@@ -18976,7 +19066,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+								A2($elm$html$Html$Attributes$attribute, 'data-label', 'Mutter')
 							]),
 						_List_fromArray(
 							[
@@ -19017,8 +19108,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 					]));
 		});
 	var nichtKindergeldEmpfänger = function () {
-		var _v10 = model.kindergeldEmpfaenger;
-		if (_v10.$ === 'Vater') {
+		var _v9 = model.kindergeldEmpfaenger;
+		if (_v9.$ === 'Vater') {
 			return $author$project$Types$Mutter;
 		} else {
 			return $author$project$Types$Vater;
@@ -19143,8 +19234,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 				}
 			}();
 			var selbstbehaltText = function () {
-				var _v5 = modelPerson.selbstbehalt;
-				switch (_v5.$) {
+				var _v4 = modelPerson.selbstbehalt;
+				switch (_v4.$) {
 					case 'Angemessen':
 						return 'angemessener Selbstbehalt';
 					case 'NotwendigErwerbstaetig':
@@ -19156,8 +19247,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 				}
 			}();
 			var selbstbehaltTextMitArtikel = function () {
-				var _v4 = modelPerson.selbstbehalt;
-				switch (_v4.$) {
+				var _v3 = modelPerson.selbstbehalt;
+				switch (_v3.$) {
 					case 'Angemessen':
 						return 'angemessene Selbstbehalt';
 					case 'NotwendigErwerbstaetig':
@@ -19348,6 +19439,14 @@ var $author$project$View$Components$showErgebnis = function (model) {
 		]) : _List_Nil;
 	var hinweise = _Utils_ap(vaterHinweise, mutterHinweise);
 	var zwischensummeVorKindergeld = ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf + ($author$project$Constants$getKindergeld(model.jahr) / 2);
+	var elternMitAngemessenemSelbstbehalt = A2(
+		$elm$core$List$filterMap,
+		$elm$core$Basics$identity,
+		_List_fromArray(
+			[
+				selbstbehaltIstAngemessen(model.vater.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Vater) : $elm$core$Maybe$Nothing,
+				selbstbehaltIstAngemessen(model.mutter.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Mutter) : $elm$core$Maybe$Nothing
+			]));
 	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
 	var deckelungOffen = _Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing) && ((_Utils_cmp(
 		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
@@ -19992,7 +20091,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 										$elm$html$Html$table,
 										_List_fromArray(
 											[
-												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
+												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung')
 											]),
 										_List_fromArray(
 											[
@@ -20065,7 +20164,8 @@ var $author$project$View$Components$showErgebnis = function (model) {
 																	[
 																		A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
 																		$elm$html$Html$Attributes$class('has-text-right'),
-																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+																		A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
 																	]),
 																_List_fromArray(
 																	[
@@ -20129,59 +20229,23 @@ var $author$project$View$Components$showErgebnis = function (model) {
 														_List_fromArray(
 															[
 																$elm$html$Html$text('Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag.'),
-																function () {
-																var _v0 = model.vater.selbstbehalt;
-																if (_v0.$ === 'Angemessen') {
-																	return A2(
-																		$elm$html$Html$span,
-																		_List_Nil,
-																		_List_fromArray(
-																			[
-																				$elm$html$Html$text(' Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen '),
-																				A2($author$project$View$Components$skriptLink, 'sockelbetrag', 'Selbstbehalts'),
-																				$elm$html$Html$text(' den notwendigen Selbstbehalt anzusetzen.')
-																			]));
-																} else {
-																	return $elm$html$Html$text(' Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob Ergänzen weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen.');
-																}
-															}()
-															])),
-														A2(
-														$elm$html$Html$button,
-														_List_fromArray(
-															[
-																$elm$html$Html$Attributes$class('button is-small ergebnis-hinweis-aktion'),
-																$elm$html$Html$Attributes$type_('button'),
-																$elm$html$Html$Events$onClick(
-																$author$project$Types$EditSelbstbehalt($author$project$Types$Mutter))
-															]),
-														_List_fromArray(
-															[
-																A2(
-																$elm$html$Html$span,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$Attributes$class('icon is-small')
-																	]),
-																_List_fromArray(
-																	[
-																		A2(
-																		$elm$html$Html$i,
-																		_List_fromArray(
-																			[
-																				$elm$html$Html$Attributes$class('fas fa-arrow-up'),
-																				A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-																			]),
-																		_List_Nil)
-																	])),
-																A2(
+																$elm$core$List$isEmpty(elternMitAngemessenemSelbstbehalt) ? $elm$html$Html$text(' Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen.') : A2(
 																$elm$html$Html$span,
 																_List_Nil,
 																_List_fromArray(
 																	[
-																		$elm$html$Html$text('Selbstbehalt der Mutter ändern')
+																		$elm$html$Html$text(' Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen '),
+																		A2($author$project$View$Components$skriptLink, 'sockelbetrag', 'Selbstbehalts'),
+																		$elm$html$Html$text(' den notwendigen Selbstbehalt anzusetzen.')
 																	]))
-															]))
+															])),
+														$elm$core$List$isEmpty(elternMitAngemessenemSelbstbehalt) ? $elm$html$Html$text('') : A2(
+														$elm$html$Html$div,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('ergebnis-hinweis-aktionen')
+															]),
+														A2($elm$core$List$map, selbstbehaltAktion, elternMitAngemessenemSelbstbehalt))
 													]))
 											])) : $elm$html$Html$text(''),
 										A2($author$project$View$Components$viewZusatzbedarfLeistungen, model, ergebnis),
@@ -21575,14 +21639,28 @@ var $author$project$Elternteil$calculatePauschale = F2(
 var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 	function (p, modelPerson) {
 		var pauschale = A2($author$project$Elternteil$calculatePauschale, modelPerson.haupttaetigkeit, modelPerson.weitereEinkuenfte);
+		var hatBetrag = function (posten) {
+			return !$elm$core$String$isEmpty(
+				$elm$core$String$trim(posten.kosten));
+		};
+		var hatFahrtkosten = A2(
+			$elm$core$List$any,
+			function (posten) {
+				return A2(
+					$elm$core$String$startsWith,
+					'Fahrtkosten',
+					$elm$core$String$trim(posten.bezeichnung)) && hatBetrag(posten);
+			},
+			modelPerson.abzugsposten);
 		var hatPauschale = A2(
 			$elm$core$List$any,
 			function (posten) {
-				return $elm$core$String$trim(posten.bezeichnung) === 'Berufskosten (5 % Pauschale)';
+				return ($elm$core$String$trim(posten.bezeichnung) === 'Berufskosten (5 % Pauschale)') && hatBetrag(posten);
 			},
 			modelPerson.abzugsposten);
 		var hatAktivesEinkommen = pauschale > 0;
 		var pauschaleText = hatAktivesEinkommen ? ('5\u00A0% Pauschale (' + ($author$project$Utils$Format$formatEuroRounded(pauschale) + '\u00A0€)')) : '5\u00A0% Pauschale';
+		var beideAngesetzt = hatPauschale && hatFahrtkosten;
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
@@ -21616,11 +21694,11 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 								[
 									$elm$html$Html$Attributes$class('button is-small is-light asgla-vorlage'),
 									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Attributes$disabled(!hatAktivesEinkommen),
+									$elm$html$Html$Attributes$disabled((!hatAktivesEinkommen) || hatFahrtkosten),
 									A2(
 									$elm$html$Html$Attributes$attribute,
 									'title',
-									hatAktivesEinkommen ? 'Berufsbedingte Aufwendungen: im Allgemeinen 5 % des aktiven Einkommens' : 'Bitte tragen Sie zuerst das Einkommen ein.'),
+									hatFahrtkosten ? 'Fahrtkosten sind bereits angesetzt. Die 5 %-Pauschale kann dann nicht zusätzlich ausgewählt werden.' : (hatAktivesEinkommen ? 'Berufsbedingte Aufwendungen: im Allgemeinen 5 % des aktiven Einkommens' : 'Bitte tragen Sie zuerst das Einkommen ein.')),
 									$elm$html$Html$Events$onClick(
 									A2(
 										$author$project$Types$UpdateElternDaten,
@@ -21704,7 +21782,16 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 										]))
 								]))
 						])),
-					hatPauschale ? A2(
+					beideAngesetzt ? A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('help is-danger')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Fahrtkosten und die 5\u00A0%-Pauschale sind beide angesetzt. Bitte entfernen Sie einen der beiden Posten.')
+						])) : ((hatPauschale || hatFahrtkosten) ? A2(
 					$elm$html$Html$p,
 					_List_fromArray(
 						[
@@ -21713,7 +21800,7 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text('Fahrtkosten und die 5\u00A0%-Pauschale schließen sich gegenseitig aus.')
-						])) : $elm$html$Html$text('')
+						])) : $elm$html$Html$text(''))
 				]));
 	});
 var $author$project$Types$ApplyDurchschnittseinkommen = {$: 'ApplyDurchschnittseinkommen'};

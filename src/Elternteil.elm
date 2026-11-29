@@ -181,10 +181,10 @@ addPosten person postenType model =
         in
         case person of
             Vater ->
-                { model | vater = updatedData }
+                ausblendenFuerPosten postenType { model | vater = updatedData }
 
             Mutter ->
-                { model | mutter = updatedData }
+                ausblendenFuerPosten postenType { model | mutter = updatedData }
 
     else
         { model | error = Just ("Zu viele Posten (Max. " ++ String.fromInt (maxPostenCount postenType) ++ ")") }
@@ -336,10 +336,10 @@ removePosten person postenType index model =
     in
     case person of
         Vater ->
-            { model | vater = updatedData, error = Nothing }
+            ausblendenFuerPosten postenType { model | vater = updatedData, error = Nothing }
 
         Mutter ->
-            { model | mutter = updatedData, error = Nothing }
+            ausblendenFuerPosten postenType { model | mutter = updatedData, error = Nothing }
 
 
 maxPostenCount : PostenType -> Int
@@ -408,10 +408,23 @@ updatePosten person personType index field model =
     in
     case person of
         Vater ->
-            { model | vater = updatedData }
+            ausblendenFuerPosten personType { model | vater = updatedData }
 
         Mutter ->
-            { model | mutter = updatedData }
+            ausblendenFuerPosten personType { model | mutter = updatedData }
+
+
+{-| Einkommens- und Abzugsänderungen machen ein bereits angezeigtes Ergebnis ungültig;
+es wird daher ausgeblendet, bis erneut berechnet wird.
+-}
+ausblendenFuerPosten : PostenType -> Model -> Model
+ausblendenFuerPosten postenType model =
+    case postenType of
+        EinkommenzumDurchschnittsberechnung ->
+            model
+
+        _ ->
+            { model | showErgebnis = False }
 
 
 sumAbzugsposten : List StringFieldType -> Float

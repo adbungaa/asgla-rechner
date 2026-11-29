@@ -404,8 +404,8 @@ update msg model =
                                 , monat = decodedData.monat
                                 , jahr = decodedData.jahr
                                 , kind = decodedData.kind
-                                , vater = decodedData.vater
-                                , mutter = decodedData.mutter
+                                , vater = aktualisierePauschale decodedData.vater
+                                , mutter = aktualisierePauschale decodedData.mutter
                                 , kindergeldEmpfaenger = stringToPerson decodedData.kindergeldEmpfaenger
                                 , freitext = decodedData.freitext
                                 , showCameraScanner = False
@@ -653,6 +653,15 @@ update msg model =
               }
             , scrollToElement elementId
             )
+
+
+{-| Hält importierte Daten konsistent zur aktuellen Pauschalen-Berechnung.
+-}
+aktualisierePauschale : Elternteil -> Elternteil
+aktualisierePauschale person =
+    { person
+        | abzugsposten = updatePauschaleInAbzuege person.haupttaetigkeit person.weitereEinkuenfte person.abzugsposten
+    }
 
 
 updateElternDaten : Elternteil -> String -> List StringFieldType -> List StringFieldType -> Selbstbehalt -> Elternteil

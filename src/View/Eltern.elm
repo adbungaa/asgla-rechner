@@ -89,10 +89,17 @@ viewAbzugsVorlagen p modelPerson =
         hatAktivesEinkommen =
             pauschale > 0
 
+        hatBetrag posten =
+            not (String.isEmpty (String.trim posten.kosten))
+
         hatPauschale =
-            List.any
-                (\posten -> String.trim posten.bezeichnung == "Berufskosten (5 % Pauschale)")
-                modelPerson.abzugsposten
+            List.any (\posten -> String.trim posten.bezeichnung == "Berufskosten (5 % Pauschale)" && hatBetrag posten) modelPerson.abzugsposten
+
+        hatFahrtkosten =
+            List.any (\posten -> String.startsWith "Fahrtkosten" (String.trim posten.bezeichnung) && hatBetrag posten) modelPerson.abzugsposten
+
+        beideAngesetzt =
+            hatPauschale && hatFahrtkosten
 
         pauschaleText =
             if hatAktivesEinkommen then
@@ -110,9 +117,12 @@ viewAbzugsVorlagen p modelPerson =
             [ button
                 [ class "button is-small is-light asgla-vorlage"
                 , type_ "button"
-                , disabled (not hatAktivesEinkommen)
+                , disabled (not hatAktivesEinkommen || hatFahrtkosten)
                 , attribute "title"
-                    (if hatAktivesEinkommen then
+                    (if hatFahrtkosten then
+                        "Fahrtkosten sind bereits angesetzt. Die 5 %-Pauschale kann dann nicht zusätzlich ausgewählt werden."
+
+                     else if hatAktivesEinkommen then
                         "Berufsbedingte Aufwendungen: im Allgemeinen 5 % des aktiven Einkommens"
 
                      else
@@ -140,7 +150,11 @@ viewAbzugsVorlagen p modelPerson =
                 , span [] [ text "Fahrtkosten" ]
                 ]
             ]
-        , if hatPauschale then
+        , if beideAngesetzt then
+            Html.p [ class "help is-danger" ]
+                [ text "Fahrtkosten und die 5\u{00A0}%-Pauschale sind beide angesetzt. Bitte entfernen Sie einen der beiden Posten." ]
+
+          else if hatPauschale || hatFahrtkosten then
             Html.p [ class "asgla-help" ]
                 [ text "Fahrtkosten und die 5\u{00A0}%-Pauschale schließen sich gegenseitig aus." ]
 
