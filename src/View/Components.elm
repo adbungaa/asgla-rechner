@@ -298,11 +298,11 @@ importFileSection model =
                         ]
                     , p [ class "asgla-help" ]
                         [ text "Die Datei oder den QR-Code erhalten Sie über „Eingabe zwischenspeichern“." ]
-                    , label [ class "label", for "json-import" ] [ text "Gespeicherten Text hier einfügen" ]
+                    , label [ class "label", for "json-import" ] [ text "Gespeicherten Text hier einfügen (JSON-Format)" ]
                     , textarea
                         [ id "json-import"
                         , class "textarea"
-                        , placeholder "Gespeicherten Text hier einfügen"
+                        , placeholder "Gespeicherten Text hier einfügen (JSON-Format)"
                         , rows 3
                         , onInput (\input -> ImportFile (QRDecoded input))
                         ]
