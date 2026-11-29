@@ -6093,6 +6093,33 @@ var $author$project$Elternteil$addPosten = F3(
 				});
 		}
 	});
+var $elm$core$List$isEmpty = function (xs) {
+	if (!xs.b) {
+		return true;
+	} else {
+		return false;
+	}
+};
+var $author$project$Main$leererPosten = {bezeichnung: '', kosten: ''};
+var $author$project$Main$mitMindestensEinemPosten = function (posten) {
+	return $elm$core$List$isEmpty(posten) ? _List_fromArray(
+		[$author$project$Main$leererPosten]) : posten;
+};
+var $author$project$Main$leererZusatzbedarf = {bezahltVon: $elm$core$Maybe$Nothing, bezeichnung: '', kosten: ''};
+var $author$project$Main$mitMindestensEinemZusatzbedarf = function (posten) {
+	return $elm$core$List$isEmpty(posten) ? _List_fromArray(
+		[$author$project$Main$leererZusatzbedarf]) : posten;
+};
+var $author$project$Main$aktualisiereKind = function (kind) {
+	return _Utils_update(
+		kind,
+		{
+			einkuenfte: $author$project$Main$mitMindestensEinemPosten(kind.einkuenfte),
+			erbrachteLeistungen: $author$project$Main$mitMindestensEinemZusatzbedarf(kind.erbrachteLeistungen),
+			mehrbedarf: $author$project$Main$mitMindestensEinemZusatzbedarf(kind.mehrbedarf),
+			sonderbedarf: $author$project$Main$mitMindestensEinemZusatzbedarf(kind.sonderbedarf)
+		});
+};
 var $author$project$Elternteil$aktiveEinkunftsarten = _List_fromArray(
 	['Nebentätigkeit', 'Überstundenvergütungen', 'Selbstständige Tätigkeit', 'Fiktives Einkommen']);
 var $elm$core$List$head = function (list) {
@@ -6306,10 +6333,17 @@ var $author$project$Elternteil$updatePauschaleInAbzuege = F3(
 			abzugsposten);
 	});
 var $author$project$Main$aktualisierePauschale = function (person) {
+	var weitereEinkuenfte = $elm$core$List$isEmpty(person.weitereEinkuenfte) ? _List_fromArray(
+		[
+			{bezeichnung: ' ', kosten: ''}
+		]) : person.weitereEinkuenfte;
+	var abzugsposten = $author$project$Main$mitMindestensEinemPosten(person.abzugsposten);
 	return _Utils_update(
 		person,
 		{
-			abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, person.haupttaetigkeit, person.weitereEinkuenfte, person.abzugsposten)
+			abzugsposten: A3($author$project$Elternteil$updatePauschaleInAbzuege, person.haupttaetigkeit, weitereEinkuenfte, abzugsposten),
+			einkommenZumDurchschnittsberechnung: $author$project$Main$mitMindestensEinemPosten(person.einkommenZumDurchschnittsberechnung),
+			weitereEinkuenfte: weitereEinkuenfte
 		});
 };
 var $elm$core$List$all = F2(
@@ -7388,13 +7422,6 @@ var $elm$core$Basics$composeR = F3(
 		return g(
 			f(x));
 	});
-var $elm$core$List$isEmpty = function (xs) {
-	if (!xs.b) {
-		return true;
-	} else {
-		return false;
-	}
-};
 var $author$project$Elternteil$calculateDurchschnittseinkommen = function (einkommen) {
 	var werte = A2(
 		$elm$core$List$filterMap,
@@ -16476,6 +16503,29 @@ var $author$project$Main$update = F2(
 							haftungsbetragVaterUebernommen: $elm$core$Maybe$Just(vater)
 						}),
 					$elm$core$Platform$Cmd$none);
+			case 'ApplyHaftungsbetrag':
+				var person = msg.a;
+				var wert = msg.b;
+				var quelle = msg.c;
+				if (person.$ === 'Vater') {
+					return _Utils_Tuple2(
+						_Utils_update(
+							model,
+							{
+								haftungsbetragQuelle: $elm$core$Maybe$Just(quelle),
+								haftungsbetragVaterUebernommen: $elm$core$Maybe$Just(wert)
+							}),
+						$elm$core$Platform$Cmd$none);
+				} else {
+					return _Utils_Tuple2(
+						_Utils_update(
+							model,
+							{
+								haftungsbetragMutterUebernommen: $elm$core$Maybe$Just(wert),
+								haftungsbetragQuelle: $elm$core$Maybe$Just(quelle)
+							}),
+						$elm$core$Platform$Cmd$none);
+				}
 			case 'Update':
 				var a = msg.a;
 				switch (a.$) {
@@ -16663,12 +16713,12 @@ var $author$project$Main$update = F2(
 			case 'UpdateElternDaten':
 				var person = msg.a;
 				var aktion = msg.b;
-				var _v5 = _Utils_Tuple2(person, aktion);
-				if (_v5.a.$ === 'Vater') {
-					switch (_v5.b.$) {
+				var _v6 = _Utils_Tuple2(person, aktion);
+				if (_v6.a.$ === 'Vater') {
+					switch (_v6.b.$) {
 						case 'UpdateHaupttaetigkeit':
-							var _v6 = _v5.a;
-							var haupttaetigkeit = _v5.b.a;
+							var _v7 = _v6.a;
+							var haupttaetigkeit = _v6.b.a;
 							var updatedVater = A5($author$project$Main$updateElternDaten, model.vater, haupttaetigkeit, model.vater.weitereEinkuenfte, model.vater.abzugsposten, model.vater.selbstbehalt);
 							return _Utils_Tuple2(
 								_Utils_update(
@@ -16676,8 +16726,8 @@ var $author$project$Main$update = F2(
 									{showErgebnis: false, vater: updatedVater}),
 								$elm$core$Platform$Cmd$none);
 						case 'UpdateSelbstbehalt':
-							var _v8 = _v5.a;
-							var selb = _v5.b.a;
+							var _v9 = _v6.a;
+							var selb = _v6.b.a;
 							var updatedVater = A5(
 								$author$project$Main$updateElternDaten,
 								model.vater,
@@ -16691,11 +16741,11 @@ var $author$project$Main$update = F2(
 									{showErgebnis: false, vater: updatedVater}),
 								$elm$core$Platform$Cmd$none);
 						case 'ApplyDurchschnittseinkommen':
-							var _v10 = _v5.a;
-							var _v11 = _v5.b;
-							var _v12 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.vater.einkommenZumDurchschnittsberechnung);
-							if (_v12.$ === 'Just') {
-								var durchschnitt = _v12.a;
+							var _v11 = _v6.a;
+							var _v12 = _v6.b;
+							var _v13 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.vater.einkommenZumDurchschnittsberechnung);
+							if (_v13.$ === 'Just') {
+								var durchschnitt = _v13.a;
 								var updatedVater = A5(
 									$author$project$Main$updateElternDaten,
 									model.vater,
@@ -16712,8 +16762,8 @@ var $author$project$Main$update = F2(
 								return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 							}
 						default:
-							var _v16 = _v5.a;
-							var a = _v5.b.a;
+							var _v17 = _v6.a;
+							var a = _v6.b.a;
 							switch (a.$) {
 								case 'AddPosten':
 									var postenType = a.a;
@@ -16742,10 +16792,10 @@ var $author$project$Main$update = F2(
 							}
 					}
 				} else {
-					switch (_v5.b.$) {
+					switch (_v6.b.$) {
 						case 'UpdateHaupttaetigkeit':
-							var _v7 = _v5.a;
-							var haupttaetigkeit = _v5.b.a;
+							var _v8 = _v6.a;
+							var haupttaetigkeit = _v6.b.a;
 							var updatedMutter = A5($author$project$Main$updateElternDaten, model.mutter, haupttaetigkeit, model.mutter.weitereEinkuenfte, model.mutter.abzugsposten, model.mutter.selbstbehalt);
 							return _Utils_Tuple2(
 								_Utils_update(
@@ -16753,8 +16803,8 @@ var $author$project$Main$update = F2(
 									{mutter: updatedMutter, showErgebnis: false}),
 								$elm$core$Platform$Cmd$none);
 						case 'UpdateSelbstbehalt':
-							var _v9 = _v5.a;
-							var selb = _v5.b.a;
+							var _v10 = _v6.a;
+							var selb = _v6.b.a;
 							var updatedMutter = A5(
 								$author$project$Main$updateElternDaten,
 								model.mutter,
@@ -16768,11 +16818,11 @@ var $author$project$Main$update = F2(
 									{mutter: updatedMutter, showErgebnis: false}),
 								$elm$core$Platform$Cmd$none);
 						case 'ApplyDurchschnittseinkommen':
-							var _v13 = _v5.a;
-							var _v14 = _v5.b;
-							var _v15 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.mutter.einkommenZumDurchschnittsberechnung);
-							if (_v15.$ === 'Just') {
-								var durchschnitt = _v15.a;
+							var _v14 = _v6.a;
+							var _v15 = _v6.b;
+							var _v16 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.mutter.einkommenZumDurchschnittsberechnung);
+							if (_v16.$ === 'Just') {
+								var durchschnitt = _v16.a;
 								var updatedMutter = A5(
 									$author$project$Main$updateElternDaten,
 									model.mutter,
@@ -16789,8 +16839,8 @@ var $author$project$Main$update = F2(
 								return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 							}
 						default:
-							var _v18 = _v5.a;
-							var a = _v5.b.a;
+							var _v19 = _v6.a;
+							var a = _v6.b.a;
 							switch (a.$) {
 								case 'AddPosten':
 									var postenType = a.a;
@@ -16872,9 +16922,9 @@ var $author$project$Main$update = F2(
 							$author$project$Main$sendImageForQRDecode(imageDataUrl));
 					case 'QRDecoded':
 						var result = a.a;
-						var _v23 = A2($elm$json$Json$Decode$decodeString, $author$project$ImportExport$decodeQRCodeData, result);
-						if (_v23.$ === 'Ok') {
-							var decodedData = _v23.a;
+						var _v24 = A2($elm$json$Json$Decode$decodeString, $author$project$ImportExport$decodeQRCodeData, result);
+						if (_v24.$ === 'Ok') {
+							var decodedData = _v24.a;
 							return _Utils_Tuple2(
 								_Utils_update(
 									model,
@@ -16884,7 +16934,7 @@ var $author$project$Main$update = F2(
 										error: $elm$core$Maybe$Nothing,
 										freitext: decodedData.freitext,
 										jahr: decodedData.jahr,
-										kind: decodedData.kind,
+										kind: $author$project$Main$aktualisiereKind(decodedData.kind),
 										kindergeldEmpfaenger: $author$project$Utils$Format$stringToPerson(decodedData.kindergeldEmpfaenger),
 										monat: decodedData.monat,
 										mutter: $author$project$Main$aktualisierePauschale(decodedData.mutter),
@@ -16896,7 +16946,7 @@ var $author$project$Main$update = F2(
 									}),
 								$author$project$Main$stopCameraScanner(_Utils_Tuple0));
 						} else {
-							var err = _v23.a;
+							var err = _v24.a;
 							return _Utils_Tuple2(
 								_Utils_update(
 									model,
@@ -18244,15 +18294,168 @@ var $author$project$View$Components$viewErgebnisPerson = F2(
 						]))
 				]));
 	});
-var $author$project$Types$ApplyHaftungsbetraege = F3(
+var $author$project$Types$ApplyHaftungsbetrag = F3(
 	function (a, b, c) {
-		return {$: 'ApplyHaftungsbetraege', a: a, b: b, c: c};
+		return {$: 'ApplyHaftungsbetrag', a: a, b: b, c: c};
 	});
 var $author$project$Types$ToggleView = function (a) {
 	return {$: 'ToggleView', a: a};
 };
 var $author$project$Types$ToggleVorschlagHft = {$: 'ToggleVorschlagHft'};
 var $author$project$Types$Vorschlag = {$: 'Vorschlag'};
+var $author$project$View$Components$viewHHinweisAnteilEltern = F3(
+	function (model, elterenteil, einkommen) {
+		var uebernommenerWert = function () {
+			if (elterenteil.$ === 'Vater') {
+				return model.haftungsbetragVaterUebernommen;
+			} else {
+				return model.haftungsbetragMutterUebernommen;
+			}
+		}();
+		var spiegelWert = _Utils_eq(elterenteil, $author$project$Types$Vater) ? A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel) : A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel);
+		var hoechstbetrag = A3($author$project$Constants$getHoechstbetrag, model.jahr, einkommen, model.kind.alter);
+		var vorschlagWert = A2($elm$core$Maybe$withDefault, 0, hoechstbetrag);
+		var statusText = function () {
+			if (uebernommenerWert.$ === 'Just') {
+				var wert = uebernommenerWert.a;
+				return _Utils_eq(wert, vorschlagWert) ? ' (als Haftungsbetrag übernommen)' : ' (individuell festgesetzt)';
+			} else {
+				return ' (noch nicht angewendet)';
+			}
+		}();
+		var elternText = function () {
+			if (elterenteil.$ === 'Vater') {
+				return 'Vater';
+			} else {
+				return 'Mutter';
+			}
+		}();
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('hhinweis')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('hhinweis-text')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('notification is-info hhinweis-callout'),
+									A2($elm$html$Html$Attributes$style, 'background-color', '#ddddeb')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('hhinweis-callout-inhalt')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$span,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('hhinweis-callout-icon'),
+													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+												]),
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-circle-info')
+														]),
+													_List_Nil)
+												])),
+											A2(
+											$elm$html$Html$div,
+											_List_Nil,
+											_List_fromArray(
+												[
+													$elm$html$Html$text(
+													'Der Haftungsbetrag von ' + (elternText + (' (' + ($author$project$Utils$Format$formatEuroRounded(spiegelWert) + '\u00A0€) ist höher als der Zahlungsbetrag, der im ')))),
+													A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Residenzmodell'),
+													$elm$html$Html$text(' (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)'),
+													A2(
+													$elm$html$Html$p,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('mt-2')
+														]),
+													_List_fromArray(
+														[
+															$elm$html$Html$text(
+															'Möglicher Anteil von ' + (elternText + (' bei Begrenzung: ' + ($author$project$Utils$Format$formatEuroRounded(vorschlagWert) + ('\u00A0€' + statusText)))))
+														]))
+												]))
+										]))
+								]))
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('hhinweis-aktionen')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('hhinweis-aktionen-titel')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Aktion für Begrenzung auswählen')
+								])),
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('button is-primary'),
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Events$onClick(
+									A3($author$project$Types$ApplyHaftungsbetrag, elterenteil, vorschlagWert, $author$project$Types$Vorschlag))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Vorgeschlagenen Haftungsanteil übernehmen')
+								])),
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('button'),
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Events$onClick(
+									$author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(
+									model.vorschlagHft ? 'Individuelle Haftungsanteile ausblenden' : 'Stattdessen Haftungsanteile für Eltern individuell festsetzen')
+								]))
+						]))
+				]));
+	});
+var $author$project$Types$ApplyHaftungsbetraege = F3(
+	function (a, b, c) {
+		return {$: 'ApplyHaftungsbetraege', a: a, b: b, c: c};
+	});
 var $author$project$Types$Individuell = {$: 'Individuell'};
 var $author$project$Types$UpdateHaftungsbetragInput = F2(
 	function (a, b) {
@@ -18260,10 +18463,8 @@ var $author$project$Types$UpdateHaftungsbetragInput = F2(
 	});
 var $elm$html$Html$input = _VirtualDom_node('input');
 var $elm$html$Html$Attributes$value = $elm$html$Html$Attributes$stringProperty('value');
-var $author$project$View$Components$viewVorschlagHaftungsanteil = F4(
-	function (model, ergebnis, elterenteil, vorschlag) {
-		var vorschlagVater = _Utils_eq(elterenteil, $author$project$Types$Vater) ? vorschlag : A2($elm$core$Maybe$withDefault, ergebnis.haftungsbetragVater, model.haftungsbetragVaterSpiegel);
-		var vorschlagMutter = _Utils_eq(elterenteil, $author$project$Types$Mutter) ? vorschlag : A2($elm$core$Maybe$withDefault, ergebnis.haftungsbetragMutter, model.haftungsbetragMutterSpiegel);
+var $author$project$View$Components$viewVorschlagHaftungsanteil = F3(
+	function (model, vorschlagVater, vorschlagMutter) {
 		var vaterWert = A2(
 			$elm$core$Maybe$withDefault,
 			vorschlagVater,
@@ -18388,159 +18589,6 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F4(
 						[
 							$elm$html$Html$text('Bitte nutzen Sie diese Funktion nur, wenn bei Ihnen ein Sonderfall vorliegt.')
 						]))
-				]));
-	});
-var $author$project$View$Components$viewHHinweisAnteilEltern = F6(
-	function (model, ergebnis, elterenteil, einkommen, anteilVater, anteilMutter) {
-		var statusText = _Utils_eq(
-			model.haftungsbetragQuelle,
-			$elm$core$Maybe$Just($author$project$Types$Vorschlag)) ? ' (angewendet)' : ' (noch nicht angewendet)';
-		var spiegelWert = _Utils_eq(elterenteil, $author$project$Types$Vater) ? A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel) : A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel);
-		var hoechstbetrag = A3($author$project$Constants$getHoechstbetrag, model.jahr, einkommen, model.kind.alter);
-		var mutterWert = _Utils_eq(elterenteil, $author$project$Types$Mutter) ? A2($elm$core$Maybe$withDefault, 0, hoechstbetrag) : anteilMutter;
-		var vaterWert = _Utils_eq(elterenteil, $author$project$Types$Vater) ? A2($elm$core$Maybe$withDefault, 0, hoechstbetrag) : anteilVater;
-		var elternText = function () {
-			if (elterenteil.$ === 'Vater') {
-				return 'Vater';
-			} else {
-				return 'Mutter';
-			}
-		}();
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$class('hhinweis')
-				]),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('hhinweis-text')
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('notification is-info hhinweis-callout'),
-									A2($elm$html$Html$Attributes$style, 'background-color', '#ddddeb')
-								]),
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('hhinweis-callout-inhalt')
-										]),
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$span,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('hhinweis-callout-icon'),
-													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-												]),
-											_List_fromArray(
-												[
-													A2(
-													$elm$html$Html$i,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('fas fa-circle-info')
-														]),
-													_List_Nil)
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'Der Haftungsbetrag von ' + (elternText + (' (' + ($author$project$Utils$Format$formatEuroRounded(spiegelWert) + '\u00A0€) ist höher als der Zahlungsbetrag, der im ')))),
-													A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Residenzmodell'),
-													$elm$html$Html$text(' (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)'),
-													A2(
-													$elm$html$Html$p,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('mt-2')
-														]),
-													_List_fromArray(
-														[
-															$elm$html$Html$text(
-															'Möglicher Anteil von ' + (elternText + (' bei Begrenzung: ' + ($author$project$Utils$Format$formatEuroRounded(
-																A2($elm$core$Maybe$withDefault, 0, hoechstbetrag)) + ('\u00A0€' + statusText)))))
-														]))
-												]))
-										]))
-								]))
-						])),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('hhinweis-aktionen')
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$p,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('hhinweis-aktionen-titel')
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Aktion für Begrenzung auswählen')
-								])),
-							A2(
-							$elm$html$Html$button,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('button is-primary'),
-									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Events$onClick(
-									A3($author$project$Types$ApplyHaftungsbetraege, vaterWert, mutterWert, $author$project$Types$Vorschlag))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Vorgeschlagenen Haftungsanteil übernehmen')
-								])),
-							A2(
-							$elm$html$Html$button,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('button'),
-									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Events$onClick(
-									$author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Stattdessen Haftungsanteile für Eltern individuell festsetzen')
-								]))
-						])),
-					model.vorschlagHft ? A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('hhinweis-form')
-						]),
-					_List_fromArray(
-						[
-							A4(
-							$author$project$View$Components$viewVorschlagHaftungsanteil,
-							model,
-							ergebnis,
-							elterenteil,
-							A2($elm$core$Maybe$withDefault, 0, hoechstbetrag))
-						])) : $elm$html$Html$text('')
 				]));
 	});
 var $elm$html$Html$li = _VirtualDom_node('li');
@@ -18940,6 +18988,24 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var uebernommenerHaftungsbetrag = function (person) {
+		if (person.$ === 'Vater') {
+			return model.haftungsbetragVaterUebernommen;
+		} else {
+			return model.haftungsbetragMutterUebernommen;
+		}
+	};
+	var uebernommenerWertText = function (person) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			'–',
+			A2(
+				$elm$core$Maybe$map,
+				function (wert) {
+					return $author$project$Utils$Format$formatEuroRounded(wert) + '\u00A0€';
+				},
+				uebernommenerHaftungsbetrag(person)));
+	};
 	var sonderbedarfPositionen = A2(
 		$elm$core$List$filter,
 		function (item) {
@@ -19185,6 +19251,11 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var hatUebernommenenHaftungsbetrag = (!_Utils_eq(
+		uebernommenerHaftungsbetrag($author$project$Types$Vater),
+		$elm$core$Maybe$Nothing)) || (!_Utils_eq(
+		uebernommenerHaftungsbetrag($author$project$Types$Mutter),
+		$elm$core$Maybe$Nothing));
 	var ergebnis = $author$project$Calculation$calculateAusgleichsanspruch(model);
 	var hoechstbetragFallback = A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf) - ((model.kind.alter < 18) ? ($author$project$Constants$getKindergeld(model.jahr) / 2) : $author$project$Constants$getKindergeld(model.jahr));
 	var hoechstbetragMutter = A2(
@@ -19201,8 +19272,6 @@ var $author$project$View$Components$showErgebnis = function (model) {
 	var zeigeHaftungsbetragHinweisVater = _Utils_cmp(
 		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
 		hoechstbetragVater) > 0;
-	var originalHaftungsbetragMutter = $author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutterVorBegrenzung) + ('\u00A0€' + ((!_Utils_eq(model.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing)) ? ' (übernommen)' : ''));
-	var originalHaftungsbetragVater = $author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVaterVorBegrenzung) + ('\u00A0€' + ((!_Utils_eq(model.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing)) ? ' (übernommen)' : ''));
 	var renderPersonSection = F2(
 		function (title, person) {
 			var weitereEinkuenfte = function () {
@@ -19413,6 +19482,12 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]))
 					]));
 		});
+	var vorschlagHaftungsbetragMutter = (_Utils_cmp(
+		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
+		hoechstbetragMutter) > 0) ? hoechstbetragMutter : ergebnis.haftungsbetragMutter;
+	var vorschlagHaftungsbetragVater = (_Utils_cmp(
+		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
+		hoechstbetragVater) > 0) ? hoechstbetragVater : ergebnis.haftungsbetragVater;
 	var zeigeBegrenzungMutter = _Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0;
 	var mutterHinweise = (zeigeBegrenzungMutter || zeigeHaftungsbetragHinweisMutter) ? _List_fromArray(
 		[
@@ -19422,7 +19497,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 			_List_fromArray(
 				[
 					A4($author$project$View$Components$viewBegrenzungHinweis, 'Mutters', ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter, ergebnis.verteilbarerBetragMutter),
-					zeigeHaftungsbetragHinweisMutter ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Mutter, ergebnis.bereinigtesEinkommenMutter, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+					zeigeHaftungsbetragHinweisMutter ? A3($author$project$View$Components$viewHHinweisAnteilEltern, model, $author$project$Types$Mutter, ergebnis.bereinigtesEinkommenMutter) : $elm$html$Html$text('')
 				]))
 		]) : _List_Nil;
 	var zeigeBegrenzungVater = _Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0;
@@ -19434,11 +19509,10 @@ var $author$project$View$Components$showErgebnis = function (model) {
 			_List_fromArray(
 				[
 					A4($author$project$View$Components$viewBegrenzungHinweis, 'Vaters', ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater, ergebnis.verteilbarerBetragVater),
-					zeigeHaftungsbetragHinweisVater ? A6($author$project$View$Components$viewHHinweisAnteilEltern, model, ergebnis, $author$project$Types$Vater, ergebnis.bereinigtesEinkommenVater, ergebnis.haftungsbetragVater, ergebnis.haftungsbetragMutter) : $elm$html$Html$text('')
+					zeigeHaftungsbetragHinweisVater ? A3($author$project$View$Components$viewHHinweisAnteilEltern, model, $author$project$Types$Vater, ergebnis.bereinigtesEinkommenVater) : $elm$html$Html$text('')
 				]))
 		]) : _List_Nil;
 	var hinweise = _Utils_ap(vaterHinweise, mutterHinweise);
-	var zwischensummeVorKindergeld = ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf + ($author$project$Constants$getKindergeld(model.jahr) / 2);
 	var elternMitAngemessenemSelbstbehalt = A2(
 		$elm$core$List$filterMap,
 		$elm$core$Basics$identity,
@@ -19448,15 +19522,17 @@ var $author$project$View$Components$showErgebnis = function (model) {
 				selbstbehaltIstAngemessen(model.mutter.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Mutter) : $elm$core$Maybe$Nothing
 			]));
 	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
-	var deckelungOffen = _Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing) && ((_Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
-		hoechstbetragVater) > 0) || (_Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
-		hoechstbetragMutter) > 0));
+	var deckelungOffen = (zeigeHaftungsbetragHinweisVater && _Utils_eq(model.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing)) || (zeigeHaftungsbetragHinweisMutter && _Utils_eq(model.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing));
 	var hinweisNoetig = ((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0) || deckelungOffen));
 	var detailsOffen = hinweisNoetig || (!_Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing));
+	var berechneterHaftungsbetragVater = ergebnis.haftungsanteilVater * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
+	var berechneterHaftungsbetragMutter = ergebnis.haftungsanteilMutter * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
 	var auszugleichenderBetragNachAnrechnung = differenzNachAnrechnung / 2;
 	var anzurechnendeKindEinkuenfte = (model.kind.alter < 18) ? (kindEinkuenfteSum / 2) : kindEinkuenfteSum;
+	var zwischensummeVorKindergeld = A2(
+		$elm$core$Basics$max,
+		0,
+		(A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf) + zusatzbedarfGesamt) - anzurechnendeKindEinkuenfte);
 	var anspruchsberechtigtNachAnrechnung = (_Utils_cmp(ergebnis.anteilVaterGesamtbedarf, ergebnis.anteilMutterGesamtbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
 	var ausgleichsanspruchNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4))) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4)));
 	var zahlbetrag = (ausgleichsanspruchNachAnrechnung < 0) ? $elm$core$Basics$ceiling(
@@ -20140,56 +20216,73 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												A2(
 												$elm$html$Html$tbody,
 												_List_Nil,
-												_List_fromArray(
-													[
-														A2(
-														$elm$html$Html$tr,
-														_List_Nil,
+												_Utils_ap(
+													_List_fromArray(
+														[
+															A2(
+															$elm$html$Html$tr,
+															_List_Nil,
+															_List_fromArray(
+																[
+																	A2(
+																	$elm$html$Html$td,
+																	_List_fromArray(
+																		[
+																			$elm$html$Html$Attributes$class('has-text-left'),
+																			A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+																		]),
+																	_List_fromArray(
+																		[
+																			$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
+																		])),
+																	A2(
+																	$elm$html$Html$td,
+																	_List_fromArray(
+																		[
+																			A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
+																			$elm$html$Html$Attributes$class('has-text-right'),
+																			A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+																			A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
+																		]),
+																	_List_fromArray(
+																		[
+																			$elm$html$Html$text(
+																			$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
+																		]))
+																])),
+															A3(
+															row3,
+															'Haftungsanteil (siehe Schritt 1)',
+															$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + '\u00A0%',
+															$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%'),
+															A3(
+															row3,
+															'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)',
+															$author$project$Utils$Format$formatEuroRounded(berechneterHaftungsbetragVater) + '\u00A0€',
+															$author$project$Utils$Format$formatEuroRounded(berechneterHaftungsbetragMutter) + '\u00A0€')
+														]),
+													_Utils_ap(
+														hatUebernommenenHaftungsbetrag ? _List_fromArray(
+															[
+																A3(
+																row3,
+																'Manuell übernommener Haftungsbetrag',
+																uebernommenerWertText($author$project$Types$Vater),
+																uebernommenerWertText($author$project$Types$Mutter))
+															]) : _List_Nil,
 														_List_fromArray(
 															[
-																A2(
-																$elm$html$Html$td,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$Attributes$class('has-text-left'),
-																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
-																	]),
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
-																	])),
-																A2(
-																$elm$html$Html$td,
-																_List_fromArray(
-																	[
-																		A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
-																		$elm$html$Html$Attributes$class('has-text-right'),
-																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-																		A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
-																	]),
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text(
-																		$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
-																	]))
-															])),
-														A3(
-														row3,
-														'Haftungsanteil (siehe Schritt 1)',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + '\u00A0%',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%'),
-														A3(row3, 'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)', originalHaftungsbetragVater, originalHaftungsbetragMutter),
-														A3(
-														row3,
-														'Verteilbarer Betrag (siehe Schritt 1)',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragVater) + '\u00A0€',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragMutter) + '\u00A0€'),
-														A3(
-														row3,
-														'Haftungsbetrag nach Begrenzung (= Anteil am Gesamtbedarf)',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + '\u00A0€',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + '\u00A0€')
-													]))
+																A3(
+																row3,
+																'Verteilbarer Betrag (siehe Schritt 1)',
+																$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragVater) + '\u00A0€',
+																$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragMutter) + '\u00A0€'),
+																A3(
+																row3,
+																'Haftungsbetrag nach Begrenzung',
+																$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + '\u00A0€',
+																$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + '\u00A0€')
+															]))))
 											])),
 										$elm$core$List$isEmpty(hinweise) ? $elm$html$Html$text('') : A2(
 										$elm$html$Html$div,
@@ -20198,6 +20291,16 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												$elm$html$Html$Attributes$class('asgla-hinweis-grid')
 											]),
 										hinweise),
+										model.vorschlagHft ? A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('hhinweis-form')
+											]),
+										_List_fromArray(
+											[
+												A3($author$project$View$Components$viewVorschlagHaftungsanteil, model, vorschlagHaftungsbetragVater, vorschlagHaftungsbetragMutter)
+											])) : $elm$html$Html$text(''),
 										((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) ? A2(
 										$elm$html$Html$div,
 										_List_Nil,

@@ -133,6 +133,24 @@ update msg model =
             , Cmd.none
             )
 
+        ApplyHaftungsbetrag person wert quelle ->
+            case person of
+                Vater ->
+                    ( { model
+                        | haftungsbetragVaterUebernommen = Just wert
+                        , haftungsbetragQuelle = Just quelle
+                      }
+                    , Cmd.none
+                    )
+
+                Mutter ->
+                    ( { model
+                        | haftungsbetragMutterUebernommen = Just wert
+                        , haftungsbetragQuelle = Just quelle
+                      }
+                    , Cmd.none
+                    )
+
         Update a ->
             case a of
                 UpdateMonat val ->
@@ -403,7 +421,7 @@ update msg model =
                                 , error = Nothing
                                 , monat = decodedData.monat
                                 , jahr = decodedData.jahr
-                                , kind = decodedData.kind
+                                , kind = aktualisiereKind decodedData.kind
                                 , vater = aktualisierePauschale decodedData.vater
                                 , mutter = aktualisierePauschale decodedData.mutter
                                 , kindergeldEmpfaenger = stringToPerson decodedData.kindergeldEmpfaenger
@@ -655,12 +673,66 @@ update msg model =
             )
 
 
+leererPosten : StringFieldType
+leererPosten =
+    { kosten = "", bezeichnung = "" }
+
+
+leererZusatzbedarf : ZusatzbedarfTyp
+leererZusatzbedarf =
+    { kosten = "", bezeichnung = "", bezahltVon = Nothing }
+
+
+mitMindestensEinemPosten : List StringFieldType -> List StringFieldType
+mitMindestensEinemPosten posten =
+    if List.isEmpty posten then
+        [ leererPosten ]
+
+    else
+        posten
+
+
+mitMindestensEinemZusatzbedarf : List ZusatzbedarfTyp -> List ZusatzbedarfTyp
+mitMindestensEinemZusatzbedarf posten =
+    if List.isEmpty posten then
+        [ leererZusatzbedarf ]
+
+    else
+        posten
+
+
+{-| Importierte Daten enthalten ggf. leere Listen. Damit die Formulare weiterhin
+Eingabezeilen und einen Hinzufügen-Button zeigen, wird mindestens eine leere Zeile ergänzt.
+-}
+aktualisiereKind : Kind -> Kind
+aktualisiereKind kind =
+    { kind
+        | mehrbedarf = mitMindestensEinemZusatzbedarf kind.mehrbedarf
+        , sonderbedarf = mitMindestensEinemZusatzbedarf kind.sonderbedarf
+        , erbrachteLeistungen = mitMindestensEinemZusatzbedarf kind.erbrachteLeistungen
+        , einkuenfte = mitMindestensEinemPosten kind.einkuenfte
+    }
+
+
 {-| Hält importierte Daten konsistent zur aktuellen Pauschalen-Berechnung.
 -}
 aktualisierePauschale : Elternteil -> Elternteil
 aktualisierePauschale person =
+    let
+        abzugsposten =
+            mitMindestensEinemPosten person.abzugsposten
+
+        weitereEinkuenfte =
+            if List.isEmpty person.weitereEinkuenfte then
+                [ { kosten = "", bezeichnung = " " } ]
+
+            else
+                person.weitereEinkuenfte
+    in
     { person
-        | abzugsposten = updatePauschaleInAbzuege person.haupttaetigkeit person.weitereEinkuenfte person.abzugsposten
+        | weitereEinkuenfte = weitereEinkuenfte
+        , abzugsposten = updatePauschaleInAbzuege person.haupttaetigkeit weitereEinkuenfte abzugsposten
+        , einkommenZumDurchschnittsberechnung = mitMindestensEinemPosten person.einkommenZumDurchschnittsberechnung
     }
 
 

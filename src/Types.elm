@@ -280,3 +280,4 @@ type Msg
     | EditSelbstbehalt Person
     | UpdateHaftungsbetragInput Person String
     | ApplyHaftungsbetraege Float Float HaftungsbetragQuelle
+    | ApplyHaftungsbetrag Person Float HaftungsbetragQuelle
