@@ -563,10 +563,10 @@ showErgebnis model =
                 , td [ class "has-text-right", style "padding" "0.5rem" ] [ text value ]
                 ]
 
-        rowWithLines lines value =
+        rowWithNodeLines lines value =
             tr []
                 [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ]
-                    (List.intersperse (br [] []) (List.map text lines))
+                    (List.intersperse (br [] []) lines)
                 , td [ class "has-text-right", style "padding" "0.5rem" ] [ text value ]
                 ]
 
@@ -636,34 +636,38 @@ showErgebnis model =
                     - anzurechnendeKindEinkuenfte
                 )
 
-        kindEinkuenfteUeberschrift =
-            "Abzug "
-                ++ (if model.kind.alter < 18 then
-                        "hälftiger"
+        kindEinkuenftePositionZeilen =
+            List.map
+                (\item ->
+                    "\u{00A0}\u{00A0}"
+                        ++ (if String.isEmpty (String.trim item.bezeichnung) then
+                                "Ohne Bezeichnung"
 
-                    else
-                        "vollständiger"
-                   )
-                ++ " Einkünfte des Kindes iHv. "
-                ++ formatEuroRounded kindEinkuenfteSum
-                ++ "\u{00A0}€"
+                            else
+                                item.bezeichnung
+                           )
+                        ++ " ("
+                        ++ formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0)
+                        ++ "\u{00A0}€)"
+                )
+                kindEinkuenftePositionen
 
         kindEinkuenfteZeilen =
-            kindEinkuenfteUeberschrift
-                :: List.map
-                    (\item ->
-                        "\u{00A0}\u{00A0}"
-                            ++ (if String.isEmpty (String.trim item.bezeichnung) then
-                                    "Ohne Bezeichnung"
+            span []
+                [ text
+                    ("Abzug "
+                        ++ (if model.kind.alter < 18 then
+                                "hälftiger"
 
-                                else
-                                    item.bezeichnung
-                               )
-                            ++ " ("
-                            ++ formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0)
-                            ++ "\u{00A0}€)"
+                            else
+                                "vollständiger"
+                           )
+                        ++ " "
                     )
-                    kindEinkuenftePositionen
+                , skriptLink "eigenes-einkommen-des-kindes" "Einkünfte des Kindes"
+                , text (" iHv. " ++ formatEuroRounded kindEinkuenfteSum ++ "\u{00A0}€")
+                ]
+                :: List.map text kindEinkuenftePositionZeilen
 
         differenzNachAnrechnung =
             abs (ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf)
@@ -1055,7 +1059,7 @@ showErgebnis model =
                                                 sonderbedarfPositionen
                                    )
                                 ++ (if not (List.isEmpty kindEinkuenftePositionen) then
-                                        [ rowWithLines kindEinkuenfteZeilen (formatEuroRounded anzurechnendeKindEinkuenfte ++ "\u{00A0}€") ]
+                                        [ rowWithNodeLines kindEinkuenfteZeilen (formatEuroRounded anzurechnendeKindEinkuenfte ++ "\u{00A0}€") ]
 
                                     else
                                         []

@@ -19064,7 +19064,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 						]))
 				]));
 	};
-	var rowWithLines = F2(
+	var rowWithNodeLines = F2(
 		function (lines, value) {
 			return A2(
 				$elm$html$Html$tr,
@@ -19082,7 +19082,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 						A2(
 							$elm$core$List$intersperse,
 							A2($elm$html$Html$br, _List_Nil, _List_Nil),
-							A2($elm$core$List$map, $elm$html$Html$text, lines))),
+							lines)),
 						A2(
 						$elm$html$Html$td,
 						_List_fromArray(
@@ -19198,7 +19198,6 @@ var $author$project$View$Components$showErgebnis = function (model) {
 					$author$project$Utils$Format$formatInputToFloat(item.kosten));
 			},
 			model.kind.einkuenfte));
-	var kindEinkuenfteUeberschrift = 'Abzug ' + (((model.kind.alter < 18) ? 'hälftiger' : 'vollständiger') + (' Einkünfte des Kindes iHv. ' + ($author$project$Utils$Format$formatEuroRounded(kindEinkuenfteSum) + '\u00A0€')));
 	var kindEinkuenftePositionen = A2(
 		$elm$core$List$filter,
 		function (item) {
@@ -19208,20 +19207,31 @@ var $author$project$View$Components$showErgebnis = function (model) {
 				$author$project$Utils$Format$formatInputToFloat(item.kosten)));
 		},
 		model.kind.einkuenfte);
+	var kindEinkuenftePositionZeilen = A2(
+		$elm$core$List$map,
+		function (item) {
+			return '\u00A0\u00A0' + (($elm$core$String$isEmpty(
+				$elm$core$String$trim(item.bezeichnung)) ? 'Ohne Bezeichnung' : item.bezeichnung) + (' (' + ($author$project$Utils$Format$formatEuroRounded(
+				A2(
+					$elm$core$Maybe$withDefault,
+					0,
+					$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€)')));
+		},
+		kindEinkuenftePositionen);
 	var kindEinkuenfteZeilen = A2(
 		$elm$core$List$cons,
-		kindEinkuenfteUeberschrift,
 		A2(
-			$elm$core$List$map,
-			function (item) {
-				return '\u00A0\u00A0' + (($elm$core$String$isEmpty(
-					$elm$core$String$trim(item.bezeichnung)) ? 'Ohne Bezeichnung' : item.bezeichnung) + (' (' + ($author$project$Utils$Format$formatEuroRounded(
-					A2(
-						$elm$core$Maybe$withDefault,
-						0,
-						$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€)')));
-			},
-			kindEinkuenftePositionen));
+			$elm$html$Html$span,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text(
+					'Abzug ' + (((model.kind.alter < 18) ? 'hälftiger' : 'vollständiger') + ' ')),
+					A2($author$project$View$Components$skriptLink, 'eigenes-einkommen-des-kindes', 'Einkünfte des Kindes'),
+					$elm$html$Html$text(
+					' iHv. ' + ($author$project$Utils$Format$formatEuroRounded(kindEinkuenfteSum) + '\u00A0€'))
+				])),
+		A2($elm$core$List$map, $elm$html$Html$text, kindEinkuenftePositionZeilen));
 	var header = F2(
 		function (label1, label2) {
 			return A2(
@@ -20122,7 +20132,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 																(!$elm$core$List$isEmpty(kindEinkuenftePositionen)) ? _List_fromArray(
 																	[
 																		A2(
-																		rowWithLines,
+																		rowWithNodeLines,
 																		kindEinkuenfteZeilen,
 																		$author$project$Utils$Format$formatEuroRounded(anzurechnendeKindEinkuenfte) + '\u00A0€')
 																	]) : _List_Nil,
