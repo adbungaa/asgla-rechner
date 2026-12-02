@@ -24415,7 +24415,7 @@ var $author$project$View$Layout$viewTabs = function (model) {
 								A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
 							]),
 						_List_Nil),
-						$elm$html$Html$text(' Bitte füllen Sie alle drei Reiter aus: Vater und Mutter (Schritt 2) sowie das Kind (Schritt 3).')
+						$elm$html$Html$text(' Tragen Sie bei Vater und Mutter das Einkommen ein (Schritt 2) und beim Kind das Alter (Schritt 3). Hat ein Elternteil kein Einkommen, lassen Sie das Feld leer.')
 					])),
 				A2(
 				$elm$html$Html$div,

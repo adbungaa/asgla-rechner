@@ -344,7 +344,7 @@ viewFooter =
 
 
 
--- Tabs für Vater, Mutter und Kind (alle drei müssen ausgefüllt werden)
+-- Tabs für Vater, Mutter und Kind (Pflicht: ein Einkommen und das Alter des Kindes)
 
 
 viewTabs : Model -> Html Msg
@@ -352,7 +352,7 @@ viewTabs model =
     div []
         [ p [ class "asgla-tabs-hint" ]
             [ i [ class "fas fa-circle-info", attribute "aria-hidden" "true" ] []
-            , text " Bitte füllen Sie alle drei Reiter aus: Vater und Mutter (Schritt 2) sowie das Kind (Schritt 3)."
+            , text " Tragen Sie bei Vater und Mutter das Einkommen ein (Schritt 2) und beim Kind das Alter (Schritt 3). Hat ein Elternteil kein Einkommen, lassen Sie das Feld leer."
             ]
         , div
             [ class "asgla-tabs"
