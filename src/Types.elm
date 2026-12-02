@@ -187,6 +187,7 @@ type AktionPosten
     = AddPosten PostenType
     | RemovePosten PostenType Int
     | UpdatePosten PostenType Int StringFieldType
+    | AddAbzugsVorlage String String
 
 
 type PostenType
@@ -237,7 +238,6 @@ type AktionImportFile
 
 type AktionCameraScanner
     = OpenCameraContainer
-    | StartCameraScanner
     | StopCameraScanner
     | CameraScannerStarted Bool
 
@@ -277,5 +277,7 @@ type Msg
     | ToggleView AktionToggleViewComponent
     | Export AktionExport
     | OpenSkriptPdf
+    | EditSelbstbehalt Person
     | UpdateHaftungsbetragInput Person String
     | ApplyHaftungsbetraege Float Float HaftungsbetragQuelle
+    | ApplyHaftungsbetrag Person Float HaftungsbetragQuelle

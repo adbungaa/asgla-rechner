@@ -3,7 +3,7 @@ port module Main exposing (..)
 import Browser
 import Calculation exposing (calculateAusgleichsanspruch)
 import Constants exposing (getRegelbedarf)
-import Elternteil exposing (addPosten, calculateGesamtEinkommen, removePosten, toggleSelbstbehaltOption, updatePosten, updateSelbstbehalt)
+import Elternteil exposing (addAbzugsVorlage, addPosten, calculateDurchschnittseinkommen, calculateGesamtEinkommen, removePosten, toggleSelbstbehaltOption, updatePauschaleInAbzuege, updatePosten, updateSelbstbehalt)
 import File
 import File.Select as Select
 import Html exposing (a, div, i, section, text)
@@ -45,10 +45,10 @@ import View.Layout exposing (viewFooter, viewForm, viewHeader)
 init : () -> ( Model, Cmd msg )
 init _ =
     ( { monat = "Januar" -- FALLBACK
-      , jahr = "2023" -- FALLBACK
+      , jahr = "2026" -- FALLBACK
       , kind =
             { alter = 0
-            , alterInput = "0"
+            , alterInput = ""
             , mehrbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
             , sonderbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
             , einkuenfte = [ { kosten = "", bezeichnung = "" } ]
@@ -63,7 +63,7 @@ init _ =
             , abzugsposten = [ { kosten = "", bezeichnung = "" } ]
             , selbstbehalt = Angemessen "1750"
             , showSelbstbehaltOptions = False
-            , einkommenZumDurchschnittsberechnung = [ { kosten = "", bezeichnung = " " } ]
+            , einkommenZumDurchschnittsberechnung = [ { kosten = "", bezeichnung = "" } ]
             }
       , mutter =
             { haupttaetigkeit = ""
@@ -71,7 +71,7 @@ init _ =
             , abzugsposten = [ { kosten = "", bezeichnung = "" } ]
             , selbstbehalt = Angemessen "1750"
             , showSelbstbehaltOptions = False
-            , einkommenZumDurchschnittsberechnung = [ { kosten = "", bezeichnung = " " } ]
+            , einkommenZumDurchschnittsberechnung = [ { kosten = "", bezeichnung = "" } ]
             }
       , kindergeldEmpfaenger = Mutter
       , freitext = ""
@@ -133,6 +133,24 @@ update msg model =
             , Cmd.none
             )
 
+        ApplyHaftungsbetrag person wert quelle ->
+            case person of
+                Vater ->
+                    ( { model
+                        | haftungsbetragVaterUebernommen = Just wert
+                        , haftungsbetragQuelle = Just quelle
+                      }
+                    , Cmd.none
+                    )
+
+                Mutter ->
+                    ( { model
+                        | haftungsbetragMutterUebernommen = Just wert
+                        , haftungsbetragQuelle = Just quelle
+                      }
+                    , Cmd.none
+                    )
+
         Update a ->
             case a of
                 UpdateMonat val ->
@@ -164,7 +182,49 @@ update msg model =
                     ( { model | showErgebnis = False, kindergeldEmpfaenger = person }, Cmd.none )
 
                 GetMonthYear val ->
-                    ( { model | monat = val.month, jahr = val.year }
+                    let
+                        neuesJahr =
+                            if List.member val.year [ "2023", "2024", "2025", "2026" ] then
+                                val.year
+
+                            else
+                                "2026"
+
+                        neuerMonat =
+                            if
+                                List.member val.month
+                                    [ "Januar"
+                                    , "Februar"
+                                    , "März"
+                                    , "April"
+                                    , "Mai"
+                                    , "Juni"
+                                    , "Juli"
+                                    , "August"
+                                    , "September"
+                                    , "Oktober"
+                                    , "November"
+                                    , "Dezember"
+                                    ]
+                            then
+                                val.month
+
+                            else
+                                model.monat
+
+                        vater =
+                            model.vater
+
+                        mutter =
+                            model.mutter
+                    in
+                    ( { model
+                        | monat = neuerMonat
+                        , jahr = neuesJahr
+                        , vater = { vater | selbstbehalt = updateSelbstbehalt vater.selbstbehalt neuesJahr }
+                        , mutter = { mutter | selbstbehalt = updateSelbstbehalt mutter.selbstbehalt neuesJahr }
+                        , kind = recalculateKindAlter neuerMonat neuesJahr model.kind
+                      }
                     , Cmd.none
                     )
 
@@ -313,6 +373,9 @@ update msg model =
                         UpdatePosten postenType index field ->
                             ( updatePosten Vater postenType index field model, Cmd.none )
 
+                        AddAbzugsVorlage bezeichnung kosten ->
+                            ( addAbzugsVorlage Vater bezeichnung kosten model, Cmd.none )
+
                 ( Mutter, ChangePosten a ) ->
                     case a of
                         AddPosten postenType ->
@@ -320,6 +383,9 @@ update msg model =
 
                         UpdatePosten postenType index field ->
                             ( updatePosten Mutter postenType index field model, Cmd.none )
+
+                        AddAbzugsVorlage bezeichnung kosten ->
+                            ( addAbzugsVorlage Mutter bezeichnung kosten model, Cmd.none )
 
                         RemovePosten postenType index ->
                             ( removePosten Mutter postenType index model, Cmd.none )
@@ -355,14 +421,15 @@ update msg model =
                                 , error = Nothing
                                 , monat = decodedData.monat
                                 , jahr = decodedData.jahr
-                                , kind = decodedData.kind
-                                , vater = decodedData.vater
-                                , mutter = decodedData.mutter
+                                , kind = aktualisiereKind decodedData.kind
+                                , vater = aktualisierePauschale decodedData.vater
+                                , mutter = aktualisierePauschale decodedData.mutter
                                 , kindergeldEmpfaenger = stringToPerson decodedData.kindergeldEmpfaenger
                                 , freitext = decodedData.freitext
                                 , showCameraScanner = False
                                 , showErgebnis = False
                                 , customRegelbedarf = decodedData.customRegelbedarf
+                                , durchschnittseinkommen = False
                               }
                             , stopCameraScanner ()
                             )
@@ -393,9 +460,6 @@ update msg model =
                     , startCameraScanner ()
                     )
 
-                StartCameraScanner ->
-                    ( model, startCameraScanner () )
-
                 StopCameraScanner ->
                     ( { model | showCameraScanner = False, qrIsProcessing = False }
                     , stopCameraScanner ()
@@ -415,7 +479,7 @@ update msg model =
                     in
                     if not (areInputsValid neuesBerechnungsModel) then
                         ( { neuesBerechnungsModel
-                            | error = Just "Bitte geben Sie mindestens ein Einkommen ein oder korrigieren Sie rot markierte Felder."
+                            | error = Just "Bitte tragen Sie im Reiter „Vater“ oder „Mutter“ mindestens ein Einkommen ein und füllen Sie im Reiter „Kind“ das Alter aus. Falls Felder rot markiert sind, korrigieren Sie bitte diese."
                             , showErgebnis = False
                           }
                         , Cmd.none
@@ -442,7 +506,7 @@ update msg model =
                         in
                         case regelbedarf of
                             Nothing ->
-                                ( { neuesBerechnungsModel | error = Just "Das Einkommen der Eltern übersteigt die Beträge für die Regelbedarfssätze aus der Düsseldorfer Tabelle. Bitte tragen Sie unter dem Reiter Kind einen individuellen Regelbedarf ein!", showErgebnis = False }, Cmd.none )
+                                ( { neuesBerechnungsModel | error = Just "Das Einkommen ist höher als die Werte, die der Rechner kennt. Bitte öffnen Sie den Reiter „Kind“ und tragen Sie dort unter „Stattdessen einen individuellen Regelbedarf festsetzen“ einen Betrag ein.", showErgebnis = False }, Cmd.none )
 
                             Just _ ->
                                 let
@@ -488,7 +552,43 @@ update msg model =
                     ( { model | customRegelbedarf = not model.customRegelbedarf, showErgebnis = False }, Cmd.none )
 
                 ToggleDurchschnittseinkommen ->
-                    ( { model | durchschnittseinkommen = not model.durchschnittseinkommen }, Cmd.none )
+                    let
+                        neuesDurchschnitt =
+                            not model.durchschnittseinkommen
+
+                        leereWeitereEinkuenfte =
+                            [ { kosten = "", bezeichnung = " " } ]
+
+                        vater =
+                            model.vater
+
+                        mutter =
+                            model.mutter
+                    in
+                    ( { model
+                        | durchschnittseinkommen = neuesDurchschnitt
+                        , showErgebnis = False
+                        , vater =
+                            if neuesDurchschnitt then
+                                { vater
+                                    | weitereEinkuenfte = leereWeitereEinkuenfte
+                                    , abzugsposten = updatePauschaleInAbzuege vater.haupttaetigkeit leereWeitereEinkuenfte vater.abzugsposten
+                                }
+
+                            else
+                                vater
+                        , mutter =
+                            if neuesDurchschnitt then
+                                { mutter
+                                    | weitereEinkuenfte = leereWeitereEinkuenfte
+                                    , abzugsposten = updatePauschaleInAbzuege mutter.haupttaetigkeit leereWeitereEinkuenfte mutter.abzugsposten
+                                }
+
+                            else
+                                mutter
+                      }
+                    , Cmd.none
+                    )
 
                 ToggleVorschlagHft ->
                     ( { model | vorschlagHft = not model.vorschlagHft }, Cmd.none )
@@ -526,13 +626,122 @@ update msg model =
         OpenSkriptPdf ->
             ( model, openPdfBlob "Skript_ASGLA.pdf" )
 
+        EditSelbstbehalt person ->
+            let
+                zielTab =
+                    case person of
+                        Vater ->
+                            Left
+
+                        Mutter ->
+                            Middle
+
+                elementId =
+                    case person of
+                        Vater ->
+                            "selbstbehalt-vater"
+
+                        Mutter ->
+                            "selbstbehalt-mutter"
+
+                vater =
+                    model.vater
+
+                mutter =
+                    model.mutter
+
+                aktualisierterVater =
+                    if person == Vater then
+                        { vater | showSelbstbehaltOptions = True }
+
+                    else
+                        vater
+
+                aktualisierteMutter =
+                    if person == Mutter then
+                        { mutter | showSelbstbehaltOptions = True }
+
+                    else
+                        mutter
+            in
+            ( { model
+                | activeTab = zielTab
+                , vater = aktualisierterVater
+                , mutter = aktualisierteMutter
+              }
+            , scrollToElement elementId
+            )
+
+
+leererPosten : StringFieldType
+leererPosten =
+    { kosten = "", bezeichnung = "" }
+
+
+leererZusatzbedarf : ZusatzbedarfTyp
+leererZusatzbedarf =
+    { kosten = "", bezeichnung = "", bezahltVon = Nothing }
+
+
+mitMindestensEinemPosten : List StringFieldType -> List StringFieldType
+mitMindestensEinemPosten posten =
+    if List.isEmpty posten then
+        [ leererPosten ]
+
+    else
+        posten
+
+
+mitMindestensEinemZusatzbedarf : List ZusatzbedarfTyp -> List ZusatzbedarfTyp
+mitMindestensEinemZusatzbedarf posten =
+    if List.isEmpty posten then
+        [ leererZusatzbedarf ]
+
+    else
+        posten
+
+
+{-| Importierte Daten enthalten ggf. leere Listen. Damit die Formulare weiterhin
+Eingabezeilen und einen Hinzufügen-Button zeigen, wird mindestens eine leere Zeile ergänzt.
+-}
+aktualisiereKind : Kind -> Kind
+aktualisiereKind kind =
+    { kind
+        | mehrbedarf = mitMindestensEinemZusatzbedarf kind.mehrbedarf
+        , sonderbedarf = mitMindestensEinemZusatzbedarf kind.sonderbedarf
+        , erbrachteLeistungen = mitMindestensEinemZusatzbedarf kind.erbrachteLeistungen
+        , einkuenfte = mitMindestensEinemPosten kind.einkuenfte
+    }
+
+
+{-| Hält importierte Daten konsistent zur aktuellen Pauschalen-Berechnung.
+-}
+aktualisierePauschale : Elternteil -> Elternteil
+aktualisierePauschale person =
+    let
+        abzugsposten =
+            mitMindestensEinemPosten person.abzugsposten
+
+        weitereEinkuenfte =
+            if List.isEmpty person.weitereEinkuenfte then
+                [ { kosten = "", bezeichnung = " " } ]
+
+            else
+                person.weitereEinkuenfte
+    in
+    { person
+        | weitereEinkuenfte = weitereEinkuenfte
+        , abzugsposten = updatePauschaleInAbzuege person.haupttaetigkeit weitereEinkuenfte abzugsposten
+        , einkommenZumDurchschnittsberechnung = mitMindestensEinemPosten person.einkommenZumDurchschnittsberechnung
+    }
+
 
 updateElternDaten : Elternteil -> String -> List StringFieldType -> List StringFieldType -> Selbstbehalt -> Elternteil
 updateElternDaten model haupttaetigkeit weitereEinkuenfte abzugsposten selbstbehalt =
     { model
         | haupttaetigkeit = haupttaetigkeit
         , weitereEinkuenfte = weitereEinkuenfte
-        , abzugsposten = abzugsposten
+        , abzugsposten = updatePauschaleInAbzuege haupttaetigkeit weitereEinkuenfte abzugsposten
         , selbstbehalt = selbstbehalt
     }
 
@@ -557,20 +766,6 @@ recalculateKindAlter monat jahr kind =
     }
 
 
-calculateDurchschnittseinkommen : List StringFieldType -> Maybe Float
-calculateDurchschnittseinkommen einkommen =
-    let
-        werte =
-            einkommen
-                |> List.filterMap (.kosten >> formatInputToFloat)
-    in
-    if List.isEmpty werte then
-        Nothing
-
-    else
-        Just (List.sum werte / toFloat (List.length werte))
-
-
 monthYearDecoder : Decode.Decoder MonthYear
 monthYearDecoder =
     Decode.map2 MonthYear
@@ -582,87 +777,15 @@ view : Model -> Browser.Document Msg
 view model =
     { title = "ASGLA-Rechner"
     , body =
-        [ -- Desktop Version
-          section
-            [ class "section  is-hidden-mobile"
-            , style "background-image" "url('assets/background.png')"
-            , style "background-size" "cover"
-            , style "background-repeat" "no-repeat"
-            , style "background-position" "center"
-            , style "background-attachment" "fixed"
-            , style "position" "relative"
-            , style "background-color" "rgba(255, 255, 255)"
-            , style "min-height" "100vh"
-            , style "padding" "2rem"
-            ]
-            [ div
-                [ style "position" "absolute"
-                , style "top" "0"
-                , style "left" "0"
-                , style "right" "0"
-                , style "bottom" "0"
-                , style "background-color" "rgba(0, 0, 0, 0.4)"
-                , style "z-index" "1"
-                ]
-                []
-            , div
-                [ class "container"
-                , style "position" "relative"
-                , style "z-index" "2"
-                ]
-                [ div
-                    [ class "box"
-                    , style "background-color" " rgb(254, 234, 210)"
-                    , style "padding" "1.5rem"
-                    , style "margin-bottom" "1.5rem"
-                    , style "border-radius" "18px"
-                    ]
+        [ section [ class "section asgla-page" ]
+            [ div [ class "container asgla-container" ]
+                [ div [ class "box asgla-shell" ]
                     [ viewHeader
                     , ueberUnsSection model
                     , importFileSection model
                     , viewForm model
-                    , case model.error of
-                        Just msg ->
-                            div [ class "notification is-danger ", style "margin-top" "1rem" ] [ text msg ]
-
-                        Nothing ->
-                            text ""
                     , if model.showErgebnis then
-                        div [ class "box", style "margin" "1rem" ] [ showErgebnis model ]
-
-                      else
-                        text ""
-                    ]
-                ]
-            ]
-
-        -- Mobile Version
-        , section
-            [ class "section is-hidden-tablet"
-            , style "background-color" "rgb(254, 234, 210)"
-            , style "min-height" "100vh"
-            , style "padding" "0.5rem"
-            ]
-            [ div [ class "container" ]
-                [ div
-                    [ class "box"
-                    , style "background-color" "rgb(254, 234, 210)"
-                    , style "padding" "0.75rem"
-                    , style "margin-bottom" "0.75rem"
-                    , style "border-radius" "12px"
-                    ]
-                    [ viewHeader
-                    , ueberUnsSection model
-                    , importFileSection model
-                    , viewForm model
-                    , case model.error of
-                        Just msg ->
-                            div [ class "notification is-danger", style "margin-top" "1rem" ] [ text msg ]
-
-                        Nothing ->
-                            text ""
-                    , if model.showErgebnis then
-                        div [ class "box", style "margin" "1rem" ] [ showErgebnis model ]
+                        div [ class "box asgla-result" ] [ showErgebnis model ]
 
                       else
                         text ""
@@ -726,8 +849,9 @@ port startCameraScanner : () -> Cmd msg
 
 port stopCameraScanner : () -> Cmd msg
 
-
 port sendImageForQRDecode : String -> Cmd msg
+
+port scrollToElement : String -> Cmd msg
 
 
 port downloadFile : { name : String, content : String, mimeType : String } -> Cmd msg
