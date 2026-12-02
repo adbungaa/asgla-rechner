@@ -1341,7 +1341,7 @@ schritt4 a =
         Teil [ Text "Unterschied zwischen Vater und Mutter" ] teil1
             :: teil2
             ++ [ teil3
-               , Teil [ Text "Zusammenfassen" ] []
+               , Teil [ Text "Zusammenfassung" ] []
                , Transfer transfer
                , Endbox
                     (if a.zahlbetrag == 0 then

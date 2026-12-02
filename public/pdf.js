@@ -367,7 +367,7 @@ export async function erstellePdf(data, { logoBytes = null, heute = new Date() }
 
         bloecke.forEach((b, i) => {
             y -= ABSTAND;
-            // Überschrift ohne eigenen Text (z. B. „Zusammenfassen“) bleibt beim folgenden Block
+            // Überschrift ohne eigenen Text (z. B. „Zusammenfassung“) bleibt beim folgenden Block
             if (b.mitNaechstem && bloecke[i + 1]) sicher(gesamtH(b) + ABSTAND + mindestH(bloecke[i + 1]));
             const folgt = bloecke[i + 1];
             platziere(b, folgt && folgt.bleibtBeiVorigem ? ABSTAND + gesamtH(folgt) : 0);

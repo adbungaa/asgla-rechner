@@ -389,7 +389,7 @@ a.tag::after{content:" ↑";font-weight:400}
     return `<section class="schritt" id="s4">${kopf(4, "Wer zahlt wem wie viel?", `${N[r.zahler]} → ${N[r.empfaenger]} ${eur0(r.zahlbetrag)}`)}
       <p class="intro">Verglichen wird, was beide noch tragen müssen. Dazu kommt der Ausgleich des Kindergelds für die Betreuung. Beides wird zu einer Zahlung zusammengefasst.</p>
       <div class="teil"><h3>Unterschied zwischen Vater und Mutter</h3>${teil1}</div>${teil2}${teil3}
-      <div class="teil"><h3>Zusammenfassen</h3><div class="blatt"><div class="scroll"><table class="ledger transfer"><tbody>${rows.join("")}</tbody></table></div></div></div>
+      <div class="teil"><h3>Zusammenfassung</h3><div class="blatt"><div class="scroll"><table class="ledger transfer"><tbody>${rows.join("")}</tbody></table></div></div></div>
       <div class="endbox"><span>${r.zahlbetrag === 0 ? "Keiner muss etwas zahlen." : `${cap(DER[r.zahler])} zahlt ${DEM[r.empfaenger]} pro Monat`}</span><b>${eur0(r.zahlbetrag)}</b></div></section>`;
   }
 
