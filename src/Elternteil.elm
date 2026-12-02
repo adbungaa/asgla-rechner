@@ -6,8 +6,6 @@ module Elternteil exposing
     , calculateGesamtEinkommen
     , calculatePauschale
     , calculateWeitereEinkuenfte
-    , getAkusativElternTitle
-    , getDativElternTitle
     , removePosten
     , sumAbzugsposten
     , toggleSelbstbehaltOption
@@ -456,23 +454,3 @@ toggleSelbstbehaltOption person =
     { person
         | showSelbstbehaltOptions = not person.showSelbstbehaltOptions
     }
-
-
-getDativElternTitle : Person -> String
-getDativElternTitle person =
-    case person of
-        Vater ->
-            "dem Kindsvater"
-
-        Mutter ->
-            "der Kindsmutter"
-
-
-getAkusativElternTitle : Person -> String
-getAkusativElternTitle person =
-    case person of
-        Vater ->
-            "den Kindsvater"
-
-        Mutter ->
-            "die Kindsmutter"

@@ -2,7 +2,7 @@
 
 Für das Skript muss die Markdown-Datei `public/skript.md` zuerst in eine PDF-Datei umgewandelt werden. Dafür kann entweder ein Online-Konverter oder die lokale Konvertierung mit Pandoc und Tectonic verwendet werden. Anschließend wird die erzeugte PDF als statische Datei über die Schaltfläche „Skript/Anleitung“ in der Anwendung als Download angeboten.
 
-Die dynamische PDF-Erzeugung des Berechnungsergebnisses in `public/app.js` wird für das Skript nicht verwendet.
+Die dynamische PDF-Erzeugung des Berechnungsergebnisses (`public/pdf.js`, aufgerufen aus `public/app.js`) wird für das Skript nicht verwendet. Sie zeichnet den Rechenweg aus `src/Rechenweg.elm` in Schwarz-Weiß, also mit denselben Texten wie die Ansicht in der App.
 
 ## Möglichkeit 1: Online-Konverter
 

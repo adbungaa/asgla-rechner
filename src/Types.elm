@@ -106,14 +106,11 @@ type alias Ergebnis =
     , verteilbarerBetragMutter : Float
     , verteilbarerBetragGesamt : Float
     , gesamtKindbedarf_mitGetrageneZusatzbedarf : Float
-    , gesamtKindbedarf_ohneGetrageneZusatzbedarf : Float
     , anteilVaterGesamtbedarf : Float
     , anteilMutterGesamtbedarf : Float
     , differenzAnteil : Float
     , auszugleichenderBetrag : Float
     , abzufuehrendesKindergeld : Float
-    , anteilVaterOhneZusatzbedarf : Float
-    , anteilMutterOhneZusatzbedarf : Float
     , haftungsbetragVaterVorBegrenzung : Float
     , haftungsbetragMutterVorBegrenzung : Float
     , haftungsbetragVater : Float
@@ -281,3 +278,4 @@ type Msg
     | UpdateHaftungsbetragInput Person String
     | ApplyHaftungsbetraege Float Float HaftungsbetragQuelle
     | ApplyHaftungsbetrag Person Float HaftungsbetragQuelle
+    | ResetHaftungsbetrag Person

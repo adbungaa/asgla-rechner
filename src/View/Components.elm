@@ -13,9 +13,7 @@ module View.Components exposing
     , viewYear
     )
 
-import Calculation exposing (calculateAusgleichsanspruch)
-import Constants exposing (getHoechstbetrag, getKindergeld)
-import Html exposing (Html, a, br, button, details, div, h3, h4, header, hr, i, input, label, li, option, p, section, select, span, strong, summary, table, tbody, td, text, textarea, th, thead, tr, ul)
+import Html exposing (Html, a, button, details, div, h3, h4, header, i, input, label, li, option, p, section, select, span, strong, summary, text, textarea, ul)
 import Html.Attributes exposing (attribute, checked, class, classList, disabled, for, href, id, placeholder, readonly, rows, selected, style, type_, value)
 import Html.Events exposing (onClick, onInput)
 import ImportExport exposing (createQRCodeImage, encodeModeltoQRCode)
@@ -26,17 +24,17 @@ import Types
         , AktionImportFile(..)
         , AktionToggleViewComponent(..)
         , AktionUpdate(..)
-        , Ergebnis
         , FileType(..)
         , HaftungsbetragQuelle(..)
         , Model
         , Msg(..)
         , Person(..)
-        , Selbstbehalt(..)
         , Tab(..)
         )
-import Utils.Format exposing (formatEuroRounded, formatInputToFloat, personToString, renderSelbstbehaltBetrag)
+import Rechenweg
+import Utils.Format exposing (formatEuroRounded, formatInputToFloat, personToString)
 import Utils.Validation exposing (validateMoney)
+import View.Rechenweg exposing (personenText, viewMarken, viewSchritt)
 
 
 
@@ -412,816 +410,162 @@ showQRCode model =
 
 
 
--- Ergebnis tabellarisch Zwischenschritte und Endergebnis
+-- Ergebnis: Zahlungskarte und Rechenweg in vier Schritten (Inhalt aus Rechenweg.elm, gleiche Quelle wie das PDF)
 
 
-showErgebnis :
-    Model
-    -> Html Msg -- TABELLE
+showErgebnis : Model -> Html Msg
 showErgebnis model =
-    let
-        ergebnis =
-            calculateAusgleichsanspruch
-                model
+    case Rechenweg.berechne model of
+        Err fehler ->
+            div [ class "notification is-danger is-light mt-5" ] [ text fehler ]
 
-        renderPersonSection : String -> Person -> Html msg
-        renderPersonSection title person =
+        Ok rw ->
             let
-                modelPerson =
-                    case person of
-                        Vater ->
-                            model.vater
+                betrag =
+                    Rechenweg.eur0 rw.zahlbetrag
 
-                        Mutter ->
-                            model.mutter
+                detailsOffen =
+                    not (List.isEmpty rw.marken) || model.haftungsbetragQuelle /= Nothing
 
-                weitereEinkuenfte =
-                    case person of
-                        Vater ->
-                            ergebnis.weitereEinkuenfteVater
+                individuellesFormular schritt =
+                    if schritt.nr == 3 && model.vorschlagHft then
+                        [ div [ class "hhinweis-form" ] [ viewVorschlagHaftungsanteil model rw.vorschlagVater rw.vorschlagMutter ] ]
 
-                        Mutter ->
-                            ergebnis.weitereEinkuenfteMutter
+                    else
+                        []
 
-                einkommen =
-                    case person of
-                        Vater ->
-                            ergebnis.einkommenVater
-
-                        Mutter ->
-                            ergebnis.einkommenMutter
-
-                gesamtAbzug =
-                    case person of
-                        Vater ->
-                            ergebnis.gesamtAbzugVater
-
-                        Mutter ->
-                            ergebnis.gesamtAbzugMutter
-
-                bereinigtesEinkommen =
-                    case person of
-                        Vater ->
-                            ergebnis.bereinigtesEinkommenVater
-
-                        Mutter ->
-                            ergebnis.bereinigtesEinkommenMutter
-
-                verteilbarerBetrag =
-                    case person of
-                        Vater ->
-                            ergebnis.verteilbarerBetragVater
-
-                        Mutter ->
-                            ergebnis.verteilbarerBetragMutter
-
-                textPerson =
-                    case person of
-                        Vater ->
-                            "den Vater"
-
-                        Mutter ->
-                            "die Mutter"
-
-                selbstbehaltText =
-                    case modelPerson.selbstbehalt of
-                        Angemessen _ ->
-                            "angemessener Selbstbehalt"
-
-                        NotwendigErwerbstaetig _ ->
-                            "notwendiger Selbstbehalt (erwerbstätig)"
-
-                        NotwendigNichtErwerbstaetig _ ->
-                            "notwendiger Selbstbehalt (nicht erwerbstätig)"
-
-                        Benutzerdefiniert _ ->
-                            "benutzerdefinierter Selbstbehalt"
-
-                selbstbehaltTextMitArtikel =
-                    case modelPerson.selbstbehalt of
-                        Angemessen _ ->
-                            "angemessene Selbstbehalt"
-
-                        NotwendigErwerbstaetig _ ->
-                            "notwendige Selbstbehalt (erwerbstätig)"
-
-                        NotwendigNichtErwerbstaetig _ ->
-                            "notwendige Selbstbehalt (nicht erwerbstätig)"
-
-                        Benutzerdefiniert _ ->
-                            "benutzerdefinierte Selbstbehalt"
+                prozent q =
+                    formatEuroRounded (q * 100) ++ "\u{00A0}%"
             in
-            div []
-                [ h3 [ class "title is-5" ] [ text title ]
-                , table [ class "table is-striped is-bordered is-hoverable", style "width" "100%" ]
-                    [ thead []
-                        [ header "Bezeichnung" "Betrag"
-                        ]
-                    , tbody []
-                        ([ row "Einkommen" (formatEuroRounded einkommen ++ "\u{00A0}€")
-                         , row "\u{00A0}\u{00A0}Einkünfte aus Haupttätigkeit" (formatEuroRounded (Maybe.withDefault 0 (formatInputToFloat modelPerson.haupttaetigkeit)) ++ "\u{00A0}€")
-                         , row "\u{00A0}\u{00A0}Weitere Einkünfte Gesamt" (formatEuroRounded weitereEinkuenfte ++ "\u{00A0}€")
-                         ]
-                            ++ (modelPerson.weitereEinkuenfte
-                                    |> List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00")
-                                    |> List.map
-                                        (\item ->
-                                            row
-                                                ("\u{00A0}\u{00A0}\u{00A0}\u{00A0}" ++ item.bezeichnung)
-                                                (formatEuroRounded (Maybe.withDefault 0.0 (formatInputToFloat item.kosten)) ++ "\u{00A0}€")
-                                        )
-                               )
-                            ++ (row "Abzug Gesamt" (formatEuroRounded gesamtAbzug ++ "\u{00A0}€")
-                                    :: (modelPerson.abzugsposten
-                                            |> List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00")
-                                            |> List.map
-                                                (\item ->
-                                                    row
-                                                        ("\u{00A0}\u{00A0}Abzug " ++ item.bezeichnung)
-                                                        (formatEuroRounded (Maybe.withDefault 0.0 (formatInputToFloat item.kosten)) ++ "\u{00A0}€")
-                                                )
-                                       )
-                               )
-                            ++ [ row "Bereinigtes Einkommen" (formatEuroRounded bereinigtesEinkommen ++ "\u{00A0}€")
-                               , row ("Selbstbehalt (" ++ selbstbehaltText ++ ")") (formatEuroRounded (Maybe.withDefault 0.0 (formatInputToFloat (renderSelbstbehaltBetrag modelPerson.selbstbehalt))) ++ "\u{00A0}€")
-                               , row "= verteilbarer Betrag " (formatEuroRounded verteilbarerBetrag ++ "\u{00A0}€")
-                               ]
-                        )
-                    ]
-                , p [ class "mt-4" ] [ text ("Für " ++ textPerson ++ " wurde der "), skriptLink "sockelbetrag" selbstbehaltTextMitArtikel, text " berücksichtigt." ]
-                ]
-
-        header label1 label2 =
-            tr []
-                [ th [ class "has-text-left has-text-centered" ] [ text label1 ]
-                , th [ class "has-text-right has-text-centered" ] [ text label2 ]
-                ]
-
-        row label value =
-            tr []
-                [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ] [ text label ]
-                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text value ]
-                ]
-
-        rowWithNodeLines lines value =
-            tr []
-                [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ]
-                    (List.intersperse (br [] []) lines)
-                , td [ class "has-text-right", style "padding" "0.5rem" ] [ text value ]
-                ]
-
-        row3 label vaterWert mutterWert =
-            tr []
-                [ td [ class "has-text-left", style "padding" "0.5rem", style "vertical-align" "top" ] [ text label ]
-                , td [ class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Vater" ] [ text vaterWert ]
-                , td [ class "has-text-right", style "padding" "0.5rem", attribute "data-label" "Mutter" ] [ text mutterWert ]
-                ]
-
-        berechneterHaftungsbetragVater =
-            ergebnis.haftungsanteilVater * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf
-
-        berechneterHaftungsbetragMutter =
-            ergebnis.haftungsanteilMutter * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf
-
-        uebernommenerHaftungsbetrag person =
-            case person of
-                Vater ->
-                    model.haftungsbetragVaterUebernommen
-
-                Mutter ->
-                    model.haftungsbetragMutterUebernommen
-
-        hatUebernommenenHaftungsbetrag =
-            uebernommenerHaftungsbetrag Vater
-                /= Nothing
-                || uebernommenerHaftungsbetrag Mutter
-                /= Nothing
-
-        uebernommenerWertText person =
-            uebernommenerHaftungsbetrag person
-                |> Maybe.map (\wert -> formatEuroRounded wert ++ "\u{00A0}€")
-                |> Maybe.withDefault "–"
-
-        kindEinkuenfteSum =
-            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.einkuenfte)
-
-        anzurechnendeKindEinkuenfte =
-            if model.kind.alter < 18 then
-                kindEinkuenfteSum / 2
-
-            else
-                kindEinkuenfteSum
-
-        kindEinkuenftePositionen =
-            model.kind.einkuenfte
-                |> List.filter
-                    (\item ->
-                        (formatInputToFloat item.kosten |> Maybe.withDefault 0) /= 0
-                    )
-
-        mehrbedarfPositionen =
-            List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.mehrbedarf
-
-        sonderbedarfPositionen =
-            List.filter (\item -> not (String.isEmpty item.kosten) && item.kosten /= "0,00") model.kind.sonderbedarf
-
-        zusatzbedarfGesamt =
-            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.mehrbedarf)
-                + List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.sonderbedarf)
-
-        zwischensummeVorKindergeld =
-            max 0
-                (Maybe.withDefault 0 ergebnis.regelbedarf
-                    + zusatzbedarfGesamt
-                    - anzurechnendeKindEinkuenfte
-                )
-
-        kindEinkuenftePositionZeilen =
-            List.map
-                (\item ->
-                    "\u{00A0}\u{00A0}"
-                        ++ (if String.isEmpty (String.trim item.bezeichnung) then
-                                "Ohne Bezeichnung"
-
-                            else
-                                item.bezeichnung
-                           )
-                        ++ " ("
-                        ++ formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0)
-                        ++ "\u{00A0}€)"
-                )
-                kindEinkuenftePositionen
-
-        kindEinkuenfteZeilen =
-            span []
-                [ text
-                    ("Abzug "
-                        ++ (if model.kind.alter < 18 then
-                                "hälftiger"
-
-                            else
-                                "vollständiger"
-                           )
-                        ++ " "
-                    )
-                , skriptLink "eigenes-einkommen-des-kindes" "Einkünfte des Kindes"
-                , text (" iHv. " ++ formatEuroRounded kindEinkuenfteSum ++ "\u{00A0}€")
-                ]
-                :: List.map text kindEinkuenftePositionZeilen
-
-        differenzNachAnrechnung =
-            abs (ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf)
-
-        auszugleichenderBetragNachAnrechnung =
-            differenzNachAnrechnung / 2
-
-        ausgleichsanspruchNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Mutter then
-                -- Wenn die Mutter anspruchsberechtigt ist, und das Kindergeld geht an den Vater:
-                if model.kindergeldEmpfaenger == Vater then
-                    -- Kindergeld wird oben draufgerechnet
-                    auszugleichenderBetragNachAnrechnung + (toFloat (getKindergeld model.jahr) / 4)
-
-                else
-                    -- Kindergeld wird abgezogen
-                    auszugleichenderBetragNachAnrechnung - (toFloat (getKindergeld model.jahr) / 4)
-
-            else if model.kindergeldEmpfaenger == Mutter then
-                auszugleichenderBetragNachAnrechnung + (toFloat (getKindergeld model.jahr) / 4)
-
-            else
-                auszugleichenderBetragNachAnrechnung
-                    - (toFloat (getKindergeld model.jahr) / 4)
-
-        anspruchsberechtigtNachAnrechnung =
-            if ergebnis.anteilVaterGesamtbedarf > ergebnis.anteilMutterGesamtbedarf then
-                Mutter
-
-            else
-                Vater
-
-        nichtAnspruchsberechtigtNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Vater then
-                Mutter
-
-            else
-                Vater
-
-        hoechstbetragFallback =
-            Maybe.withDefault 0 ergebnis.regelbedarf
-                - (if model.kind.alter < 18 then
-                    toFloat (getKindergeld model.jahr) / 2
-
-                   else
-                    toFloat (getKindergeld model.jahr)
-                  )
-
-        hoechstbetragVater =
-            Maybe.withDefault
-                hoechstbetragFallback
-                (getHoechstbetrag model.jahr ergebnis.bereinigtesEinkommenVater model.kind.alter)
-
-        hoechstbetragMutter =
-            Maybe.withDefault
-                hoechstbetragFallback
-                (getHoechstbetrag model.jahr ergebnis.bereinigtesEinkommenMutter model.kind.alter)
-
-        nichtKindergeldEmpfänger =
-            case model.kindergeldEmpfaenger of
-                Vater ->
-                    Mutter
-
-                Mutter ->
-                    Vater
-
-        kindergeldBetreuungsanteil =
-            toFloat (getKindergeld model.jahr) / 4
-
-        kindergeldWirdAddiert =
-            anspruchsberechtigtNachAnrechnung == nichtKindergeldEmpfänger
-
-        ausgleichsanspruchRechenzeichen =
-            if kindergeldWirdAddiert then
-                "+"
-
-            else
-                "-"
-
-        ausgleichsanspruchZwischenschritt =
-            formatEuroRounded auszugleichenderBetragNachAnrechnung
-                ++ "\u{00A0}€ "
-                ++ ausgleichsanspruchRechenzeichen
-                ++ " "
-                ++ formatEuroRounded kindergeldBetreuungsanteil
-                ++ "\u{00A0}€ = "
-                ++ formatEuroRounded ausgleichsanspruchNachAnrechnung
-                ++ "\u{00A0}€"
-
-        zahler =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                anspruchsberechtigtNachAnrechnung
-
-            else
-                nichtAnspruchsberechtigtNachAnrechnung
-
-        empfaenger =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                nichtAnspruchsberechtigtNachAnrechnung
-
-            else
-                anspruchsberechtigtNachAnrechnung
-
-        zahlbetrag =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                toFloat (ceiling (abs ausgleichsanspruchNachAnrechnung))
-
-            else
-                toFloat (ceiling ausgleichsanspruchNachAnrechnung)
-
-        deckelungOffen =
-            (zeigeHaftungsbetragHinweisVater && model.haftungsbetragVaterUebernommen == Nothing)
-                || (zeigeHaftungsbetragHinweisMutter && model.haftungsbetragMutterUebernommen == Nothing)
-
-        zeigeBegrenzungVater =
-            ergebnis.haftungsbetragVaterVorBegrenzung > ergebnis.haftungsbetragVater
-
-        zeigeBegrenzungMutter =
-            ergebnis.haftungsbetragMutterVorBegrenzung > ergebnis.haftungsbetragMutter
-
-        zeigeHaftungsbetragHinweisVater =
-            (model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0) > hoechstbetragVater
-
-        zeigeHaftungsbetragHinweisMutter =
-            (model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0) > hoechstbetragMutter
-
-        vorschlagHaftungsbetragVater =
-            if (model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0) > hoechstbetragVater then
-                hoechstbetragVater
-
-            else
-                ergebnis.haftungsbetragVater
-
-        vorschlagHaftungsbetragMutter =
-            if (model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0) > hoechstbetragMutter then
-                hoechstbetragMutter
-
-            else
-                ergebnis.haftungsbetragMutter
-
-        vaterHinweise =
-            if zeigeBegrenzungVater || zeigeHaftungsbetragHinweisVater then
-                [ div []
-                    [ viewBegrenzungHinweis
-                        "Vaters"
-                        ergebnis.haftungsbetragVaterVorBegrenzung
-                        ergebnis.haftungsbetragVater
-                        ergebnis.verteilbarerBetragVater
-                    , if zeigeHaftungsbetragHinweisVater then
-                        viewHHinweisAnteilEltern model Vater ergebnis.bereinigtesEinkommenVater
-
-                      else
-                        text ""
-                    ]
-                ]
-
-            else
-                []
-
-        mutterHinweise =
-            if zeigeBegrenzungMutter || zeigeHaftungsbetragHinweisMutter then
-                [ div []
-                    [ viewBegrenzungHinweis
-                        "Mutters"
-                        ergebnis.haftungsbetragMutterVorBegrenzung
-                        ergebnis.haftungsbetragMutter
-                        ergebnis.verteilbarerBetragMutter
-                    , if zeigeHaftungsbetragHinweisMutter then
-                        viewHHinweisAnteilEltern model Mutter ergebnis.bereinigtesEinkommenMutter
-
-                      else
-                        text ""
-                    ]
-                ]
-
-            else
-                []
-
-        hinweise =
-            vaterHinweise ++ mutterHinweise
-
-        selbstbehaltIstAngemessen selbstbehalt =
-            case selbstbehalt of
-                Angemessen _ ->
-                    True
-
-                _ ->
-                    False
-
-        elternMitAngemessenemSelbstbehalt =
-            List.filterMap identity
-                [ if selbstbehaltIstAngemessen model.vater.selbstbehalt then
-                    Just Vater
-
-                  else
-                    Nothing
-                , if selbstbehaltIstAngemessen model.mutter.selbstbehalt then
-                    Just Mutter
-
-                  else
-                    Nothing
-                ]
-
-        selbstbehaltAktion person =
-            let
-                genitiv =
-                    case person of
-                        Vater ->
-                            "des Vaters"
-
-                        Mutter ->
-                            "der Mutter"
-            in
-            button
-                [ class "button is-small ergebnis-hinweis-aktion"
-                , type_ "button"
-                , onClick (EditSelbstbehalt person)
-                ]
-                [ span [ class "icon is-small" ] [ i [ class "fas fa-arrow-up", attribute "aria-hidden" "true" ] [] ]
-                , span [] [ text ("Selbstbehalt " ++ genitiv ++ " ändern") ]
-                ]
-
-        hinweisNoetig =
-            ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0
-                || ergebnis.haftungsbetragVaterVorBegrenzung > ergebnis.haftungsbetragVater
-                || ergebnis.haftungsbetragMutterVorBegrenzung > ergebnis.haftungsbetragMutter
-                || deckelungOffen
-
-        detailsOffen =
-            hinweisNoetig || model.haftungsbetragQuelle /= Nothing
-
-        viewSchrittKopf : String -> String -> Html msg
-        viewSchrittKopf nummer titel =
-            div [ class "schritt-kopf" ]
-                [ span [ class "schritt-nr" ] [ text nummer ]
-                , h3 [ class "title is-5 mb-0" ] [ text titel ]
-                ]
-
-        viewFazitZeile : String -> String -> Html msg
-        viewFazitZeile bezeichnung wert =
-            div [ class "schritt-fazit-zeile" ]
-                [ i [ class "fas fa-arrow-right schritt-fazit-icon", attribute "aria-hidden" "true" ] []
-                , span [] [ text bezeichnung ]
-                , span [ class "schritt-fazit-wert" ] [ text wert ]
-                ]
-    in
-    div
-        [ class "mt-5", style "margin" "1rem" ]
-        [ div [ class "ergebnis-karte" ]
-            [ Html.h2 [ class "title is-4 ergebnis-titel" ] [ text "Wer zahlt an wen?" ]
-            , div [ class "ergebnis-flow" ]
-                [ viewErgebnisPerson "Zahlt" zahler
-                , div [ class "ergebnis-mitte" ]
-                    [ div [ class "chevron-wave", attribute "aria-hidden" "true" ]
-                        [ i [ class "fas fa-chevron-right" ] []
-                        , i [ class "fas fa-chevron-right" ] []
-                        , i [ class "fas fa-chevron-right" ] []
-                        ]
-                    , p [ class "ergebnis-betrag" ] [ text (formatEuroRounded zahlbetrag ++ "\u{00A0}€") ]
-                    , p [ class "ergebnis-betrag-label" ] [ text "Ausgleichszahlung pro Monat" ]
-                    ]
-                , viewErgebnisPerson "Erhält" empfaenger
-                ]
-            , p [ class "ergebnis-satz" ]
-                [ text (nominativMitArtikel zahler ++ " zahlt " ++ dativMitArtikel empfaenger ++ " " ++ formatEuroRounded zahlbetrag ++ "\u{00A0}€ pro Monat.") ]
-            , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
-            , if hinweisNoetig then
-                div [ class "notification is-warning is-light ergebnis-hinweis" ]
-                    [ p [] [ text "Hinweis: Das Ergebnis oben beruht auf den berechneten Kostenanteilen. Im Rechenweg können Sie prüfen, ob für einen Elternteil eine ", skriptLink "haftungsanteile" "Begrenzung", text " des Anteils in Betracht kommt, und sie bei Bedarf übernehmen." ]
-                    ]
-
-              else
-                text ""
-            , div [ class "split-sektion" ]
-                [ div [ class "split-legende" ]
-                    [ span []
-                        [ strong [] [ text "Haftungsanteil Vater: " ]
-                        , text (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}%")
-                        , zusatzKachel
-                        ]
-                    , span []
-                        [ strong [] [ text "Haftungsanteil Mutter: " ]
-                        , text (formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
-                        , zusatzKachel
-                        ]
-                    ]
-                , div
-                    [ class "split-bar"
-                    , attribute "role" "img"
-                    , attribute "aria-label"
-                        ("Haftungsanteil Vater "
-                            ++ formatEuroRounded (ergebnis.haftungsanteilVater * 100)
-                            ++ " Prozent, Mutter "
-                            ++ formatEuroRounded (ergebnis.haftungsanteilMutter * 100)
-                            ++ " Prozent"
-                        )
-                    ]
-                    [ div [ class "split-bar__vater", style "width" (String.fromFloat (ergebnis.haftungsanteilVater * 100) ++ "%") ] []
-                    , div [ class "split-bar__mutter", style "width" (String.fromFloat (ergebnis.haftungsanteilMutter * 100) ++ "%") ] []
-                    ]
-                , div [ class "split-meta" ]
-                    [ span []
-                        [ i [ class "fas fa-child mr-1", attribute "aria-hidden" "true" ] []
-                        , text "Gesamtbedarf des Kindes: "
-                        , strong [] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
-                        ]
-                    , span [] [ text "Aufteilung nach bereinigtem Einkommen" ]
-                    ]
-                ]
-            , div [ class "ergebnis-aktion" ]
-                [ button
-                    [ class "button is-primary"
-                    , type_ "button"
-                    , onClick (Export ExportPdf)
-                    ]
-                    [ span [ class "icon" ] [ i [ class "fas fa-download", attribute "aria-hidden" "true" ] [] ]
-                    , span [] [ text "PDF exportieren" ]
-                    ]
-                ]
-            ]
-        , details
-            (class "ergebnis-details" :: (if detailsOffen then [ attribute "open" "" ] else []))
-            [ summary [ class "button is-primary is-outlined ergebnis-details-summary" ]
-                [ span [ class "icon" ] [ i [ class "fas fa-list-ol", attribute "aria-hidden" "true" ] [] ]
-                , span [] [ text "Rechenweg im Detail" ]
-                , span [ class "icon ergebnis-chevron" ]
-                    [ i [ class "fas fa-chevron-down", attribute "aria-hidden" "true" ] [] ]
-                ]
-            , div [ class "ergebnis-details-inhalt" ]
-                [ Html.h2 [ class "title is-4 mb-4" ] [ text "Rechenweg" ]
-                , div [ class "schritt-abschnitt" ]
-                    [ viewSchrittKopf "1" "Einkommen & Haftungsanteile der Eltern"
-                    , div [ class "columns is-variable is-3" ]
-                        [ div [ class "column" ] [ renderPersonSection "Vater" Vater ]
-                        , div [ class "column" ] [ renderPersonSection "Mutter" Mutter ]
-                        ]
-                    , div [ class "schritt-fazit" ]
-                        [ viewFazitZeile "Relevantes Gesamteinkommen für den Regelbedarf" (formatEuroRounded ergebnis.gesamtEinkommen ++ "\u{00A0}€")
-                        , viewFazitZeile "Verteilbarer Betrag Gesamt" (formatEuroRounded ergebnis.verteilbarerBetragGesamt ++ "\u{00A0}€")
-                        , viewFazitZeile "Haftungsanteil Vater / Mutter" (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}% / " ++ formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
-                        ]
-                    , if ergebnis.haftungsanteilVater == 0 && ergebnis.haftungsanteilMutter == 0 then
-                        p [ class "mt-4 has-text-danger" ] [ text "Da der Haftungsanteil beider Eltern bei 0 Prozent liegt, wird für den ", skriptLink "regelbedarf-grundbedarf" "Regelbedarf", text " des Kindes der Mindestbedarf der Düsseldorfer Tabelle angesetzt." ]
-
-                      else if ergebnis.haftungsanteilVater == 0 then
-                        p [ class "mt-4 has-text-danger" ] [ text "Da der Haftungsanteil des Vaters bei 0 Prozent liegt, berechnet sich der ", skriptLink "regelbedarf-grundbedarf" "Regelbedarf", text " des Kindes allein aufgrund des Einkommens der Mutter." ]
-
-                      else if ergebnis.haftungsanteilMutter == 0 then
-                        p [ class "mt-4 has-text-danger" ] [ text "Da der Haftungsanteil der Mutter bei 0 Prozent liegt, berechnet sich der ", skriptLink "regelbedarf-grundbedarf" "Regelbedarf", text " des Kindes allein aufgrund des Einkommens des Vaters." ]
-
-                      else
-                        text ""
-                    ]
-                , div [ class "schritt-abschnitt" ]
-                    [ viewSchrittKopf "2" ("Bedarf des Kindes (Alter: " ++ String.fromInt model.kind.alter ++ " Jahre)")
-                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
-                        [ thead []
-                            [ header "Bezeichnung" "Betrag"
+            div
+                [ class "mt-5", style "margin" "1rem" ]
+                [ div [ class "ergebnis-karte" ]
+                    [ Html.h2 [ class "title is-4 ergebnis-titel" ] [ text "Wer zahlt an wen?" ]
+                    , div [ class "ergebnis-flow" ]
+                        [ viewErgebnisPerson "Zahlt" rw.zahler
+                        , div [ class "ergebnis-mitte" ]
+                            [ div [ class "chevron-wave", attribute "aria-hidden" "true" ]
+                                [ i [ class "fas fa-chevron-right" ] []
+                                , i [ class "fas fa-chevron-right" ] []
+                                , i [ class "fas fa-chevron-right" ] []
+                                ]
+                            , p [ class "ergebnis-betrag" ] [ text betrag ]
+                            , p [ class "ergebnis-betrag-label" ] [ text "Ausgleichszahlung pro Monat" ]
                             ]
-                        , tbody []
-                            ([ row
-                                ("Regelbedarf"
-                                    ++ (if model.customRegelbedarf then
-                                            "**"
-
-                                        else
-                                            ""
-                                       )
+                        , viewErgebnisPerson "Erhält" rw.empfaenger
+                        ]
+                    , p [ class "ergebnis-satz" ] (personenText rw.satz)
+                    , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
+                    , viewMarken rw.marken
+                    , div [ class "split-sektion" ]
+                        [ div [ class "split-legende" ]
+                            [ span []
+                                [ strong [] (personenText "Haftungsanteil Vater: ")
+                                , text (prozent rw.anteilVater)
+                                , zusatzKachel
+                                ]
+                            , span []
+                                [ strong [] (personenText "Haftungsanteil Mutter: ")
+                                , text (prozent rw.anteilMutter)
+                                , zusatzKachel
+                                ]
+                            ]
+                        , div
+                            [ class "split-bar"
+                            , attribute "role" "img"
+                            , attribute "aria-label"
+                                ("Haftungsanteil Vater "
+                                    ++ formatEuroRounded (rw.anteilVater * 100)
+                                    ++ " Prozent, Mutter "
+                                    ++ formatEuroRounded (rw.anteilMutter * 100)
+                                    ++ " Prozent"
                                 )
-                                (formatEuroRounded (Maybe.withDefault 0 ergebnis.regelbedarf) ++ "\u{00A0}€")
-                             , row "Zusätzliche Kosten des Kindes" (formatEuroRounded zusatzbedarfGesamt ++ "\u{00A0}€")
-                             ]
-                                ++ (if List.isEmpty mehrbedarfPositionen then
-                                        []
-
-                                    else
-                                        row "Mehrbedarf" ""
-                                            :: List.map
-                                                (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ " \u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
-                                                mehrbedarfPositionen
-                                   )
-                                ++ (if List.isEmpty sonderbedarfPositionen then
-                                        []
-
-                                    else
-                                        row "Sonderbedarf" ""
-                                            :: List.map
-                                                (\item -> row ("\u{00A0}\u{00A0}" ++ item.bezeichnung ++ "\u{00A0}\u{00A0} (" ++ (item.bezahltVon |> Maybe.map (\bezahler -> "bezahlt von " ++ personToString bezahler) |> Maybe.withDefault "noch nicht bezahlt") ++ ")") (formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0) ++ "\u{00A0}€"))
-                                                sonderbedarfPositionen
-                                   )
-                                ++ (if not (List.isEmpty kindEinkuenftePositionen) then
-                                        [ rowWithNodeLines kindEinkuenfteZeilen (formatEuroRounded anzurechnendeKindEinkuenfte ++ "\u{00A0}€") ]
-
-                                    else
-                                        []
-                                   )
-                                ++ [ row "Zwischensumme vor Abzug des hälftigen Kindergeldes" (formatEuroRounded zwischensummeVorKindergeld ++ "\u{00A0}€")
-                                   , row "Abzug hälftiges Kindergeld" (formatEuroRounded (toFloat (getKindergeld model.jahr) / 2) ++ "\u{00A0}€")
-                                   , row "Gesamtbedarf" (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€")
-                                   ]
-                            )
+                            ]
+                            [ div [ class "split-bar__vater", style "width" (String.fromFloat (rw.anteilVater * 100) ++ "%") ] []
+                            , div [ class "split-bar__mutter", style "width" (String.fromFloat (rw.anteilMutter * 100) ++ "%") ] []
+                            ]
+                        , div [ class "split-meta" ]
+                            [ span []
+                                [ i [ class "fas fa-child mr-1", attribute "aria-hidden" "true" ] []
+                                , text "Gesamtbedarf des Kindes: "
+                                , strong [] [ text (formatEuroRounded rw.bedarf ++ "\u{00A0}€") ]
+                                ]
+                            , span [] [ text "Aufteilung nach bereinigtem Einkommen" ]
+                            ]
+                        ]
+                    , div [ class "ergebnis-aktion" ]
+                        [ button
+                            [ class "button is-primary"
+                            , type_ "button"
+                            , onClick (Export ExportPdf)
+                            ]
+                            [ span [ class "icon" ] [ i [ class "fas fa-download", attribute "aria-hidden" "true" ] [] ]
+                            , span [] [ text "PDF exportieren" ]
+                            ]
                         ]
                     ]
-                , div [ class "schritt-abschnitt" ]
-                    [ viewSchrittKopf "3" "Kostenanteile & Ausgleich vor Kindergeldverrechnung"
-                    , p [ class "asgla-help asgla-help-top" ]
-                        [ text "Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert." ]
-                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung" ]
-                        [ thead []
-                            [ tr []
-                                [ th [ class "has-text-left" ] [ text "Bezeichnung" ]
-                                , th [ class "has-text-right" ] [ text "Vater" ]
-                                , th [ class "has-text-right" ] [ text "Mutter" ]
-                                ]
-                            ]
-                        , tbody []
-                            ([ tr []
-                                [ td [ class "has-text-left", style "padding" "0.5rem" ] [ text "Gesamtbedarf des Kindes (siehe Schritt 2)" ]
-                                , td [ attribute "colspan" "2", class "has-text-centered", style "padding" "0.5rem", attribute "data-label" "Betrag" ] [ text (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf ++ "\u{00A0}€") ]
-                                ]
-                             , row3 "Haftungsanteil (siehe Schritt 1)" (formatEuroRounded (ergebnis.haftungsanteilVater * 100) ++ "\u{00A0}%") (formatEuroRounded (ergebnis.haftungsanteilMutter * 100) ++ "\u{00A0}%")
-                             , row3 "Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)" (formatEuroRounded berechneterHaftungsbetragVater ++ "\u{00A0}€") (formatEuroRounded berechneterHaftungsbetragMutter ++ "\u{00A0}€")
-                             ]
-                                ++ (if hatUebernommenenHaftungsbetrag then
-                                        [ row3 "Übernommener Haftungsbetrag" (uebernommenerWertText Vater) (uebernommenerWertText Mutter) ]
+                , details
+                    (class "ergebnis-details"
+                        :: (if detailsOffen then
+                                [ attribute "open" "" ]
 
-                                    else
-                                        []
-                                   )
-                                ++ [ row3 "Verteilbarer Betrag (siehe Schritt 1)" (formatEuroRounded ergebnis.verteilbarerBetragVater ++ "\u{00A0}€") (formatEuroRounded ergebnis.verteilbarerBetragMutter ++ "\u{00A0}€")
-                                   , row3 "Haftungsbetrag nach Begrenzung" (formatEuroRounded ergebnis.haftungsbetragVater ++ "\u{00A0}€") (formatEuroRounded ergebnis.haftungsbetragMutter ++ "\u{00A0}€")
-                                   ]
-                            )
+                            else
+                                []
+                           )
+                    )
+                    [ summary [ class "button is-primary is-outlined ergebnis-details-summary" ]
+                        [ span [ class "icon" ] [ i [ class "fas fa-list-ol", attribute "aria-hidden" "true" ] [] ]
+                        , span [] [ text "Rechenweg im Detail" ]
+                        , span [ class "icon ergebnis-chevron" ]
+                            [ i [ class "fas fa-chevron-down", attribute "aria-hidden" "true" ] [] ]
                         ]
-                    , if List.isEmpty hinweise then
-                        text ""
-
-                      else
-                        div [ class "asgla-hinweis-grid" ] hinweise
-                    , if model.vorschlagHft then
-                        div [ class "hhinweis-form" ]
-                            [ viewVorschlagHaftungsanteil model vorschlagHaftungsbetragVater vorschlagHaftungsbetragMutter ]
-
-                      else
-                        text ""
-                    , if ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt > 0 then
-                        div []
-                            [ p [ style "color" "#ff0000", class "has-text-centered" ] [ text ("Ungedeckter Kindsbedarf: " ++ formatEuroRounded (ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) ++ "\u{00A0}€") ]
-                            , div [ class "notification mt-4 ergebnis-hinweis--deficit" ]
-                                [ p []
-                                    [ text "Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag."
-                                    , if List.isEmpty elternMitAngemessenemSelbstbehalt then
-                                        text " Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen."
-
-                                      else
-                                        span []
-                                            [ text " Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen "
-                                            , skriptLink "sockelbetrag" "Selbstbehalts"
-                                            , text " den notwendigen Selbstbehalt anzusetzen."
-                                            ]
-                                    ]
-                                , if List.isEmpty elternMitAngemessenemSelbstbehalt then
-                                    text ""
-
-                                  else
-                                    div [ class "ergebnis-hinweis-aktionen" ]
-                                        (List.map selbstbehaltAktion elternMitAngemessenemSelbstbehalt)
+                    , div [ class "ergebnis-details-inhalt rechenweg" ]
+                        (Html.h2 [ class "title is-4 mb-2" ] [ text "Rechenweg" ]
+                            :: p [ class "rw-legende" ]
+                                [ text "Kürzel wie "
+                                , span [ class "kuerzel" ] [ text "1b" ]
+                                , text " zeigen, wo eine Zahl entsteht. Ein Klick auf ein Kürzel mit Pfeil springt dorthin."
                                 ]
-                            ]
-
-                      else
-                        text ""
-                    , viewZusatzbedarfLeistungen model ergebnis
-                    , div [ class "schritt-fazit" ]
-                        [ viewFazitZeile "Differenz" (formatEuroRounded differenzNachAnrechnung ++ "\u{00A0}€")
-                        , viewFazitZeile ("Auszugleichender Betrag (1/2) von " ++ personToString nichtAnspruchsberechtigtNachAnrechnung ++ " zu leisten an " ++ personToString anspruchsberechtigtNachAnrechnung) (formatEuroRounded auszugleichenderBetragNachAnrechnung ++ "\u{00A0}€")
-                        ]
+                            :: List.map (\schritt -> viewSchritt (individuellesFormular schritt) schritt) rw.schritte
+                            ++ [ viewGlossar ]
+                        )
                     ]
-                , div [ class "schritt-abschnitt" ]
-                    [ viewSchrittKopf "4" "Kindergeldverrechnung"
-                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
-                        [ thead []
-                            [ header "Bezeichnung" "Betrag"
-                            ]
-                        , tbody []
-                            [ row "Kindergeld" (formatEuroRounded (toFloat (getKindergeld model.jahr)) ++ "\u{00A0}€")
-                            , row "Kindergeldempfänger" (personToString model.kindergeldEmpfaenger)
-                            , row "Betreuungsanteil Mutter" (formatEuroRounded ergebnis.betreuungsanteil ++ "\u{00A0}€")
-                            , row "Baranteil Mutter" (formatEuroRounded ergebnis.baranteilMutter ++ "\u{00A0}€")
-                            , row "Betreuungsanteil Vater" (formatEuroRounded ergebnis.betreuungsanteil ++ "\u{00A0}€")
-                            , row "Baranteil Vater" (formatEuroRounded ergebnis.baranteilVater ++ "\u{00A0}€")
-                            ]
+                , div [ class "title is-5 mt-5" ]
+                    [ text "Erläuterungen und Anmerkungen:"
+                    , p
+                        [ class "is-size-6 mt-3"
+                        , style "font-weight" "normal"
+                        , style "white-space" "pre-wrap"
                         ]
-                    , p [ class "mt-4" ] [ text "Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. Verbleibend ist allein die Verrechnung des ", skriptLink "kindergeldverrechnung" "Betreuungsanteils", text (" in Höhe von " ++ formatEuroRounded kindergeldBetreuungsanteil ++ "\u{00A0}€ von " ++ personToString model.kindergeldEmpfaenger ++ " an " ++ personToString nichtKindergeldEmpfänger ++ ": ") ]
-                    , table [ class "table is-striped is-bordered is-hoverable is-fullwidth mt-4" ]
-                        [ thead []
-                            [ header "Zwischenschritt" "Betrag"
-                            ]
-                        , tbody []
-                            [ row "Auszugleichender Betrag (1/2)" (formatEuroRounded auszugleichenderBetragNachAnrechnung ++ "\u{00A0}€")
-                            , row ("Betreuungsanteil Kindergeld von " ++ personToString model.kindergeldEmpfaenger ++ " an " ++ personToString nichtKindergeldEmpfänger) (ausgleichsanspruchRechenzeichen ++ " " ++ formatEuroRounded kindergeldBetreuungsanteil ++ "\u{00A0}€")
-                            , row "Rechnung Ausgleichsanspruch" ausgleichsanspruchZwischenschritt
-                            ]
-                        ]
-                    , p [ class "mt-4 has-text-grey" ] [ text "Der Ausgleichsanspruch ist auf volle Euro aufzurunden." ]
-                    , div [ class "gesamtergebnis-box" ]
-                        [ span [ class "gesamtergebnis-box__label" ]
-                            [ text ("Daher insgesamt von " ++ personToString zahler ++ " an " ++ personToString empfaenger ++ " zu leistende Ausgleichszahlung") ]
-                        , span [ class "gesamtergebnis-box__betrag" ]
-                            [ text (formatEuroRounded zahlbetrag ++ "\u{00A0}€") ]
-                        ]
-                    ]
-                , details [ class "ergebnis-glossar" ]
-                    [ summary [] [ text "Begriffe kurz erklärt" ]
-                    , Html.dl []
-                        [ Html.dt [] [ text "Ausgleichszahlung" ]
-                        , Html.dd [] [ text "Betrag, den ein Elternteil dem anderen monatlich zahlt, damit die Kosten des Kindes fair verteilt sind." ]
-                        , Html.dt [] [ text "Bedarf des Kindes" ]
-                        , Html.dd [] [ text "Die monatlichen Kosten des Kindes." ]
-                        , Html.dt [] [ skriptLink "sockelbetrag" "Selbstbehalt" ]
-                        , Html.dd [] [ text "Betrag, der einem Elternteil für den eigenen Lebensunterhalt bleibt." ]
-                        , Html.dt [] [ skriptLink "bereinigtes-einkommen" "Bereinigtes Einkommen" ]
-                        , Html.dd [] [ text "Einkommen nach Abzügen." ]
-                        , Html.dt [] [ skriptLink "haftungsanteile" "Haftungsanteil" ]
-                        , Html.dd [] [ text "Anteil an den Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt." ]
-                        , Html.dt [] [ skriptLink "kindergeldverrechnung" "Betreuungsanteil / Baranteil" ]
-                        , Html.dd [] [ text "Betreuungsanteil: der Anteil, den ein Elternteil durch Zeit mit dem Kind leistet. Baranteil: der Anteil, den er mit Geld leistet." ]
-                        , Html.dt [] [ skriptLink "kindergeldverrechnung" "Kindergeldverrechnung" ]
-                        , Html.dd [] [ text "Das Kindergeld wird zwischen den Eltern angerechnet, weil es nur an eine Person gezahlt wird." ]
-                        , Html.dt [] [ skriptLink "haftungsanteile" "Begrenzung" ]
-                        , Html.dd [] [ text "Der Anteil wird auf einen Höchstbetrag beschränkt." ]
-                        ]
+                        [ text model.freitext ]
                     ]
                 ]
+
+
+viewGlossar : Html msg
+viewGlossar =
+    details [ class "ergebnis-glossar" ]
+        [ summary [] [ text "Begriffe kurz erklärt" ]
+        , Html.dl []
+            [ Html.dt [] [ text "Ausgleichszahlung" ]
+            , Html.dd [] [ text "Betrag, den ein Elternteil dem anderen monatlich zahlt, damit die Kosten des Kindes fair verteilt sind." ]
+            , Html.dt [] [ text "Bedarf des Kindes" ]
+            , Html.dd [] [ text "Die monatlichen Kosten des Kindes." ]
+            , Html.dt [] [ skriptLink "sockelbetrag" "Selbstbehalt" ]
+            , Html.dd [] [ text "Betrag, der einem Elternteil für den eigenen Lebensunterhalt bleibt." ]
+            , Html.dt [] [ skriptLink "bereinigtes-einkommen" "Bereinigtes Einkommen" ]
+            , Html.dd [] [ text "Einkommen nach Abzügen." ]
+            , Html.dt [] [ skriptLink "haftungsanteile" "Haftungsanteil" ]
+            , Html.dd [] [ text "Anteil an den Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt." ]
+            , Html.dt [] [ skriptLink "kindergeldverrechnung" "Betreuungsanteil / Baranteil" ]
+            , Html.dd [] [ text "Betreuungsanteil: der Anteil, den ein Elternteil durch Zeit mit dem Kind leistet. Baranteil: der Anteil, den er mit Geld leistet." ]
+            , Html.dt [] [ skriptLink "kindergeldverrechnung" "Kindergeldverrechnung" ]
+            , Html.dd [] [ text "Das Kindergeld wird zwischen den Eltern angerechnet, weil es nur an eine Person gezahlt wird." ]
+            , Html.dt [] [ skriptLink "haftungsanteile" "Begrenzung" ]
+            , Html.dd [] [ text "Der Anteil wird auf einen Höchstbetrag beschränkt." ]
             ]
-        , div [ class "title is-5 mt-5" ]
-            [ text "Erläuterungen und Anmerkungen:"
-            , p
-                [ class "is-size-6 mt-3"
-                , style "font-weight" "normal"
-                , style "white-space" "pre-wrap"
-                ]
-                [ text model.freitext ]
-            ]
-        , div []
-            (if model.customRegelbedarf then
-                [ div [ class "is-5 mt-5" ]
-                    [ text "** Individueller Regelbedarf wurde verwendet." ]
-                ]
-
-             else
-                []
-            )
         ]
+
 
 
 viewErgebnisPerson : String -> Person -> Html msg
@@ -1242,26 +586,6 @@ viewErgebnisPerson rolle person =
         ]
 
 
-nominativMitArtikel : Person -> String
-nominativMitArtikel person =
-    case person of
-        Vater ->
-            "Der Vater"
-
-        Mutter ->
-            "Die Mutter"
-
-
-dativMitArtikel : Person -> String
-dativMitArtikel person =
-    case person of
-        Vater ->
-            "dem Vater"
-
-        Mutter ->
-            "der Mutter"
-
-
 zusatzKachel : Html msg
 zusatzKachel =
     span [ style "display" "block", style "font-size" "0.8em", style "font-weight" "400" ]
@@ -1275,214 +599,6 @@ viewErgebnisKachel icon labelInhalt wert =
         , div []
             [ p [ class "ergebnis-kachel-label" ] labelInhalt
             , p [ class "ergebnis-kachel-wert" ] [ text wert ]
-            ]
-        ]
-
-
-viewBegrenzungHinweis : String -> Float -> Float -> Float -> Html msg
-viewBegrenzungHinweis elternteilGenitiv urspruenglicherBetrag begrenzterBetrag verteilbarerBetrag =
-    if urspruenglicherBetrag > begrenzterBetrag then
-        div [ class "notification is-warning is-light" ]
-            [ text
-                ("Der ursprünglich berechnete Haftungsbetrag "
-                    ++ elternteilGenitiv
-                    ++ " von "
-                    ++ formatEuroRounded urspruenglicherBetrag
-                    ++ "\u{00A0}€ übersteigt den verteilbaren Betrag von "
-                    ++ formatEuroRounded verteilbarerBetrag
-                    ++ "\u{00A0}€. Der Haftungsbetrag wurde entsprechend begrenzt."
-                )
-            ]
-
-    else
-        text ""
-
-
-viewHHinweisAnteilEltern : Model -> Person -> Float -> Html Msg
-viewHHinweisAnteilEltern model elterenteil einkommen =
-    let
-        elternText =
-            case elterenteil of
-                Vater ->
-                    "Vater"
-
-                Mutter ->
-                    "Mutter"
-
-        hoechstbetrag =
-            getHoechstbetrag model.jahr einkommen model.kind.alter
-
-        spiegelWert =
-            if elterenteil == Vater then
-                model.haftungsbetragVaterSpiegel |> Maybe.withDefault 0
-
-            else
-                model.haftungsbetragMutterSpiegel |> Maybe.withDefault 0
-
-        vorschlagWert =
-            Maybe.withDefault 0 hoechstbetrag
-
-        uebernommenerWert =
-            case elterenteil of
-                Vater ->
-                    model.haftungsbetragVaterUebernommen
-
-                Mutter ->
-                    model.haftungsbetragMutterUebernommen
-
-        statusText =
-            case uebernommenerWert of
-                Just wert ->
-                    if wert == vorschlagWert then
-                        " (als Haftungsbetrag übernommen)"
-
-                    else
-                        " (individuell festgesetzt)"
-
-                Nothing ->
-                    " (noch nicht angewendet)"
-    in
-    div [ class "hhinweis" ]
-        [ div [ class "hhinweis-text" ]
-            [ div
-                [ class "notification is-info hhinweis-callout"
-                , style "background-color" "#ddddeb"
-                ]
-                [ div [ class "hhinweis-callout-inhalt" ]
-                    [ span [ class "hhinweis-callout-icon", attribute "aria-hidden" "true" ]
-                        [ i [ class "fas fa-circle-info" ] [] ]
-                    , div []
-                        [ text ("Der Haftungsbetrag von " ++ elternText ++ " (" ++ formatEuroRounded spiegelWert ++ "\u{00A0}€) ist höher als der Zahlungsbetrag, der im ")
-                        , skriptLink "haftungsanteile" "Residenzmodell"
-                        , text (" (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)")
-                        , p [ class "mt-2" ] [ text ("Möglicher Anteil von " ++ elternText ++ " bei Begrenzung: " ++ formatEuroRounded vorschlagWert ++ "\u{00A0}€" ++ statusText) ]
-                        ]
-                    ]
-                ]
-            ]
-        , div [ class "hhinweis-aktionen" ]
-            [ p [ class "hhinweis-aktionen-titel" ] [ text "Aktion für Begrenzung auswählen" ]
-            , button [ class "button is-primary", type_ "button", onClick (ApplyHaftungsbetrag elterenteil vorschlagWert Vorschlag) ] [ text "Vorgeschlagenen Haftungsanteil übernehmen" ]
-            , button
-                [ class "button"
-                , type_ "button"
-                , onClick (ToggleView ToggleVorschlagHft)
-                ]
-                [ text
-                    (if model.vorschlagHft then
-                        "Individuelle Haftungsanteile ausblenden"
-
-                     else
-                        "Stattdessen Haftungsanteile für Eltern individuell festsetzen"
-                    )
-                ]
-            ]
-        ]
-
-
-viewZusatzbedarfLeistungen : Model -> Ergebnis -> Html Msg
-viewZusatzbedarfLeistungen model ergebnis =
-    let
-        zusatzbedarfItems =
-            List.map (\item -> ( "Mehrbedarf", item )) model.kind.mehrbedarf
-                ++ List.map (\item -> ( "Sonderbedarf", item )) model.kind.sonderbedarf
-                ++ List.map (\item -> ( "Erbrachte Leistung", item )) model.kind.erbrachteLeistungen
-
-        isFilledZusatzbedarf ( _, item ) =
-            not (String.isEmpty (String.trim item.kosten))
-                && (formatInputToFloat item.kosten |> Maybe.withDefault 0)
-                /= 0
-
-        paidBy person =
-            zusatzbedarfItems
-                |> List.filter (\( _, item ) -> item.bezahltVon == Just person)
-                |> List.filter isFilledZusatzbedarf
-
-        paidByVater =
-            sumItems (paidBy Vater)
-
-        paidByMutter =
-            sumItems (paidBy Mutter)
-
-        abzugVater =
-            case model.kindergeldEmpfaenger of
-                Vater ->
-                    toFloat (getKindergeld model.jahr) / 2
-
-                _ ->
-                    0
-
-        abzugMutter =
-            case model.kindergeldEmpfaenger of
-                Mutter ->
-                    toFloat (getKindergeld model.jahr) / 2
-
-                _ ->
-                    0
-
-        sumItems items =
-            items
-                |> List.map (\( _, item ) -> formatInputToFloat item.kosten |> Maybe.withDefault 0)
-                |> List.sum
-
-        renderItem ( typ, item ) =
-            li []
-                [ strong [] [ text (typ ++ ": ") ]
-                , text
-                    ((if String.isEmpty (String.trim item.bezeichnung) then
-                        "Ohne Bezeichnung"
-
-                      else
-                        item.bezeichnung
-                     )
-                        ++ " - "
-                        ++ formatEuroRounded (formatInputToFloat item.kosten |> Maybe.withDefault 0)
-                        ++ "\u{00A0}€"
-                    )
-                ]
-
-        renderItems items =
-            if List.isEmpty items then
-                text "Keine"
-
-            else
-                ul [] (List.map renderItem items)
-    in
-    div [ class "mt-4" ]
-        [ h4 [ class "title is-6" ] [ text "Bereits getragene Zusatzbedarfe und erbrachte Leistungen" ]
-        , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
-            [ thead []
-                [ tr []
-                    [ th [ class "has-text-left" ] [ text "Vater" ]
-                    , th [ class "has-text-left" ] [ text "Mutter" ]
-                    ]
-                ]
-            , tbody []
-                [ tr []
-                    [ td [] [ renderItems (paidBy Vater) ]
-                    , td [] [ renderItems (paidBy Mutter) ]
-                    ]
-                , tr []
-                    [ td []
-                        [ strong [] [ text ("Summe: " ++ formatEuroRounded paidByVater ++ "\u{00A0}€") ]
-                        ]
-                    , td []
-                        [ strong [] [ text ("Summe: " ++ formatEuroRounded paidByMutter ++ "\u{00A0}€") ]
-                        ]
-                    ]
-                , tr []
-                    [ td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
-                    , td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
-                    ]
-                , tr []
-                    [ td [] [ text ("" ++ formatEuroRounded ergebnis.haftungsbetragVater ++ " - " ++ formatEuroRounded paidByVater ++ " + " ++ formatEuroRounded abzugVater ++ " = " ++ formatEuroRounded ergebnis.anteilVaterGesamtbedarf ++ "\u{00A0}€") ]
-                    , td [] [ text ("" ++ formatEuroRounded ergebnis.haftungsbetragMutter ++ " - " ++ formatEuroRounded paidByMutter ++ " + " ++ formatEuroRounded abzugMutter ++ " = " ++ formatEuroRounded ergebnis.anteilMutterGesamtbedarf ++ "\u{00A0}€") ]
-                    ]
-                , tr []
-                    [ td [] [ text ("Haftungsbetrag nach Anrechnung " ++ personToString Vater ++ ": " ++ formatEuroRounded ergebnis.anteilVaterGesamtbedarf ++ "\u{00A0}€") ]
-                    , td [] [ text ("Haftungsbetrag nach Anrechnung " ++ personToString Mutter ++ ": " ++ formatEuroRounded ergebnis.anteilMutterGesamtbedarf ++ "\u{00A0}€") ]
-                    ]
-                ]
             ]
         ]
 

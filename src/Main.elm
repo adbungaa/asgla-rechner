@@ -151,6 +151,24 @@ update msg model =
                     , Cmd.none
                     )
 
+        ResetHaftungsbetrag person ->
+            let
+                ohne =
+                    case person of
+                        Vater ->
+                            { model | haftungsbetragVaterUebernommen = Nothing }
+
+                        Mutter ->
+                            { model | haftungsbetragMutterUebernommen = Nothing }
+            in
+            ( if ohne.haftungsbetragVaterUebernommen == Nothing && ohne.haftungsbetragMutterUebernommen == Nothing then
+                { ohne | haftungsbetragQuelle = Nothing }
+
+              else
+                ohne
+            , Cmd.none
+            )
+
         Update a ->
             case a of
                 UpdateMonat val ->

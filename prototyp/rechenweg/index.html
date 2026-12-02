@@ -1,0 +1,469 @@
+<title>Rechenweg-Vorschlag ASGLA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: Prüfvorlage für ein Rechner-Team, sachlich und genau
+   IDEA ein Rechenblatt, wie es eine Beratungsstelle mit dem Kunden durchgeht: Zeile für Zeile, mit Herkunft jeder Zahl
+   PICTURE die Zahlungs-Karte (Zahler → Betrag → Empfänger), darunter vier Rechenblätter
+   COLOUR Weiß, Tinte #404654, Teal #1f5f6e/#69a6b4 (Vater), Orange #f9a374 (Mutter), Grün #bbddc1 (Kind), Warnung Bernstein
+   TYPE Barlow 700 + Barlow (Schrift der App)
+   LAYOUT Fallauswahl oben, Formular einklappbar, dann Ergebnis und Schritte in einer Spalte; Eltern nebeneinander ab 720px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#404654,#e4e7ec);--muted:light-dark(#5d6474,#a5adbb);--line:light-dark(#dfe3e8,#2c3239);--soft:light-dark(#f4f7f8,#1a1f24);--teal:light-dark(#1f5f6e,#7cc0cf);--vater:#69a6b4;--mutter:#f9a374;--kind:#bbddc1;--warn-bg:light-dark(#fff4dc,#3a2f14);--warn:light-dark(#8a5a00,#f3c66b);--rot-bg:light-dark(#fdeceb,#3b1a18);--rot:light-dark(#a3261c,#ff9b90);--info-bg:light-dark(#e9f3f5,#16292d);--v-ink:light-dark(#306d7a,#70aebc);--m-ink:light-dark(#a15222,#f9a374)}
+/* Textfarben: gleicher OKLCH-Farbton wie --vater/--mutter, Helligkeit so gewählt, dass auf allen Hintergründen der Seite mind. 4,5:1 erreicht wird */
+.pv{color:var(--v-ink)}.pm{color:var(--m-ink)}
+.pw{font-weight:500} /* nur im normalen Text; in fetten Zeilen bleibt das Gewicht der Umgebung */
+:root.alt .pv,:root.alt .pm{color:inherit;font-weight:inherit}
+.umschalter{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin:0 0 12px;cursor:pointer}.umschalter input{width:auto;flex:none;margin:0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.kopf{background:#1f5f6e;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.kopf p{margin:0 0 18px;max-width:62ch;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 14px Barlow,sans-serif;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip[aria-current=true]{background:#fff;color:#1f5f6e;border-color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #f3c66b;outline-offset:2px}
+.fallinfo{margin:14px 0 0;font-size:15px}
+details.formular{border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+details.formular>summary{cursor:pointer;padding:12px 16px;font-weight:700}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 16px 16px}
+fieldset{border:0;border-top:4px solid var(--c,var(--line));margin:0;padding:10px 0 0}
+legend{font-weight:700;padding:0}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #9aa3b0;border-radius:8px;padding:6px 8px}
+textarea{min-height:58px;resize:vertical}
+.hilfe{font-size:13px;color:var(--muted);margin:4px 0 0}
+.ergebnis{border:2px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}
+.person{border-radius:14px;padding:14px;font-weight:700;font-size:20px;border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 28%,transparent)}
+.person small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+.pfeil{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1;white-space:nowrap}
+.pfeil small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:6px}
+.satz{grid-column:1/-1;margin:4px 0 0;font-size:18px}
+.marken{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.marke{font-size:14px;border-radius:999px;padding:3px 12px;background:var(--warn-bg);color:var(--warn);font-weight:600;text-decoration:none}
+.fehler{border-radius:12px;padding:16px;background:var(--rot-bg);color:var(--rot);font-weight:600}
+.schritt{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}
+.skopf{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.nr{flex:none;width:40px;height:40px;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px}
+.skopf h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:4px 0 0;flex:1 1 300px}
+.kurz{flex:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.intro{margin:10px 0 14px;max-width:70ch}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.blatt{border:1px solid var(--line);border-top:5px solid var(--pc,var(--kind));border-radius:12px;padding:12px 14px;background:var(--bg)}
+.blatt h3{margin:0 0 6px;font-size:18px}
+.scroll{overflow-x:auto}
+table.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger td{padding:6px 4px;vertical-align:top;border-bottom:1px dashed var(--line)}
+.ledger td.op{width:1.4em;font-weight:700;color:var(--muted);text-align:center}
+.ledger td.b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ledger tr.sum td{border-bottom:0;border-top:2px solid var(--ink);font-weight:700}
+.ledger tr.zwischen td{border-top:1px solid var(--ink)}
+.ledger tr.gekappt td.b{color:var(--rot)}
+.her{font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px;font-weight:400}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:6px;background:var(--soft);border:1px solid var(--line);vertical-align:1px;white-space:nowrap;color:var(--ink)}
+.tag.tv{color:var(--v-ink);border-color:var(--vater);background:color-mix(in srgb,var(--vater) 16%,transparent)}
+.tag.tm{color:var(--m-ink);border-color:var(--mutter);background:color-mix(in srgb,var(--mutter) 16%,transparent)}
+a.tag{text-decoration:none;cursor:pointer}
+a.tag:hover{text-decoration:underline;text-underline-offset:2px}
+a.tag::after{content:" ↑";font-weight:400}
+@keyframes blink{0%,35%{background:color-mix(in srgb,var(--hl,#9aa3ad) 45%,transparent)}100%{background:transparent}}
+.blink,.blink>td{animation:blink 2.2s ease-out}
+.formel{margin-top:16px;border-radius:12px;background:var(--info-bg);padding:14px 16px}
+.formel h3{margin:0 0 6px;font-size:17px}
+.formel p{margin:4px 0}
+.gl{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gl b{white-space:nowrap}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:var(--line)}
+.bar i{display:block;height:100%}
+.hinweis{margin-top:14px;border-radius:12px;padding:12px 16px;background:var(--warn-bg);color:var(--ink);border-left:5px solid var(--warn)}
+.hinweis.rot{background:var(--rot-bg);border-left-color:var(--rot)}
+.hinweis.info{background:var(--info-bg);border-left-color:var(--teal)}
+.hinweis strong:first-child{display:block;margin-bottom:2px}
+.hinweis p{margin:4px 0}
+.knopf{font:600 15px Barlow,sans-serif;border-radius:8px;padding:8px 14px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);cursor:pointer;margin:6px 8px 0 0;min-height:40px}
+.knopf.leise{background:transparent;color:var(--teal)}
+.teil{margin-top:16px}
+.teil h3{font-size:18px;margin:0 0 4px}
+.teil p{margin:4px 0;max-width:72ch}
+.transfer td.wer{white-space:nowrap;font-weight:600}
+.endbox{--v-ink:light-dark(#98d7e5,#084f5c);--m-ink:light-dark(#ffc090,#7b3100);margin-top:18px;border-radius:14px;background:var(--teal);color:var(--bg);padding:16px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:18px}
+.endbox b{font-size:30px;white-space:nowrap}
+.notiz{font-size:15px;color:var(--muted)}
+.notiz li{margin:4px 0}
+@media(max-width:600px){.ergebnis{grid-template-columns:1fr}.skopf h2{font-size:22px}}
+</style>
+
+<header class="band kopf">
+  <div class="wrap">
+    <h1>Rechenweg-Vorschlag</h1>
+    <p>Vorschau für den ASGLA-Rechner. Wählen Sie einen Fall: Die Eingaben sind vorausgefüllt und lassen sich ändern, unten steht der neue Rechenweg in vier Schritten. Gerechnet wird genau wie in der App.</p>
+    <nav class="chips" id="chips" aria-label="Fälle"></nav>
+    <p class="fallinfo" id="fallinfo"></p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <label class="umschalter"><input type="checkbox" id="farbtest" checked><span>Vater und Mutter auch im Fließtext farbig (aus = nur die Kürzel farbig)</span></label>
+    <details class="formular" id="formular">
+      <summary>Eingaben dieses Falls (zum Ändern aufklappen)</summary>
+      <form class="fgrid" id="form" autocomplete="off">
+        <fieldset style="--c:var(--kind)">
+          <legend>Allgemein &amp; Kind</legend>
+          <label for="jahr">Jahr</label>
+          <select id="jahr"><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select>
+          <label for="kgEmpf">Kindergeld wird ausgezahlt an</label>
+          <select id="kgEmpf"><option value="M">Mutter</option><option value="V">Vater</option></select>
+          <label for="alter">Alter des Kindes</label>
+          <input id="alter" type="number" min="0" max="27" inputmode="numeric">
+          <label for="kEink">Einkünfte des Kindes</label>
+          <textarea id="kEink"></textarea>
+          <label for="kMehr">Mehrbedarf</label>
+          <textarea id="kMehr"></textarea>
+          <label for="kSonder">Sonderbedarf</label>
+          <textarea id="kSonder"></textarea>
+          <label for="kLeist">Erbrachte Leistungen</label>
+          <textarea id="kLeist"></textarea>
+          <p class="hilfe">Eine Zeile je Posten: <b>Bezeichnung = Betrag</b>, bei Kosten optional <b>= Vater</b> oder <b>= Mutter</b> (wer schon bezahlt hat).</p>
+          <label for="rIndiv">Individueller Regelbedarf (leer = Tabelle)</label>
+          <input id="rIndiv" inputmode="decimal">
+        </fieldset>
+        <fieldset style="--c:var(--vater)" id="fsV"></fieldset>
+        <fieldset style="--c:var(--mutter)" id="fsM"></fieldset>
+      </form>
+    </details>
+
+    <section id="ausgabe" aria-live="polite" style="margin-top:22px"></section>
+
+    <section class="schritt notiz" aria-label="Was neu ist">
+      <h2 style="font-size:22px;color:var(--ink);margin:0 0 6px">Was sich gegenüber dem heutigen Rechenweg ändert</h2>
+      <ul>
+        <li>Jeder Schritt beginnt mit der Frage, die er beantwortet, und einem Satz in Alltagssprache.</li>
+        <li>Jede Zahl hat eine Herkunft: Ihre Eingabe, Düsseldorfer Tabelle (mit Altersstufe und Einkommensgruppe) oder ein Vorschritt mit Kürzel wie <span class="tag">1b</span>.</li>
+        <li>Formeln stehen in Worten und mit eingesetzten Zahlen da („Anteil = … ÷ … = 65,45 %“).</li>
+        <li>„Differenz“ heißt jetzt „Unterschied zwischen dem, was Vater und Mutter noch tragen müssen“, mit beiden Ausgangswerten und einer Probe.</li>
+        <li>Das Kindergeld wird an zwei Stellen erklärt: Die Bar-Hälfte senkt den Bedarf (Schritt 2) und wird dem Empfänger zugerechnet (Schritt 3), die Betreuungs-Hälfte wird in Schritt 4 als eigene Zahlung verrechnet.</li>
+        <li>Begrenzungen (verteilbarer Betrag, Residenzmodell, Mangelfall, 0 %) erscheinen genau dort, wo sie die Zahl verändern.</li>
+        <li>Kürzel mit Pfeil sind Links: Ein Klick springt zur Zeile, in der die Zahl entsteht, und hebt sie kurz hervor. Kürzel von Vater und Mutter tragen deren Farbe.</li>
+        <li>Der Residenzmodell-Hinweis unterscheidet „noch offen“, „übernommen“ und „individuell festgesetzt“ und vergleicht auf den Cent gerundet.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script src="tabellen.js"></script>
+<script src="rechner.js"></script>
+<script>
+{
+  const A = window.ASGLA;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  const eur = n => nf.format(n) + " €";
+  const eur0 = n => nf0.format(n) + " €";
+  const pct = q => nf.format(q * 100) + " %";
+  const N = { V: "Vater", M: "Mutter" };
+  const DER = { V: "der Vater", M: "die Mutter" };
+  const DEM = { V: "dem Vater", M: "der Mutter" };
+  const DES = { V: "des Vaters", M: "der Mutter" };
+  const ER = { V: "er", M: "sie" }, IHM = { V: "ihm", M: "ihr" }, SEIN = { V: "sein", M: "ihr" };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const farbe = { V: "var(--vater)", M: "var(--mutter)" };
+  // Kürzel: def = Stelle, an der die Zahl entsteht; tag = Verweis darauf (Link mit Hervorhebung)
+  const slug = t => "d-" + t.toLowerCase().replace(/\s+/g, "-");
+  const tagCls = t => / Vater$/.test(t) ? " tv" : / Mutter$/.test(t) ? " tm" : "";
+  const def = t => `<span class="tag${tagCls(t)}" id="${slug(t)}">${t}</span>`;
+  const tag = t => `<a class="tag${tagCls(t)}" href="#${slug(t)}" data-ref title="Zur Herkunft springen">${t}</a>`;
+  const cent = x => Math.round(x * 100);
+  // Obergrenze Residenzmodell je Elternteil: "offen" (Hinweis nötig), "uebernommen", "unter" (individuell darunter) oder null
+  const deckelStatus = (r, inp, w) => {
+    const p = r[w], ueb = inp.uebernommen && inp.uebernommen[w] != null ? Number(inp.uebernommen[w]) : null;
+    if (ueb != null && cent(ueb) === cent(p.deckel)) return "uebernommen";
+    if (cent(p.h) > cent(p.deckel)) return "offen";
+    if (ueb != null && cent(p.spiegel) > cent(p.deckel)) return "unter";
+    return null;
+  };
+
+  let state = null;
+
+  // --- Formular ------------------------------------------------------------
+  const sbOptionen = [["Angemessen", "angemessen"], ["Notwendig", "notwendig (erwerbstätig)"], ["Notwendig (nicht erwerbstätig)", "notwendig (nicht erwerbstätig)"], ["Eigener", "eigener Betrag"]];
+  for (const w of ["V", "M"]) {
+    $("fs" + w).innerHTML = `<legend>${N[w]}</legend>
+      <label for="${w}haupt">Einkommen Haupttätigkeit (netto)</label><input id="${w}haupt" inputmode="decimal">
+      <label for="${w}weitere">Weitere Einkünfte</label><textarea id="${w}weitere"></textarea>
+      <label for="${w}abz">Abzüge</label><textarea id="${w}abz"></textarea>
+      <label for="${w}sb">Selbstbehalt</label><select id="${w}sb">${sbOptionen.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>
+      <label for="${w}sbEigen">Eigener Selbstbehalt (nur bei „eigener Betrag“)</label><input id="${w}sbEigen" inputmode="decimal">
+      <label for="${w}ueb">Haftungsbetrag übernommen (leer = berechnet)</label><input id="${w}ueb" inputmode="decimal">`;
+  }
+  const zahl = s => { s = String(s ?? "").trim(); if (!s) return null; const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); return isFinite(n) ? n : null; };
+  const zeigeZahl = n => n == null ? "" : String(n).replace(".", ",");
+  const zeilenAus = (liste, mitZahler) => (liste || []).map(p => [p[0], zeigeZahl(p[1])].concat(mitZahler && p[2] ? [N[p[2]]] : []).join(" = ")).join("\n");
+  const zeilenEin = (text, mitZahler) => text.split("\n").map(z => z.split("=").map(t => t.trim())).filter(t => t[0] || t[1])
+    .map(t => { const wer = mitZahler && /^v/i.test(t[2] || "") ? "V" : mitZahler && /^m/i.test(t[2] || "") ? "M" : null; return [t[0] || "Ohne Bezeichnung", zahl(t[1]) ?? 0, wer]; });
+
+  function insFormular(inp) {
+    $("jahr").value = inp.jahr; $("kgEmpf").value = inp.kgEmpf; $("alter").value = inp.alter;
+    $("kEink").value = zeilenAus(inp.kind.einkuenfte); $("kMehr").value = zeilenAus(inp.kind.mehr, true);
+    $("kSonder").value = zeilenAus(inp.kind.sonder, true); $("kLeist").value = zeilenAus(inp.kind.leistungen, true);
+    $("rIndiv").value = zeigeZahl(inp.regelbedarfIndividuell ?? null);
+    for (const w of ["V", "M"]) {
+      const p = inp[w];
+      $(w + "haupt").value = zeigeZahl(p.haupt); $(w + "weitere").value = zeilenAus(p.weitere); $(w + "abz").value = zeilenAus(p.abzuege);
+      $(w + "sb").value = p.sb.typ; $(w + "sbEigen").value = zeigeZahl(p.sb.betrag ?? null);
+      $(w + "ueb").value = zeigeZahl(inp.uebernommen && inp.uebernommen[w] != null ? Math.round(inp.uebernommen[w] * 100) / 100 : null);
+    }
+  }
+
+  function ausFormular() {
+    const p = w => ({ haupt: zahl($(w + "haupt").value) ?? 0, weitere: zeilenEin($(w + "weitere").value), abzuege: zeilenEin($(w + "abz").value),
+      sb: { typ: $(w + "sb").value, betrag: zahl($(w + "sbEigen").value) ?? 0 } });
+    const ueb = { V: zahl($("Vueb").value), M: zahl($("Mueb").value) };
+    const quelle = state && state.uebernommen && state.uebernommen.quelle;
+    return { jahr: $("jahr").value, kgEmpf: $("kgEmpf").value, alter: Math.max(0, Math.round(zahl($("alter").value) ?? 0)),
+      V: p("V"), M: p("M"), regelbedarfIndividuell: zahl($("rIndiv").value),
+      kind: { einkuenfte: zeilenEin($("kEink").value), mehr: zeilenEin($("kMehr").value, true), sonder: zeilenEin($("kSonder").value, true), leistungen: zeilenEin($("kLeist").value, true) },
+      uebernommen: ueb.V != null || ueb.M != null ? { V: ueb.V, M: ueb.M, quelle: quelle || "Individuell" } : null };
+  }
+
+  // --- Bausteine -------------------------------------------------------------
+  const zeile = (op, label, her, betrag, cls) => `<tr class="${cls || ""}"><td class="op">${op}</td><td>${label}${her ? `<div class="her">${her}</div>` : ""}</td><td class="b">${betrag}</td></tr>`;
+  const ledger = rows => `<div class="scroll"><table class="ledger"><tbody>${rows.join("")}</tbody></table></div>`;
+  const kopf = (nr, titel, kurz) => `<div class="skopf"><span class="nr">${nr}</span><h2>${titel}</h2>${kurz ? `<span class="kurz">${kurz}</span>` : ""}</div>`;
+  const posten = (liste, op, her) => liste.map(p => zeile(op, esc(p[0]), her, eur(Number(p[1]) || 0)));
+
+  // --- Schritt 1 -------------------------------------------------------------
+  function schritt1(r, inp) {
+    const blatt = w => {
+      const p = r[w], e = inp[w];
+      const sbHer = `${cap(p.sb.text)}${e.sb.typ === "Eigener" ? " (Ihre Eingabe)" : ", Leitlinien " + r.jahr}: so viel bleibt ${DEM[w]} für den eigenen Lebensunterhalt`;
+      const rows = [zeile("+", "Einkommen aus Haupttätigkeit", "Ihre Eingabe", eur(p.haupt))]
+        .concat(posten(e.weitere, "+", "weitere Einkunft, Ihre Eingabe"))
+        .concat(posten(e.abzuege, "−", "Abzug, Ihre Eingabe"))
+        .concat([zeile("=", "Bereinigtes Einkommen" + def("1a " + N[w]), "Einkommen minus Abzüge", eur(p.bereinigt), "zwischen"),
+          zeile("−", "Selbstbehalt", sbHer, eur(p.sb.betrag)),
+          zeile("=", "Verteilbarer Betrag" + def("1b " + N[w]), p.verteilbarRoh <= 0 ? `Rechnerisch ${eur(p.verteilbarRoh)}. Weniger als 0 € geht nicht: ${DER[w]} liegt unter dem Selbstbehalt.` : "steht für das Kind zur Verfügung", eur(p.verteilbar), "sum")]);
+      return `<div class="blatt" style="--pc:${farbe[w]}"><h3>${N[w]}</h3>${ledger(rows)}</div>`;
+    };
+    let anteil;
+    if (r.vges === 0) {
+      anteil = `<p>Beide Eltern liegen unter ihrem Selbstbehalt. Es gibt nichts zu verteilen, deshalb sind beide Anteile <b>0 %</b>.</p>`;
+    } else {
+      const g = w => `<p class="gl">${N[w]}: ${eur(r[w].verteilbar)} ${tag("1b " + N[w])} ÷ (${eur(r.V.verteilbar)} + ${eur(r.M.verteilbar)}) = <b>${pct(r[w].q)}</b></p>`;
+      anteil = `<p>Anteil = eigener verteilbarer Betrag ÷ verteilbare Beträge beider Eltern zusammen</p>${g("V")}${g("M")}
+        <div class="bar" role="img" aria-label="Vater ${pct(r.V.q)}, Mutter ${pct(r.M.q)}"><i style="width:${r.V.q * 100}%;background:var(--vater)"></i><i style="width:${r.M.q * 100}%;background:var(--mutter)"></i></div>`;
+      const traegt = r.V.q === 0 ? "M" : r.M.q === 0 ? "V" : null;
+      if (traegt) anteil += `<p>${cap(DER[traegt === "V" ? "M" : "V"])} hat keinen verteilbaren Betrag. Deshalb trägt ${DER[traegt]} den Bedarf allein (100 %).</p>`;
+    }
+    return `<section class="schritt" id="s1">${kopf(1, "Wie viel kann jeder Elternteil für das Kind aufbringen?", `${N.V} ${pct(r.V.q)} · ${N.M} ${pct(r.M.q)}`)}
+      <p class="intro">Für jeden Elternteil wird geschaut, wie viel Einkommen nach Abzügen bleibt und wie viel davon über dem eigenen Lebensbedarf (Selbstbehalt) liegt. Aus dem Verhältnis dieser Beträge ergibt sich, welchen Anteil jeder an den Kosten des Kindes trägt.</p>
+      <div class="zwei">${blatt("V")}${blatt("M")}</div>
+      <div class="formel"><h3>Haftungsanteil ${def("1c")}</h3>${anteil}</div></section>`;
+  }
+
+  // --- Schritt 2 -------------------------------------------------------------
+  function schritt2(r, inp) {
+    const alterStufe = r.alter <= 5 ? "0–5 Jahre" : r.alter <= 11 ? "6–11 Jahre" : r.alter <= 17 ? "12–17 Jahre" : "ab 18 Jahre";
+    let herkunft;
+    if (r.regelbedarfIndividuell) {
+      herkunft = `Individuell festgesetzt (Ihre Eingabe). Die Düsseldorfer Tabelle reicht nur bis 11.200 €, die bereinigten Einkommen ergeben zusammen ${eur(r.V.bereinigt + r.M.bereinigt)}.`;
+    } else {
+      const gruppe = `Düsseldorfer Tabelle ${r.jahr}, Alter ${alterStufe}, Einkommensgruppe ${r.zeile.stufe} (${eur0(r.zeile.von)} bis ${eur0(r.zeile.bis)}).`;
+      herkunft = gruppe + " " + {
+        beide: `Gesucht wird mit beiden bereinigten Einkommen zusammen: ${eur(r.V.bereinigt)} ${tag("1a Vater")} + ${eur(r.M.bereinigt)} ${tag("1a Mutter")} = ${eur(r.gesamtEinkommen)}.`,
+        nurV: `Gesucht wird nur mit dem bereinigten Einkommen des Vaters (${eur(r.V.bereinigt)} ${tag("1a Vater")}), weil die Mutter 0 % trägt.`,
+        nurM: `Gesucht wird nur mit dem bereinigten Einkommen der Mutter (${eur(r.M.bereinigt)} ${tag("1a Mutter")}), weil der Vater 0 % trägt.`,
+        keiner: "Weil beide Eltern 0 % tragen, gilt die unterste Einkommensgruppe (Mindestbedarf)."
+      }[r.gesamtEinkommenFall];
+    }
+    const bez = p => p[2] ? `bezahlt von ${DEM[p[2]]}, wird in Schritt 3 gutgeschrieben` : "noch von niemandem bezahlt";
+    const rows = [zeile("+", "Regelbedarf" + def("2a"), herkunft, eur(r.regelbedarf))]
+      .concat(inp.kind.mehr.map(p => zeile("+", "Mehrbedarf: " + esc(p[0]), "Ihre Eingabe, " + bez(p), eur(p[1]))))
+      .concat(inp.kind.sonder.map(p => zeile("+", "Sonderbedarf: " + esc(p[0]), "Ihre Eingabe, " + bez(p), eur(p[1]))));
+    if (r.kindEink) {
+      const namen = inp.kind.einkuenfte.map(p => `${esc(p[0])} ${eur(p[1])}`).join(", ");
+      rows.push(zeile("−", "Eigenes Einkommen des Kindes", r.alter < 18 ? `${namen}. Bei minderjährigen Kindern zählt es zur Hälfte: ${eur(r.kindEink)} ÷ 2.` : `${namen}. Bei volljährigen Kindern zählt es voll.`, eur(r.kindEinkAnr)));
+    }
+    rows.push(zeile("−", "Hälfte des Kindergelds", `Kindergeld ${r.jahr}: ${eur(r.kg)} ÷ 2. Diese Hälfte ist für den Barbedarf des Kindes gedacht und senkt ihn.`, eur(r.kg / 2)));
+    rows.push(zeile("=", "Gesamtbedarf des Kindes" + def("2b"), r.bedarfRoh < 0 ? `Rechnerisch ${eur(r.bedarfRoh)}; der Bedarf kann nicht unter 0 € fallen.` : "so viel kostet das Kind im Monat, verteilt auf beide Eltern", eur(r.bedarf), "sum"));
+    const leist = inp.kind.leistungen.length ? `<div class="hinweis info"><strong>Erbrachte Leistungen</strong><p>${inp.kind.leistungen.map(p => esc(p[0])).join(", ")} erhöhen den Bedarf nicht. Sie gehören zum Regelbedarf und werden in Schritt 3 als bereits geleistet gutgeschrieben.</p></div>` : "";
+    return `<section class="schritt" id="s2">${kopf(2, `Was braucht das Kind im Monat? (${r.alter} Jahre)`, `Bedarf ${eur(r.bedarf)}`)}
+      <p class="intro">Der Bedarf besteht aus dem Tabellenbetrag der Düsseldorfer Tabelle und zusätzlichen Kosten. Abgezogen werden eigenes Einkommen des Kindes und die Hälfte des Kindergelds.</p>
+      <div class="blatt">${ledger(rows)}</div>${leist}</section>`;
+  }
+
+  // --- Schritt 3 -------------------------------------------------------------
+  function schritt3(r, inp) {
+    const blatt = w => {
+      const p = r[w];
+      const rows = [zeile("", "Anteil am Bedarf", `<span class="gl">${pct(p.q)} ${tag("1c")} × ${eur(r.bedarf)} ${tag("2b")}</span>`, eur(p.hBerechnet))];
+      if (p.uebernommen != null) {
+        rows.push(zeile("→", cent(p.uebernommen) === cent(p.deckel) ? "Übernommen: Obergrenze Residenzmodell" : "Individuell festgesetzt", "ersetzt den berechneten Anteil", eur(p.uebernommen)));
+      }
+      rows.push(zeile("", "Obergrenze: verteilbarer Betrag " + tag("1b " + N[w]), p.begrenzt ? `${eur(p.hVor)} ist mehr, als ${ER[w]} verteilen kann: begrenzt` : `${eur(p.hVor)} liegt darunter: keine Begrenzung`, eur(p.verteilbar), p.begrenzt ? "gekappt" : ""));
+      rows.push(zeile("=", "Haftungsbetrag" + def("3a " + N[w]), "so viel muss " + DER[w] + " zum Bedarf beitragen", eur(p.h), "zwischen"));
+      rows.push(...p.bezahlt.map(b => zeile("−", `Schon bezahlt: ${esc(b.bez)}`, b.art + ", Ihre Eingabe", eur(b.betrag))));
+      if (p.kgZurechnung) rows.push(zeile("+", "Halbes Kindergeld", `${cap(DER[w])} bekommt das Kindergeld ausgezahlt. Die Hälfte, die in Schritt 2 den Bedarf gesenkt hat, liegt also bei ${IHM[w]} und wird hier zugerechnet.`, eur(p.kgZurechnung)));
+      rows.push(zeile("=", "Muss noch tragen" + def("3b " + N[w]), p.offen < 0 ? `Negativ: ${DER[w]} hat schon ${eur(-p.offen)} mehr geleistet als ${SEIN[w]} Anteil.` : "", eur(p.offen), "sum"));
+      return `<div class="blatt" style="--pc:${farbe[w]}"><h3>${N[w]}</h3>${ledger(rows)}</div>`;
+    };
+    let hinweise = "";
+    if (r.ungedeckt > 0) {
+      const ang = ["V", "M"].filter(w => inp[w].sb.typ === "Angemessen");
+      hinweise += `<div class="hinweis rot"><strong>Mangelfall: Der Bedarf ist höher als das verteilbare Geld</strong>
+        <p class="gl">Bedarf ${eur(r.bedarf)} ${tag("2b")} − verteilbar zusammen (${eur(r.V.verteilbar)} + ${eur(r.M.verteilbar)}) = <b>${eur(r.ungedeckt)} ungedeckt</b></p>
+        <p>Deshalb trägt jeder Elternteil höchstens seinen verteilbaren Betrag. ${ang.length ? `Es kann in Betracht kommen, statt des angemessenen den notwendigen Selbstbehalt anzusetzen (${ang.map(w => DES[w]).join(" und ")}).` : "Es sollte geprüft werden, ob weitere Hilfen, etwa Sozialleistungen, in Anspruch genommen werden können."}</p></div>`;
+    } else {
+      for (const w of ["V", "M"]) if (r[w].begrenzt) hinweise += `<div class="hinweis"><strong>Begrenzung ${DES[w]}</strong><p>Der Haftungsbetrag ${DES[w]} (${eur(r[w].hVor)}) ist höher als ${SEIN[w]} verteilbarer Betrag. Er wurde auf ${eur(r[w].verteilbar)} begrenzt.</p></div>`;
+    }
+    for (const w of ["V", "M"]) {
+      const p = r[w], status = deckelStatus(r, inp, w);
+      if (!status) continue;
+      const anderer = w === "V" ? "M" : "V";
+      const kgAbzug = r.alter < 18 ? r.kg / 2 : r.kg;
+      const kgText = r.alter < 18 ? "halbes" : "volles";
+      const herleitung = p.deckelZeile
+        ? `Tabellenbetrag nach ${SEIN[w]}em Einkommen allein (${eur(p.bereinigt)} ${tag("1a " + N[w])}, Gruppe ${eur0(p.deckelZeile.von)} bis ${eur0(p.deckelZeile.bis)}): ${eur(p.deckelZeile.betrag)} − ${kgText} Kindergeld ${eur(kgAbzug)} = <b>${eur(p.deckel)}</b>`
+        : `Regelbedarf ${eur(r.regelbedarf)} − ${kgText} Kindergeld ${eur(kgAbzug)} = <b>${eur(p.deckel)}</b>`;
+      const vorher = `<p>Würde das Kind nur bei ${DEM[anderer]} leben, müsste ${DER[w]} höchstens so viel zahlen:</p><p class="gl">${herleitung}</p>`;
+      const zurueck = `<button class="knopf leise" type="button" data-zurueck="${w}">${status === "uebernommen" ? "Übernahme zurücknehmen" : "Individuellen Betrag entfernen"}</button>`;
+      const uebernehmen = `<button class="knopf" type="button" data-deckel="${w}" data-wert="${p.deckel}">Begrenzung auf ${eur(p.deckel)} übernehmen</button>`;
+      if (status === "uebernommen") {
+        hinweise += `<div class="hinweis info"><strong>Obergrenze Residenzmodell ${DES[w]}: übernommen</strong>${vorher}
+          <p>Statt des berechneten Haftungsbetrags (${eur(p.spiegel)}) gilt jetzt die Obergrenze von ${eur(p.deckel)}.</p>${zurueck}</div>`;
+      } else if (status === "unter") {
+        hinweise += `<div class="hinweis info"><strong>Obergrenze Residenzmodell ${DES[w]}: nicht nötig</strong>
+          <p>Der Haftungsbetrag ${DES[w]} wurde individuell auf ${eur(p.uebernommen)} festgesetzt. Das liegt unter der Obergrenze von ${eur(p.deckel)}, eine Begrenzung ist daher nicht nötig.</p>${zurueck}</div>`;
+      } else {
+        const ind = p.uebernommen != null;
+        hinweise += `<div class="hinweis info"><strong>Obergrenze Residenzmodell ${DES[w]}</strong>${vorher}
+          <p>Der ${ind ? "individuell festgesetzte" : "berechnete"} Haftungsbetrag (${eur(p.h)}) liegt darüber. Im Wechselmodell soll niemand mehr zahlen als im Residenzmodell, deshalb kommt eine Begrenzung auf ${eur(p.deckel)} in Betracht. <b>Status: noch nicht übernommen.</b> Das Ergebnis oben rechnet mit ${eur(p.h)}.</p>
+          ${uebernehmen}${ind ? zurueck : ""}</div>`;
+      }
+    }
+    return `<section class="schritt" id="s3">${kopf(3, "Wie viel muss jeder tragen, und was hat er schon bezahlt?", `${N.V} ${eur(r.V.offen)} · ${N.M} ${eur(r.M.offen)}`)}
+      <p class="intro">Der Bedarf aus Schritt 2 wird nach den Anteilen aus Schritt 1 aufgeteilt. Niemand muss mehr tragen als seinen verteilbaren Betrag. Was ein Elternteil schon direkt bezahlt hat, wird ihm gutgeschrieben.</p>
+      <div class="zwei">${blatt("V")}${blatt("M")}</div>${hinweise}</section>`;
+  }
+
+  // --- Schritt 4 -------------------------------------------------------------
+  function schritt4(r) {
+    const hoch = r.verpflichtet, tief = r.berechtigt;
+    let teil1, teil2 = "";
+    if (r.differenz === 0) {
+      teil1 = `<p>Beide müssen gleich viel tragen (${eur(r.V.offen)} ${tag("3b Vater")} ${tag("3b Mutter")}). Es gibt keinen Unterschied auszugleichen.</p>`;
+    } else {
+      teil1 = `<p class="gl">${cap(DER[hoch])} muss noch ${eur(r[hoch].offen)} ${tag("3b " + N[hoch])} tragen, ${DER[tief]} ${eur(r[tief].offen)} ${tag("3b " + N[tief])}.</p>
+        <p class="gl">Unterschied: ${eur(r[hoch].offen)} − ${eur(r[tief].offen)} = <b>${eur(r.differenz)}</b></p>`;
+      const nach = r[hoch].offen - r.haelfte;
+      teil2 = `<div class="teil"><h3>Davon wird die Hälfte ausgeglichen ${def("4a")}</h3>
+        <p>Im Wechselmodell zahlen beide im Alltag ungefähr gleich viel direkt für das Kind, etwa für Essen, Wohnen und Kleidung. Wer mehr tragen muss, gibt dem anderen deshalb die Hälfte des Unterschieds.</p>
+        <p class="gl">${eur(r.differenz)} ÷ 2 = <b>${eur(r.haelfte)}</b> von ${N[hoch]} an ${N[tief]}</p>
+        <p class="gl notiz">Probe: ${eur(r[hoch].offen)} − ${eur(r.haelfte)} = ${eur(nach)} und ${eur(r[tief].offen)} + ${eur(r.haelfte)} = ${eur(nach)}. Danach ist die Last gleich verteilt.</p></div>`;
+    }
+    const empf = r.kgEmpf, nicht = r.kgNichtEmpf;
+    const teil3 = `<div class="teil"><h3>Kindergeld für die Betreuung ${def("4b")}</h3>
+      <p>Die andere Hälfte des Kindergelds gehört zur Betreuung. Weil beide das Kind gleich viel betreuen, steht jedem ein Viertel zu. ${cap(DER[empf])} bekommt das Kindergeld und gibt ${DEM[nicht]} dieses Viertel ab.</p>
+      <p class="gl">${eur(r.kg)} ÷ 4 = <b>${eur(r.kgViertel)}</b> von ${N[empf]} an ${N[nicht]}</p></div>`;
+    const z = [];
+    if (r.haelfte > 0) z.push({ von: hoch, an: tief, betrag: r.haelfte, was: "Ausgleich " + tag("4a") });
+    z.push({ von: empf, an: nicht, betrag: r.kgViertel, was: "Kindergeld-Viertel " + tag("4b") });
+    const rows = z.map(t => `<tr><td class="wer">${N[t.von]} → ${N[t.an]}</td><td>${t.was}</td><td class="b">${eur(t.betrag)}</td></tr>`);
+    let rechnung;
+    if (z.length === 1) rechnung = `Es bleibt nur das Kindergeld-Viertel: ${eur(r.kgViertel)}`;
+    else if (z[0].von === z[1].von) rechnung = `Beide Zahlungen gehen in dieselbe Richtung und werden addiert: ${eur(z[0].betrag)} + ${eur(z[1].betrag)} = ${eur(Math.abs(r.ausgleich))}`;
+    else {
+      const gross = z[0].betrag >= z[1].betrag ? z[0] : z[1], klein = gross === z[0] ? z[1] : z[0];
+      rechnung = `Die Zahlungen gehen in entgegengesetzte Richtungen und werden verrechnet: ${eur(gross.betrag)} − ${eur(klein.betrag)} = ${eur(Math.abs(r.ausgleich))}` +
+        (gross === z[1] ? `. Weil das Kindergeld-Viertel größer ist als der Ausgleich, dreht sich die Richtung um: ${DER[r.zahler]} zahlt.` : "");
+    }
+    rows.push(`<tr class="sum"><td class="wer">${N[r.zahler]} → ${N[r.empfaenger]}</td><td>Verrechnet<div class="her">${rechnung}</div></td><td class="b">${eur(Math.abs(r.ausgleich))}</td></tr>`);
+    rows.push(`<tr><td></td><td>Aufgerundet auf volle Euro<div class="her">Unterhalt wird immer auf volle Euro aufgerundet.</div></td><td class="b">${eur(r.zahlbetrag)}</td></tr>`);
+    return `<section class="schritt" id="s4">${kopf(4, "Wer zahlt wem wie viel?", `${N[r.zahler]} → ${N[r.empfaenger]} ${eur0(r.zahlbetrag)}`)}
+      <p class="intro">Verglichen wird, was beide noch tragen müssen. Dazu kommt der Ausgleich des Kindergelds für die Betreuung. Beides wird zu einer Zahlung zusammengefasst.</p>
+      <div class="teil"><h3>Unterschied zwischen Vater und Mutter</h3>${teil1}</div>${teil2}${teil3}
+      <div class="teil"><h3>Zusammenfassen</h3><div class="blatt"><div class="scroll"><table class="ledger transfer"><tbody>${rows.join("")}</tbody></table></div></div></div>
+      <div class="endbox"><span>${r.zahlbetrag === 0 ? "Keiner muss etwas zahlen." : `${cap(DER[r.zahler])} zahlt ${DEM[r.empfaenger]} pro Monat`}</span><b>${eur0(r.zahlbetrag)}</b></div></section>`;
+  }
+
+  // --- Ergebnis-Karte + Gesamt ----------------------------------------------
+  function render() {
+    const r = A.berechne(state);
+    if (r.fehler) { $("ausgabe").innerHTML = `<div class="fehler">${esc(r.fehler)}</div>`; return; }
+    const marken = [];
+    if (r.ungedeckt > 0) marken.push(`<a class="marke" href="#s3" data-sprung>Mangelfall: ${eur(r.ungedeckt)} ungedeckt</a>`);
+    else if (r.V.begrenzt || r.M.begrenzt) marken.push(`<a class="marke" href="#s3" data-sprung>Begrenzung greift</a>`);
+    for (const w of ["V", "M"]) if (deckelStatus(r, state, w) === "offen") marken.push(`<a class="marke" href="#s3" data-sprung>Obergrenze ${DES[w]} prüfen</a>`);
+    if (r.V.q === 0 || r.M.q === 0) marken.push(`<a class="marke" href="#s1" data-sprung>Ein Anteil ist 0 %</a>`);
+    const person = (w, rolle) => `<div class="person" style="--pc:${farbe[w]}"><small>${rolle}</small>${N[w]}</div>`;
+    $("ausgabe").innerHTML = `<div class="ergebnis">${person(r.zahler, "zahlt")}
+        <div class="pfeil">${eur0(r.zahlbetrag)} →<small>Ausgleich pro Monat</small></div>${person(r.empfaenger, "erhält")}
+        <p class="satz">${r.zahlbetrag === 0 ? "Keiner muss etwas zahlen." : `${cap(DER[r.zahler])} zahlt ${DEM[r.empfaenger]} ${eur0(r.zahlbetrag)} pro Monat.`}</p>
+        ${marken.length ? `<div class="marken">${marken.join("")}</div>` : ""}</div>` +
+      schritt1(r, state) + schritt2(r, state) + schritt3(r, state) + schritt4(r);
+    einfaerben(document.body);
+  }
+
+  // Färbt jedes „Vater“/„Vaters“/„Mutter“ im sichtbaren Text in der Personenfarbe (nicht in Formularfeldern und im dunklen Kopf)
+  function einfaerben(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      /Vater|Mutter/.test(n.data) && !n.parentElement.closest("script,style,textarea,select,.kopf,.tag,.pv,.pm")
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const treffer = [];
+    while (w.nextNode()) treffer.push(w.currentNode);
+    for (const n of treffer) {
+      const t = document.createElement("template");
+      const pw = parseInt(getComputedStyle(n.parentElement).fontWeight, 10) < 500 ? " pw" : "";
+      t.innerHTML = esc(n.data).replace(/\b(Vaters?|Mutter)\b/g, m => `<span class="${m[0] === "V" ? "pv" : "pm"}${pw}">${m}</span>`);
+      n.replaceWith(t.content);
+    }
+  }
+
+  function ladeFall(id) {
+    const f = A.FAELLE.find(x => x.id === id) || A.FAELLE[0];
+    state = A.vorbereiten(f.inp);
+    insFormular(state);
+    $("fallinfo").textContent = f.zeigt;
+    for (const b of document.querySelectorAll(".chip")) b.setAttribute("aria-current", String(b.dataset.id === f.id));
+    render();
+  }
+
+  $("chips").innerHTML = A.FAELLE.map(f => `<button class="chip" type="button" data-id="${f.id}">${esc(f.titel)}</button>`).join("");
+  $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) location.hash = b.dataset.id; });
+  $("form").addEventListener("input", () => { state = ausFormular(); render(); });
+  $("form").addEventListener("submit", e => e.preventDefault());
+  $("ausgabe").addEventListener("click", e => {
+    const d = e.target.closest("[data-deckel]"), z = e.target.closest("[data-zurueck]"), s = e.target.closest("[data-sprung]"), ref = e.target.closest("[data-ref]");
+    if (ref) {
+      e.preventDefault();
+      const ziel = document.getElementById(ref.getAttribute("href").slice(1));
+      const box = ziel && ziel.closest("tr, .formel, .teil");
+      if (!box) return;
+      const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      box.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" });
+      box.style.setProperty("--hl", ref.classList.contains("tv") ? "var(--vater)" : ref.classList.contains("tm") ? "var(--mutter)" : "#9aa3ad");
+      for (const alt of document.querySelectorAll(".blink")) alt.classList.remove("blink");
+      void box.offsetWidth; box.classList.add("blink");
+      return;
+    }
+    if (s) { e.preventDefault(); document.querySelector(s.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); return; }
+    if (!d && !z) return;
+    const u = Object.assign({ V: null, M: null }, state.uebernommen || {});
+    if (d) { u[d.dataset.deckel] = Number(d.dataset.wert); u.quelle = "Vorschlag"; }
+    if (z) u[z.dataset.zurueck] = null;
+    state.uebernommen = u.V == null && u.M == null ? null : u;
+    insFormular(state); render();
+  });
+  const route = () => { const id = location.hash.slice(1); ladeFall(A.FAELLE.some(f => f.id === id) ? id : A.FAELLE[0].id); };
+  window.addEventListener("hashchange", route);
+  $("farbtest").addEventListener("change", e => document.documentElement.classList.toggle("alt", !e.target.checked));
+  route();
+}
+</script>

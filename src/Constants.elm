@@ -1,7 +1,7 @@
 -- LOOKUP MODULE
 
 
-module Constants exposing (duesseldorferTabelle2023, duesseldorferTabelle2024, duesseldorferTabelle2025, duesseldorferTabelle2026, getHoechstbetrag, getKindergeld, getRegelbedarf, getSelbstbehalt, kindergeldTabelle, selbstbehalte)
+module Constants exposing (duesseldorferTabelle2023, duesseldorferTabelle2024, duesseldorferTabelle2025, duesseldorferTabelle2026, getEinkommensgruppe, getHoechstbetrag, getKindergeld, getRegelbedarf, getSelbstbehalt, getTabellenObergrenze, kindergeldTabelle, selbstbehalte)
 
 import Dict exposing (Dict)
 import Types exposing (Einkommensgruppe, Jahrgangstabelle)
@@ -802,6 +802,32 @@ getRegelbedarf jahr income alter =
                 List.filterMap (matchIncome income) eintrag.einkommensgruppen
                     |> List.head
             )
+
+
+einkommensgruppenFuer : String -> Int -> List Einkommensgruppe
+einkommensgruppenFuer jahr alter =
+    getTabelleForYear jahr
+        |> Maybe.andThen (\tabelle -> List.filter (\e -> e.altersgruppe == getAltersgruppe alter) tabelle.eintraege |> List.head)
+        |> Maybe.map .einkommensgruppen
+        |> Maybe.withDefault []
+
+
+{-| Einkommensgruppe der Düsseldorfer Tabelle mit ihrer Nummer (ab 1), für die Herkunftsangabe im Rechenweg.
+-}
+getEinkommensgruppe : String -> Float -> Int -> Maybe ( Int, Einkommensgruppe )
+getEinkommensgruppe jahr income alter =
+    einkommensgruppenFuer jahr alter
+        |> List.indexedMap Tuple.pair
+        |> List.filter (\( _, gruppe ) -> matchIncome income gruppe /= Nothing)
+        |> List.head
+        |> Maybe.map (Tuple.mapFirst ((+) 1))
+
+
+getTabellenObergrenze : String -> Int -> Maybe Int
+getTabellenObergrenze jahr alter =
+    einkommensgruppenFuer jahr alter
+        |> List.map .einkommenBis
+        |> List.maximum
 
 
 matchIncome : Float -> Einkommensgruppe -> Maybe Float

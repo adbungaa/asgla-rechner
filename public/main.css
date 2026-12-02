@@ -1153,10 +1153,6 @@ html .button.asgla-link-button:hover {
     margin-top: 1.25rem;
 }
 
-.ergebnis-hinweis {
-    margin-top: 1rem;
-}
-
 .ergebnis-kacheln {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -1905,151 +1901,11 @@ html .ergebnis-details .notification.is-warning.is-light,
 html .ergebnis-details .notification.is-info,
 html .ergebnis-details .notification.is-info.is-light { background-color: var(--asgla-cream); color: var(--asgla-ink); border-left: 4px solid #f9a374; border-radius: 8px; }
 
-/* Defizit-Hinweis hebt sich bewusst rötlicher von den übrigen Creme-Hinweisen ab. */
-html .ergebnis-details .notification.ergebnis-hinweis--deficit {
-    background-color: #fbdcd2;
-    border-left-color: #c95b3f;
-    color: var(--asgla-ink);
-}
-
-.ergebnis-hinweis-aktionen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-}
-
-.ergebnis-hinweis-aktionen .ergebnis-hinweis-aktion {
-    margin: 0;
-}
-
-/* Die Herleitungstabelle nutzt auf schmalen Screens gestapelte Zeilen,
-   damit die drei Spalten und ihre Werte keinen Überlauf erzeugen. */
-.ergebnis-details table.asgla-herleitung th,
-.ergebnis-details table.asgla-herleitung td,
-.ergebnis-details table.asgla-herleitung th.has-text-right,
-.ergebnis-details table.asgla-herleitung td.has-text-right {
-    white-space: normal;
-}
-
-/* Gleiche Breite für Vater und Mutter, unabhängig von der Textlänge der Zellen. */
-.ergebnis-details table.asgla-herleitung {
-    table-layout: fixed;
-}
-
-.ergebnis-details table.asgla-herleitung th:nth-child(2),
-.ergebnis-details table.asgla-herleitung th:nth-child(3) {
-    width: 8rem;
-}
-
-@media screen and (max-width: 480px) {
-    .ergebnis-details table.asgla-herleitung,
-    .ergebnis-details table.asgla-herleitung tbody,
-    .ergebnis-details table.asgla-herleitung tr,
-    .ergebnis-details table.asgla-herleitung td {
-        display: block;
-        box-sizing: border-box;
-        width: 100%;
-    }
-
-    .ergebnis-details table.asgla-herleitung thead {
-        display: none;
-    }
-
-    .ergebnis-details table.asgla-herleitung tr {
-        border: 0;
-        border-bottom: 1px solid #e3eef1;
-        padding: 0.35rem 0;
-    }
-
-    .ergebnis-details table.asgla-herleitung td {
-        border: 0;
-        padding: 0.15rem 0.5rem !important;
-        text-align: left !important;
-        white-space: normal;
-    }
-
-    .ergebnis-details table.asgla-herleitung td + td {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-
-    .ergebnis-details table.asgla-herleitung td + td::before {
-        content: attr(data-label) ":";
-        font-weight: 600;
-    }
-}
-
-/* Haftungsbetrag-Hinweise: ein einzelner Hinweis nutzt die volle Breite,
-   bei zwei Hinweisen stehen sie nebeneinander. */
-.asgla-hinweis-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
-    gap: 1rem;
-    align-items: start;
-    margin-top: 1rem;
-}
-
-.hhinweis {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    max-width: 48rem;
-    margin: 0 auto;
-}
-
-.hhinweis-text,
-.hhinweis-aktionen,
+/* Formular für individuell festgesetzte Haftungsbeträge (Rechenweg, Schritt 3) */
 .hhinweis-form {
     width: 100%;
-}
-
-.hhinweis-form {
     max-width: 48rem;
     margin: 0.75rem auto 0;
-}
-
-.hhinweis-callout-inhalt {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-}
-
-.hhinweis-callout-icon {
-    flex: 0 0 auto;
-    margin-top: 0.15rem;
-    color: #565c6b;
-}
-
-.hhinweis-aktionen {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    box-sizing: border-box;
-    border: 1px solid #d7dbe4;
-    border-radius: 10px;
-    background-color: #ffffff;
-    padding: 1rem;
-}
-
-.hhinweis-aktionen-titel {
-    margin: 0 0 0.25rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: #404654;
-}
-
-.hhinweis-aktionen .button {
-    width: 100%;
-    height: auto;
-    min-height: 44px;
-    padding: 0.5rem 0.9rem;
-    justify-content: center;
-    text-align: center;
-    white-space: normal;
 }
 
 .hhinweis-form-inner {
@@ -2084,104 +1940,6 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
 
 .hhinweis-form-inner .asgla-help {
     margin-top: 0.6rem;
-}
-
-/* ---------- Rechenweg: Schritt-Abschnitte & dezente Ergebnissätze ---------- */
-.schritt-abschnitt {
-    padding-top: 1.25rem;
-    margin-top: 1.25rem;
-    border-top: 1px solid #e3eef1;
-}
-
-.schritt-abschnitt:first-of-type {
-    padding-top: 0;
-    margin-top: 0;
-    border-top: none;
-}
-
-.schritt-kopf {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.9rem;
-}
-
-.schritt-nr {
-    width: 1.65rem;
-    height: 1.65rem;
-    border-radius: 999px;
-    background-color: #eef5f7;
-    color: var(--asgla-teal-900);
-    font-weight: 700;
-    font-size: 0.85rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.schritt-fazit {
-    margin-top: 0.9rem;
-    padding: 0.75rem 1rem;
-    background-color: #f8fbfc;
-    border-top: 1px dashed #b9d5dc;
-    border-bottom: 1px solid #e2eff3;
-    border-radius: 6px;
-}
-
-.schritt-fazit-zeile {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-    padding: 0.22rem 0;
-    font-size: 0.96rem;
-}
-
-.schritt-fazit-icon {
-    color: var(--asgla-teal-600);
-    font-size: 0.8rem;
-    flex-shrink: 0;
-}
-
-.schritt-fazit-wert {
-    margin-left: auto;
-    font-weight: 700;
-    color: var(--asgla-teal-900);
-    white-space: nowrap;
-}
-
-.gesamtergebnis-box {
-    margin-top: 1.25rem;
-    padding: 1rem 1.25rem;
-    background-color: #fdf6ee;
-    border: 1px solid #f2cba5;
-    border-left: 4px solid #f9a374;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.gesamtergebnis-box__label {
-    font-weight: 600;
-    font-size: 1.04rem;
-    color: #24303a;
-}
-
-.gesamtergebnis-box__betrag {
-    font-weight: 800;
-    font-size: 1.25rem;
-    color: var(--asgla-teal-900);
-    white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-    .gesamtergebnis-box {
-        flex-direction: column;
-        align-items: flex-start;
-    }
 }
 
 /* ---------- Ergebnis: Zahlungsfluss, Chevron-Welle & Anteils-Balken ---------- */
@@ -2322,4 +2080,99 @@ html .ergebnis-details .notification.ergebnis-hinweis--deficit {
     .asgla-tab-prefix {
         transition: none;
     }
+}
+
+/* ---------- Rechenweg in vier Schritten (src/Rechenweg.elm, src/View/Rechenweg.elm) ---------- */
+:root {
+    --asgla-vater: #69a6b4;
+    --asgla-mutter: #f9a374;
+    /* Textfarben im Farbton von Vater/Mutter (OKLCH, nur dunkler): mind. 4,5:1 auf allen Hintergründen des Rechenwegs */
+    --asgla-vater-ink: #306d7a;
+    --asgla-mutter-ink: #a15222;
+    --rw-line: #dfe3e8;
+    --rw-soft: #f4f7f8;
+    --rw-muted: #5d6474;
+    --rw-info: #e9f3f5;
+    --rw-warn-bg: #fff4dc;
+    --rw-warn: #8a5a00;
+    --rw-rot-bg: #fdeceb;
+    --rw-rot: #a3261c;
+    --rw-kind: #bbddc1;
+}
+
+/* „Vater“ und „Mutter“ im Text: Personenfarbe; in fetten Zeilen bleibt das Gewicht der Umgebung */
+.pv { color: var(--asgla-vater-ink); font-weight: 500; }
+.pm { color: var(--asgla-mutter-ink); font-weight: 500; }
+:is(strong, b, h1, h2, h3, h4, th, .rw-kurz, .rw-ledger tr.sum, .rw-transfer td.wer, .rw-endbox) :is(.pv, .pm) { font-weight: inherit; }
+.rw-ledger tr .rw-her :is(.pv, .pm) { font-weight: 500; } /* Herkunftszeile ist normal gesetzt, auch in Summenzeilen */
+
+.rw-legende { color: var(--asgla-muted); font-size: 0.95rem; margin-bottom: 0.25rem; }
+
+.rw-schritt { border-top: 1px solid var(--rw-line); padding-top: 1.25rem; margin-top: 1.5rem; scroll-margin-top: 1rem; }
+.rw-skopf { display: flex; gap: 0.8rem; align-items: flex-start; flex-wrap: wrap; }
+.rw-nr { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--asgla-teal-900); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; }
+.rw-skopf h3 { font-size: 1.35rem; line-height: 1.2; font-weight: 700; margin: 0.25rem 0 0; flex: 1 1 18rem; color: var(--asgla-ink); }
+.rw-kurz { flex: none; background: var(--rw-soft); border: 1px solid var(--rw-line); border-radius: 10px; padding: 0.3rem 0.75rem; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+.rw-intro { margin: 0.6rem 0 0.9rem; max-width: 70ch; }
+
+.rw-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.1rem; }
+.rw-blatt { border: 1px solid var(--rw-line); border-top: 5px solid var(--rw-pc, var(--rw-kind)); border-radius: 12px; padding: 0.75rem 0.9rem; background: #fff; }
+.rw-blatt--vater { --rw-pc: var(--asgla-vater); }
+.rw-blatt--mutter { --rw-pc: var(--asgla-mutter); }
+.rw-blatt h4 { margin: 0 0 0.35rem; font-size: 1.1rem; font-weight: 700; }
+.rw-scroll { overflow-x: auto; }
+
+.rw-ledger { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.rw-ledger td { padding: 0.4rem 0.25rem; vertical-align: top; border-bottom: 1px dashed var(--rw-line); }
+.rw-ledger td.op { width: 1.4em; font-weight: 700; color: var(--rw-muted); text-align: center; }
+.rw-ledger td.b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rw-ledger tr.sum td { border-bottom: 0; border-top: 2px solid var(--asgla-ink); font-weight: 700; }
+.rw-ledger tr.zwischen td { border-top: 1px solid var(--asgla-ink); }
+.rw-ledger tr.gekappt td.b { color: var(--rw-rot); }
+.rw-her { font-size: 0.82rem; color: var(--rw-muted); line-height: 1.4; margin-top: 2px; font-weight: 400; }
+.rw-transfer td.wer { white-space: nowrap; font-weight: 600; }
+
+/* Kürzel: Anker (span) dort, wo die Zahl entsteht; Verweis (a) springt dorthin */
+.kuerzel { display: inline-block; font-size: 0.75rem; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 0 0.4rem; margin-left: 0.4rem; background: var(--rw-soft); border: 1px solid var(--rw-line); vertical-align: 1px; white-space: nowrap; color: var(--asgla-ink); }
+.kuerzel.kv { color: var(--asgla-vater-ink); border-color: var(--asgla-vater); background: color-mix(in srgb, var(--asgla-vater) 16%, transparent); }
+.kuerzel.km { color: var(--asgla-mutter-ink); border-color: var(--asgla-mutter); background: color-mix(in srgb, var(--asgla-mutter) 16%, transparent); }
+a.kuerzel { text-decoration: none; cursor: pointer; }
+a.kuerzel:hover { text-decoration: underline; text-underline-offset: 2px; }
+a.kuerzel::after { content: " ↑"; font-weight: 400; }
+@keyframes rw-blink { 0%, 35% { background: color-mix(in srgb, var(--rw-hl, #9aa3ad) 45%, transparent); } 100% { background: transparent; } }
+.rw-blink, .rw-blink > td { animation: rw-blink 2.2s ease-out; }
+
+.rw-formel { margin-top: 1rem; border-radius: 12px; background: var(--rw-info); padding: 0.85rem 1rem; }
+.rw-formel h4, .rw-teil h4 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 700; }
+.rw-formel p, .rw-teil p, .rw-hinweis p { margin: 0.25rem 0; }
+.rw-gl { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rw-gl strong { white-space: nowrap; }
+.rw-notiz { font-size: 0.92rem; color: var(--rw-muted); }
+.rw-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin: 0.6rem 0 0.25rem; background: var(--rw-line); }
+.rw-bar i { display: block; height: 100%; }
+.rw-bar__vater { background: var(--asgla-vater); }
+.rw-bar__mutter { background: var(--asgla-mutter); }
+
+.rw-hinweis { margin-top: 0.9rem; border-radius: 12px; padding: 0.75rem 1rem; background: var(--rw-warn-bg); color: var(--asgla-ink); border-left: 5px solid var(--rw-warn); }
+.rw-hinweis--mangel { background: var(--rw-rot-bg); border-left-color: var(--rw-rot); }
+.rw-hinweis--info { background: var(--rw-info); border-left-color: var(--asgla-teal-900); }
+.rw-hinweis-titel { display: block; margin-bottom: 0.15rem; }
+.rw-aktionen { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+
+.rw-teil { margin-top: 1rem; }
+.rw-teil p { max-width: 72ch; }
+
+/* Abschluss auf Teal: helle Varianten derselben Farbtöne, mind. 4,5:1 auf #1f5f6e */
+.rw-endbox { margin-top: 1.1rem; border-radius: 14px; background: var(--asgla-teal-900); color: #fff; padding: 1rem 1.15rem; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center; font-size: 1.1rem; }
+.rw-endbox strong { font-size: 1.9rem; white-space: nowrap; color: #fff; }
+.rw-endbox .pv { color: #98d7e5; }
+.rw-endbox .pm { color: #ffc090; }
+
+.rw-marken { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; }
+.rw-marke { font-size: 0.9rem; font-weight: 600; border-radius: 999px; padding: 0.2rem 0.75rem; background: var(--rw-warn-bg); color: var(--rw-warn); text-decoration: none; }
+.rw-marke:hover { text-decoration: underline; color: var(--rw-warn); }
+
+@media (max-width: 600px) {
+    .rw-skopf h3 { font-size: 1.15rem; }
+    .rw-endbox strong { font-size: 1.6rem; }
 }

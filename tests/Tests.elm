@@ -3,9 +3,12 @@ module Tests exposing (..)
 import Calculation
 import Elternteil exposing (calculatePauschale)
 import Expect exposing (equal)
+import Json.Encode as Encode
 import Kind exposing (calculateGesamtKindbedarf)
+import Main
+import Rechenweg
 import Test exposing (..)
-import Types exposing (Ergebnis, Model, Person(..), Selbstbehalt(..), StringFieldType, Tab(..), ZusatzbedarfTyp)
+import Types exposing (AktionToggleViewComponent(..), Ergebnis, HaftungsbetragQuelle(..), Model, Msg(..), Person(..), Selbstbehalt(..), StringFieldType, Tab(..), ZusatzbedarfTyp)
 import Utils.Format exposing (formatEuroRounded)
 
 
@@ -744,4 +747,98 @@ pauschaleSuite =
                 calculatePauschale "2000"
                     [ { kosten = "1000", bezeichnung = "Nebentätigkeit" } ]
                     |> Expect.within (Expect.Absolute 0.001) 150
+        ]
+
+
+{-| Rechenweg (Ansicht und PDF): Erwartungswerte aus dem freigegebenen Prototyp (prototyp/rechenweg).
+-}
+rechenwegModell : Float -> Float -> Int -> Model
+rechenwegModell vater mutter alter =
+    let
+        basis =
+            Tuple.first (Main.init ())
+
+        eltern haupt =
+            { haupttaetigkeit = String.fromFloat haupt
+            , weitereEinkuenfte = []
+            , abzugsposten = [ { bezeichnung = "Berufskosten (5 % Pauschale)", kosten = String.fromFloat (haupt * 0.05) } ]
+            , selbstbehalt = Angemessen "1750"
+            , showSelbstbehaltOptions = False
+            , einkommenZumDurchschnittsberechnung = []
+            }
+
+        kind =
+            basis.kind
+    in
+    { basis
+        | monat = "Dezember"
+        , jahr = "2026"
+        , vater = eltern vater
+        , mutter = eltern mutter
+        , kind = { kind | alter = alter, alterInput = String.fromInt alter, mehrbedarf = [], sonderbedarf = [], erbrachteLeistungen = [], einkuenfte = [] }
+    }
+        |> Main.update (ToggleView ViewErgebnis)
+        |> Tuple.first
+
+
+rechenwegSuite : Test
+rechenwegSuite =
+    describe "Rechenweg"
+        [ test "Standardfall: Vater zahlt der Mutter 21 €, vier Schritte" <|
+            \_ ->
+                Rechenweg.berechne (rechenwegModell 3600 2770 14)
+                    |> Result.map (\rw -> ( rw.zahler, rw.zahlbetrag, List.length rw.schritte ))
+                    |> Expect.equal (Ok ( Vater, 21, 4 ))
+        , test "Obergrenze Residenzmodell übernommen: 147 € statt 241 €" <|
+            \_ ->
+                let
+                    model =
+                        rechenwegModell 4300 1950 10
+                in
+                Expect.equal
+                    ( Result.map .zahlbetrag (Rechenweg.berechne model)
+                    , Result.map .zahlbetrag (Rechenweg.berechne (Tuple.first (Main.update (ApplyHaftungsbetrag Vater 585.5 Vorschlag) model)))
+                    )
+                    ( Ok 241, Ok 147 )
+        , test "Übernahme zurücknehmen stellt den berechneten Betrag wieder her" <|
+            \_ ->
+                rechenwegModell 4300 1950 10
+                    |> Main.update (ApplyHaftungsbetrag Vater 585.5 Vorschlag)
+                    |> Tuple.first
+                    |> Main.update (ResetHaftungsbetrag Vater)
+                    |> Tuple.first
+                    |> (\m -> ( m.haftungsbetragQuelle, Result.map .zahlbetrag (Rechenweg.berechne m) ))
+                    |> Expect.equal ( Nothing, Ok 241 )
+        , test "PDF-Daten enthalten den Rechenweg mit Zahlbetrag" <|
+            \_ ->
+                Rechenweg.berechne (rechenwegModell 3600 2770 14)
+                    |> Result.map (Rechenweg.encode >> Encode.encode 0 >> String.contains "\"zahlbetrag\":\"21\u{00A0}€\"")
+                    |> Expect.equal (Ok True)
+        , test "PDF-Daten ohne „Ihre Eingabe“ (sachliche Übersicht), Herkunftsart bleibt erhalten" <|
+            \_ ->
+                Rechenweg.berechne (rechenwegModell 3600 2770 14)
+                    |> Result.map (Rechenweg.encode >> Encode.encode 0 >> (\json -> ( String.contains "Ihre Eingabe" json, String.contains "\"s\":\"Abzug\"" json )))
+                    |> Expect.equal (Ok ( False, True ))
+        , describe "Status der Obergrenze (auf den Cent verglichen)"
+            [ test "offen, wenn der Haftungsbetrag darüber liegt" <|
+                \_ ->
+                    Rechenweg.deckelStatusVon { uebernommen = Nothing, haftungsbetrag = 774.5, spiegel = 774.5, deckel = 585.5 }
+                        |> Expect.equal (Just Rechenweg.Offen)
+            , test "kein Hinweis bei Abweichung unter einem Cent" <|
+                \_ ->
+                    Rechenweg.deckelStatusVon { uebernommen = Nothing, haftungsbetrag = 585.504, spiegel = 585.504, deckel = 585.5 }
+                        |> Expect.equal Nothing
+            , test "übernommen, wenn der Betrag der Obergrenze entspricht" <|
+                \_ ->
+                    Rechenweg.deckelStatusVon { uebernommen = Just 585.5, haftungsbetrag = 585.5, spiegel = 774.5, deckel = 585.5 }
+                        |> Expect.equal (Just Rechenweg.Uebernommen)
+            , test "nicht nötig, wenn individuell darunter festgesetzt" <|
+                \_ ->
+                    Rechenweg.deckelStatusVon { uebernommen = Just 500, haftungsbetrag = 500, spiegel = 774.5, deckel = 585.5 }
+                        |> Expect.equal (Just Rechenweg.Unter)
+            , test "offen, wenn individuell darüber festgesetzt" <|
+                \_ ->
+                    Rechenweg.deckelStatusVon { uebernommen = Just 700, haftungsbetrag = 700, spiegel = 774.5, deckel = 585.5 }
+                        |> Expect.equal (Just Rechenweg.Offen)
+            ]
         ]

@@ -1,284 +1,39 @@
 module ImportExport exposing (createQRCodeImage, decodeQRCodeData, encodeErgebnis, encodeModeltoQRCode, getQRCodeUrl)
 
-import Calculation exposing (calculateAusgleichsanspruch, calculateVerteilbarerBetrag)
-import Constants exposing (getKindergeld)
-import Elternteil exposing (calculateEinkommen, calculateWeitereEinkuenfte, getAkusativElternTitle, getDativElternTitle, sumAbzugsposten)
 import Html exposing (Html)
 import Html.Attributes
 import Image
 import Json.Decode as Decode
 import Json.Encode as Encode
 import QRCode
-import Types exposing (Elternteil, HaftungsbetragQuelle(..), Kind, Model, Person(..), Selbstbehalt(..), StringFieldType, ZusatzbedarfTyp)
+import Rechenweg
+import Types exposing (Elternteil, Kind, Model, Person(..), Selbstbehalt(..), StringFieldType, ZusatzbedarfTyp)
 import Utils.Format exposing (formatEuroRounded, formatInputToFloat, personToString, stringToMaybePerson)
 
 
 
 -- Module Logic for Import & Export Functions
--- Encode Ergebnis für PDF-Erstellung mit Zwischenschritte and QR-Code URL
+-- Daten für den PDF-Export: Rechenweg (gleiche Quelle wie die Ansicht), Rahmendaten und QR-Code
 
 
 encodeErgebnis : Model -> Encode.Value
 encodeErgebnis model =
-    let
-        ergebnis =
-            calculateAusgleichsanspruch model
-
-        qrCodeBase64 =
-            getQRCodeUrl (encodeModeltoQRCode model)
-
-        mehrbedarfSum =
-            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.mehrbedarf)
-
-        sonderbedarfSum =
-            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.sonderbedarf)
-
-        zusatzbedarfSum =
-            mehrbedarfSum + sonderbedarfSum
-
-        regelbedarfValue =
-            Maybe.withDefault 0 ergebnis.regelbedarf
-
-        kindEinkuenfteSum =
-            List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.einkuenfte)
-
-        bedarfOhneZusatzbedarf =
-            max 0 (regelbedarfValue - kindEinkuenfteSum)
-
-        anteilVaterOhneZusatzbedarf =
-            ergebnis.haftungsanteilVater * bedarfOhneZusatzbedarf
-
-        anteilMutterOhneZusatzbedarf =
-            ergebnis.haftungsanteilMutter * bedarfOhneZusatzbedarf
-
-        differenzOhneZusatzbedarf =
-            abs (anteilVaterOhneZusatzbedarf - anteilMutterOhneZusatzbedarf)
-
-        auszugleichenderBetragOhneZusatzbedarf =
-            differenzOhneZusatzbedarf / 2
-
-        anspruchsberechtigtOhneZusatzbedarf =
-            if anteilVaterOhneZusatzbedarf > anteilMutterOhneZusatzbedarf then
-                Mutter
-
-            else
-                Vater
-
-        nichtAnspruchsberechtigtOhneZusatzbedarf =
-            if anspruchsberechtigtOhneZusatzbedarf == Vater then
-                Mutter
-
-            else
-                Vater
-
-        zusatzbedarfItems =
-            model.kind.mehrbedarf ++ model.kind.sonderbedarf
-
-        zusatzbedarfVonVaterAnMutter =
-            zusatzbedarfItems
-                |> List.filter (\item -> item.bezahltVon == Just Mutter)
-                |> List.map (\item -> (formatInputToFloat item.kosten |> Maybe.withDefault 0) * ergebnis.haftungsanteilVater)
-                |> List.sum
-
-        zusatzbedarfVonMutterAnVater =
-            zusatzbedarfItems
-                |> List.filter (\item -> item.bezahltVon == Just Vater)
-                |> List.map (\item -> (formatInputToFloat item.kosten |> Maybe.withDefault 0) * ergebnis.haftungsanteilMutter)
-                |> List.sum
-
-        differenzNachAnrechnung =
-            abs (ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf)
-
-        auszugleichenderBetragNachAnrechnung =
-            differenzNachAnrechnung / 2
-
-        anspruchsberechtigtNachAnrechnung =
-            if ergebnis.anteilVaterGesamtbedarf > ergebnis.anteilMutterGesamtbedarf then
-                Mutter
-
-            else
-                Vater
-
-        nichtAnspruchsberechtigtNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Vater then
-                Mutter
-
-            else
-                Vater
-
-        kindergeldBetreuungsanteilAusgleich =
-            toFloat (getKindergeld model.jahr) / 4
-
-        ausgleichsanspruchNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Mutter then
-                if model.kindergeldEmpfaenger == Vater then
-                    auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich
-
-                else
-                    auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich
-
-            else if model.kindergeldEmpfaenger == Mutter then
-                auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich
-
-            else
-                auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich
-
-        encodeElternteil person =
-            let
-                p =
-                    case person of
-                        Vater ->
-                            model.vater
-
-                        Mutter ->
-                            model.mutter
-
-                einkommen =
-                    calculateEinkommen p
-
-                abzuege =
-                    sumAbzugsposten p.abzugsposten
-
-                bereinigt =
-                    einkommen - abzuege
-
-                ( haftungsanteil, baranteil ) =
-                    case person of
-                        Vater ->
-                            ( ergebnis.haftungsanteilVater * 100, ergebnis.baranteilVater )
-
-                        Mutter ->
-                            ( ergebnis.haftungsanteilMutter * 100, ergebnis.baranteilMutter )
-
-                verteilbarerBetrag =
-                    calculateVerteilbarerBetrag bereinigt person model
-            in
-            Encode.object
-                [ ( "haupttaetigkeit", Encode.string (formatEuroRounded (Maybe.withDefault 0 (formatInputToFloat p.haupttaetigkeit))) )
-                , ( "weitereEinkuenfte"
-                  , Encode.list encodeStringFieldType
-                        (p.weitereEinkuenfte
-                            |> List.filter (\item -> not (String.isEmpty item.kosten))
-                        )
-                  )
-                , ( "weitereEinkuenfteGesamt", Encode.string (formatEuroRounded (calculateWeitereEinkuenfte p.weitereEinkuenfte)) )
-                , ( "einkommen", Encode.string (formatEuroRounded einkommen) )
-                , ( "abzugsposten"
-                  , Encode.list encodeStringFieldType
-                        (p.abzugsposten
-                            |> List.filter (\item -> not (String.isEmpty item.kosten))
-                        )
-                  )
-                , ( "abzuegeGesamt", Encode.string (formatEuroRounded abzuege) )
-                , ( "bereinigtesEinkommen", Encode.string (formatEuroRounded bereinigt) )
-                , ( "selbstbehalt", encodeSelbstbehalt p.selbstbehalt )
-                , ( "haftungsanteil", Encode.string (formatEuroRounded haftungsanteil) )
-                , ( "baranteil", Encode.string (formatEuroRounded baranteil) )
-                , ( "betreuungsanteil", Encode.string (formatEuroRounded ergebnis.betreuungsanteil) )
-                , ( "verteilbarerBetrag", Encode.string (formatEuroRounded verteilbarerBetrag) )
-                ]
-    in
     Encode.object
         [ ( "jahr", Encode.string model.jahr )
         , ( "monat", Encode.string model.monat )
-        , ( "vater", encodeElternteil Vater )
-        , ( "mutter", encodeElternteil Mutter )
-        , ( "gesamtEinkommen", Encode.string (formatEuroRounded ergebnis.gesamtEinkommen) )
-        , ( "verteilbarerBetragGesamt", Encode.string (formatEuroRounded ergebnis.verteilbarerBetragGesamt) )
 
-        --
-        , ( "kindsalter", Encode.int model.kind.alter )
-        , ( "regelbedarf", Encode.string (formatEuroRounded (Maybe.withDefault 0 ergebnis.regelbedarf)) )
-        , ( "customRegelbedarf", Encode.bool model.customRegelbedarf )
-        , ( "kindeinkuenfte"
-          , Encode.list encodeStringFieldType
-                (model.kind.einkuenfte
-                    |> List.filter
-                        (\item -> not (String.isEmpty item.kosten))
-                )
-          )
-        , ( "einkuenfteGesamt", Encode.string (formatEuroRounded (List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) model.kind.einkuenfte))) )
-        , ( "mehrbedarf"
-          , Encode.list encodeZusatzbedarf
-                (model.kind.mehrbedarf
-                    |> List.filter
-                        (\item -> not (String.isEmpty item.kosten))
-                )
-          )
-        , ( "sonderbedarf"
-          , Encode.list encodeZusatzbedarf
-                (model.kind.sonderbedarf
-                    |> List.filter
-                        (\item -> not (String.isEmpty item.kosten))
-                )
-          )
-        , ( "erbrachteLeistungen"
-          , Encode.list encodeZusatzbedarf
-                (model.kind.erbrachteLeistungen
-                    |> List.filter
-                        (\item -> not (String.isEmpty item.kosten))
-                )
-          )
-        , ( "sonderbedarfSum", Encode.string (formatEuroRounded sonderbedarfSum) )
-        , ( "mehrbedarfSum", Encode.string (formatEuroRounded mehrbedarfSum) )
-        , ( "zusatzbedarfSum", Encode.string (formatEuroRounded zusatzbedarfSum) )
-        , ( "gesamtbedarf_ohneGetrageneZusatzbedarf", Encode.string (formatEuroRounded ergebnis.gesamtKindbedarf_ohneGetrageneZusatzbedarf) )
-        , ( "gesamtbedarf_mitGetrageneZusatzbedarf", Encode.string (formatEuroRounded ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) )
-        , ( "kindergeld", Encode.int (getKindergeld model.jahr) )
-        , ( "kindergeldEmpfaenger", Encode.string (personToString model.kindergeldEmpfaenger) )
-        , ( "anspruchsberechtigt", Encode.string (personToString ergebnis.anspruchsberechtigt) )
-        , ( "nichtanspruchsberechtigt", Encode.string (personToString ergebnis.nichtanspruchsberechtigt) )
-        , ( "haftungsbetragVater", Encode.string (formatEuroRounded ergebnis.haftungsbetragVater) )
-        , ( "haftungsbetragMutter", Encode.string (formatEuroRounded ergebnis.haftungsbetragMutter) )
-        , ( "haftungsbetragVaterVorBegrenzung", Encode.string (formatEuroRounded ergebnis.haftungsbetragVaterVorBegrenzung) )
-        , ( "haftungsbetragMutterVorBegrenzung", Encode.string (formatEuroRounded ergebnis.haftungsbetragMutterVorBegrenzung) )
-        , ( "anteilVaterGesamtbedarf", Encode.string (formatEuroRounded ergebnis.anteilVaterGesamtbedarf) )
-        , ( "anteilMutterGesamtbedarf", Encode.string (formatEuroRounded ergebnis.anteilMutterGesamtbedarf) )
-        , ( "haftungsbetragVaterSpiegel", Encode.string (formatEuroRounded (Maybe.withDefault 0 model.haftungsbetragVaterSpiegel)) )
-        , ( "haftungsbetragMutterSpiegel", Encode.string (formatEuroRounded (Maybe.withDefault 0 model.haftungsbetragMutterSpiegel)) )
-        , ( "differenzAnteil", Encode.string (formatEuroRounded ergebnis.differenzAnteil) )
-        , ( "bedarfOhneZusatzbedarf", Encode.string (formatEuroRounded bedarfOhneZusatzbedarf) )
-        , ( "anteilVaterOhneZusatzbedarf", Encode.string (formatEuroRounded anteilVaterOhneZusatzbedarf) )
-        , ( "anteilMutterOhneZusatzbedarf", Encode.string (formatEuroRounded anteilMutterOhneZusatzbedarf) )
-        , ( "differenzOhneZusatzbedarf", Encode.string (formatEuroRounded differenzOhneZusatzbedarf) )
-        , ( "auszugleichenderBetragOhneZusatzbedarf", Encode.string (formatEuroRounded auszugleichenderBetragOhneZusatzbedarf) )
-        , ( "anspruchsberechtigtOhneZusatzbedarf", Encode.string (personToString anspruchsberechtigtOhneZusatzbedarf) )
-        , ( "nichtAnspruchsberechtigtOhneZusatzbedarf", Encode.string (personToString nichtAnspruchsberechtigtOhneZusatzbedarf) )
-        , ( "zusatzbedarfVonVaterAnMutter", Encode.string (formatEuroRounded zusatzbedarfVonVaterAnMutter) )
-        , ( "zusatzbedarfVonMutterAnVater", Encode.string (formatEuroRounded zusatzbedarfVonMutterAnVater) )
-        , ( "differenzNachAnrechnung", Encode.string (formatEuroRounded differenzNachAnrechnung) )
-        , ( "auszugleichenderBetragNachAnrechnung", Encode.string (formatEuroRounded auszugleichenderBetragNachAnrechnung) )
-        , ( "anspruchsberechtigtNachAnrechnung", Encode.string (personToString anspruchsberechtigtNachAnrechnung) )
-        , ( "nichtAnspruchsberechtigtNachAnrechnung", Encode.string (personToString nichtAnspruchsberechtigtNachAnrechnung) )
-        , ( "haftungsbetragVaterInput"
-          , Encode.string model.haftungsbetragVaterInput
-          )
-        , ( "haftungsbetragMutterInput"
-          , Encode.string model.haftungsbetragMutterInput
-          )
-        , ( "hftInput"
-          , Encode.string
-                (case model.haftungsbetragQuelle of
-                    Just Vorschlag ->
-                        "Vorschlag"
+        -- Durchschnitt mehrerer Monate: das PDF nennt dann keinen einzelnen Monat in der Überschrift (Issue #16)
+        , ( "durchschnitt", Encode.bool model.durchschnittseinkommen )
+        , ( "rechenweg"
+          , case Rechenweg.berechne model of
+                Ok rw ->
+                    Rechenweg.encode rw
 
-                    Just Individuell ->
-                        "Individuell"
-
-                    Nothing ->
-                        ""
-                )
+                Err _ ->
+                    Encode.null
           )
-        , ( "kindergeldBetreuungsanteilAusgleich", Encode.string (formatEuroRounded kindergeldBetreuungsanteilAusgleich) )
-        , ( "ausgleichsanspruchNachAnrechnung", Encode.string (formatEuroRounded ausgleichsanspruchNachAnrechnung) )
-        , ( "abzufuehrendesKindergeld", Encode.string (formatEuroRounded ergebnis.abzufuehrendesKindergeld) )
-        , ( "abzVon", Encode.string (getDativElternTitle ergebnis.anspruchsberechtigt) )
-        , ( "abzAn", Encode.string (getAkusativElternTitle ergebnis.nichtanspruchsberechtigt) )
-        , ( "auszugleichenderBetrag", Encode.string (formatEuroRounded ergebnis.auszugleichenderBetrag) )
-        , ( "haelftigesKindergeld", Encode.string (formatEuroRounded (toFloat (getKindergeld model.jahr) / 2)) )
-        , ( "ausgleichsanspruch", Encode.string (formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)) )
         , ( "qrCodeBase64"
-          , case qrCodeBase64 of
+          , case getQRCodeUrl (encodeModeltoQRCode model) of
                 Just base64 ->
                     Encode.string base64
 

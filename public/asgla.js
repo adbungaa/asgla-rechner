@@ -7348,10 +7348,9 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 	var gesamtEinkommen = ((!anteilVater) && (!anteilMutter)) ? 0 : ((!anteilVater) ? bereinigtesEinkommenMutter : ((!anteilMutter) ? bereinigtesEinkommenVater : (bereinigtesEinkommenVater + bereinigtesEinkommenMutter)));
 	var regelbedarf = model.customRegelbedarf ? $author$project$Utils$Format$formatInputToFloat(model.kind.regelbedarf) : A3($author$project$Constants$getRegelbedarf, model.jahr, gesamtEinkommen, model.kind.alter);
 	if (regelbedarf.$ === 'Nothing') {
-		return {abzufuehrendesKindergeld: 0, anspruchsberechtigt: $author$project$Types$Vater, anteilMutterGesamtbedarf: 0, anteilMutterOhneZusatzbedarf: 0, anteilVaterGesamtbedarf: 0, anteilVaterOhneZusatzbedarf: 0, ausgleichsanspruch: $elm$core$Maybe$Nothing, auszugleichenderBetrag: 0, baranteilMutter: 0, baranteilVater: 0, bereinigtesEinkommenMutter: bereinigtesEinkommenMutter, bereinigtesEinkommenVater: bereinigtesEinkommenVater, betreuungsanteil: 0, differenzAnteil: 0, einkommenMutter: einkommenMutter, einkommenVater: einkommenVater, gesamtAbzugMutter: 0, gesamtAbzugVater: 0, gesamtEinkommen: gesamtEinkommen, gesamtKindbedarf_mitGetrageneZusatzbedarf: 0, gesamtKindbedarf_ohneGetrageneZusatzbedarf: 0, haftungsanteilMutter: 0, haftungsanteilVater: 0, haftungsbetragMutter: 0, haftungsbetragMutterVorBegrenzung: 0, haftungsbetragVater: 0, haftungsbetragVaterVorBegrenzung: 0, nichtanspruchsberechtigt: $author$project$Types$Mutter, regelbedarf: $elm$core$Maybe$Nothing, verteilbarerBetragGesamt: 0, verteilbarerBetragMutter: 111, verteilbarerBetragVater: 111, weitereEinkuenfteMutter: weitereEinkuenfteMutter, weitereEinkuenfteVater: weitereEinkuenfteVater};
+		return {abzufuehrendesKindergeld: 0, anspruchsberechtigt: $author$project$Types$Vater, anteilMutterGesamtbedarf: 0, anteilVaterGesamtbedarf: 0, ausgleichsanspruch: $elm$core$Maybe$Nothing, auszugleichenderBetrag: 0, baranteilMutter: 0, baranteilVater: 0, bereinigtesEinkommenMutter: bereinigtesEinkommenMutter, bereinigtesEinkommenVater: bereinigtesEinkommenVater, betreuungsanteil: 0, differenzAnteil: 0, einkommenMutter: einkommenMutter, einkommenVater: einkommenVater, gesamtAbzugMutter: 0, gesamtAbzugVater: 0, gesamtEinkommen: gesamtEinkommen, gesamtKindbedarf_mitGetrageneZusatzbedarf: 0, haftungsanteilMutter: 0, haftungsanteilVater: 0, haftungsbetragMutter: 0, haftungsbetragMutterVorBegrenzung: 0, haftungsbetragVater: 0, haftungsbetragVaterVorBegrenzung: 0, nichtanspruchsberechtigt: $author$project$Types$Mutter, regelbedarf: $elm$core$Maybe$Nothing, verteilbarerBetragGesamt: 0, verteilbarerBetragMutter: 111, verteilbarerBetragVater: 111, weitereEinkuenfteMutter: weitereEinkuenfteMutter, weitereEinkuenfteVater: weitereEinkuenfteVater};
 	} else {
 		var rBedarf = regelbedarf.a;
-		var gesamtKindbedarf_ohneGetrageneZusatzbedarf = A6($author$project$Kind$calculateGesamtKindbedarf, rBedarf, model.kind.einkuenfte, _List_Nil, _List_Nil, kindergeld / 2, model.kind.alter);
 		var gesamtKindbedarf_mitGetrageneZusatzbedarf = A6($author$project$Kind$calculateGesamtKindbedarf, rBedarf, model.kind.einkuenfte, model.kind.mehrbedarf, model.kind.sonderbedarf, kindergeld / 2, model.kind.alter);
 		var haftungsbetragMutterVorBegrenzung = A2($elm$core$Maybe$withDefault, anteilMutter * gesamtKindbedarf_mitGetrageneZusatzbedarf, model.haftungsbetragMutterUebernommen);
 		var haftungsbetragVaterVorBegrenzung = A2($elm$core$Maybe$withDefault, anteilVater * gesamtKindbedarf_mitGetrageneZusatzbedarf, model.haftungsbetragVaterUebernommen);
@@ -7361,10 +7360,8 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 		var baranteil = kindergeld / 2;
 		var baranteilMutter = A2($author$project$Calculation$calculateBarAnteil, baranteil, anteilMutter);
 		var baranteilVater = A2($author$project$Calculation$calculateBarAnteil, baranteil, anteilVater);
-		var anteil_vater_ohne_zusatzbedarf = anteilVater * gesamtKindbedarf_ohneGetrageneZusatzbedarf;
 		var anteil_vater_gesamtbedarf = A2($elm$core$Basics$min, verteilbarerBetragVater, haftungsbetragVaterVorBegrenzung);
 		var anteil_vater_nach_gezahltem_zusatzbedarf = _Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? ((anteil_vater_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenVater) + (kindergeld / 2)) : (anteil_vater_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenVater);
-		var anteil_mutter_ohne_zusatzbedarf = anteilMutter * gesamtKindbedarf_ohneGetrageneZusatzbedarf;
 		var anteil_mutter_gesamtbedarf = A2($elm$core$Basics$min, verteilbarerBetragMutter, haftungsbetragMutterVorBegrenzung);
 		var anteil_mutter_nach_gezahltem_zusatzbedarf = _Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? ((anteil_mutter_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenMutter) + (kindergeld / 2)) : (anteil_mutter_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenMutter);
 		var differenzAnteil = $elm$core$Basics$abs(anteil_mutter_nach_gezahltem_zusatzbedarf - anteil_vater_nach_gezahltem_zusatzbedarf);
@@ -7383,9 +7380,7 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 			abzufuehrendesKindergeld: abzufuehrendesKindergeld,
 			anspruchsberechtigt: anspruchsberechtigt,
 			anteilMutterGesamtbedarf: anteil_mutter_nach_gezahltem_zusatzbedarf,
-			anteilMutterOhneZusatzbedarf: anteil_mutter_ohne_zusatzbedarf,
 			anteilVaterGesamtbedarf: anteil_vater_nach_gezahltem_zusatzbedarf,
-			anteilVaterOhneZusatzbedarf: anteil_vater_ohne_zusatzbedarf,
 			ausgleichsanspruch: $elm$core$Maybe$Just(ausgleichsanspruch),
 			auszugleichenderBetrag: auszugleichender_betrag,
 			baranteilMutter: baranteilMutter,
@@ -7400,7 +7395,6 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 			gesamtAbzugVater: gesamtAbzugsVater,
 			gesamtEinkommen: gesamtEinkommen,
 			gesamtKindbedarf_mitGetrageneZusatzbedarf: gesamtKindbedarf_mitGetrageneZusatzbedarf,
-			gesamtKindbedarf_ohneGetrageneZusatzbedarf: gesamtKindbedarf_ohneGetrageneZusatzbedarf,
 			haftungsanteilMutter: anteilMutter,
 			haftungsanteilVater: anteilVater,
 			haftungsbetragMutter: anteil_mutter_gesamtbedarf,
@@ -7649,7 +7643,2454 @@ var $author$project$Main$downloadFile = _Platform_outgoingPort(
 					$elm$json$Json$Encode$string($.name))
 				]));
 	});
+var $author$project$Rechenweg$Offen = {$: 'Offen'};
+var $author$project$Rechenweg$anderer = function (p) {
+	if (p.$ === 'Vater') {
+		return $author$project$Types$Mutter;
+	} else {
+		return $author$project$Types$Vater;
+	}
+};
+var $author$project$Rechenweg$bezeichnung = function (s) {
+	return $elm$core$String$isEmpty(
+		$elm$core$String$trim(s)) ? 'Ohne Bezeichnung' : $elm$core$String$trim(s);
+};
+var $elm$core$String$toUpper = _String_toUpper;
+var $author$project$Rechenweg$cap = function (s) {
+	return _Utils_ap(
+		$elm$core$String$toUpper(
+			A2($elm$core$String$left, 1, s)),
+		A2($elm$core$String$dropLeft, 1, s));
+};
+var $elm$core$List$append = F2(
+	function (xs, ys) {
+		if (!ys.b) {
+			return xs;
+		} else {
+			return A3($elm$core$List$foldr, $elm$core$List$cons, ys, xs);
+		}
+	});
+var $elm$core$List$concat = function (lists) {
+	return A3($elm$core$List$foldr, $elm$core$List$append, _List_Nil, lists);
+};
+var $elm$core$List$concatMap = F2(
+	function (f, list) {
+		return $elm$core$List$concat(
+			A2($elm$core$List$map, f, list));
+	});
+var $author$project$Rechenweg$Uebernommen = {$: 'Uebernommen'};
+var $author$project$Rechenweg$Unter = {$: 'Unter'};
+var $author$project$Rechenweg$cent = function (x) {
+	return $elm$core$Basics$round(x * 100);
+};
+var $author$project$Rechenweg$deckelStatusVon = function (w) {
+	var _v0 = w.uebernommen;
+	if (_v0.$ === 'Just') {
+		var u = _v0.a;
+		return _Utils_eq(
+			$author$project$Rechenweg$cent(u),
+			$author$project$Rechenweg$cent(w.deckel)) ? $elm$core$Maybe$Just($author$project$Rechenweg$Uebernommen) : ((_Utils_cmp(
+			$author$project$Rechenweg$cent(w.haftungsbetrag),
+			$author$project$Rechenweg$cent(w.deckel)) > 0) ? $elm$core$Maybe$Just($author$project$Rechenweg$Offen) : ((_Utils_cmp(
+			$author$project$Rechenweg$cent(w.spiegel),
+			$author$project$Rechenweg$cent(w.deckel)) > 0) ? $elm$core$Maybe$Just($author$project$Rechenweg$Unter) : $elm$core$Maybe$Nothing));
+	} else {
+		return (_Utils_cmp(
+			$author$project$Rechenweg$cent(w.haftungsbetrag),
+			$author$project$Rechenweg$cent(w.deckel)) > 0) ? $elm$core$Maybe$Just($author$project$Rechenweg$Offen) : $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Rechenweg$dem = function (p) {
+	if (p.$ === 'Vater') {
+		return 'dem Vater';
+	} else {
+		return 'der Mutter';
+	}
+};
+var $author$project$Rechenweg$der = function (p) {
+	if (p.$ === 'Vater') {
+		return 'der Vater';
+	} else {
+		return 'die Mutter';
+	}
+};
+var $author$project$Rechenweg$des = function (p) {
+	if (p.$ === 'Vater') {
+		return 'des Vaters';
+	} else {
+		return 'der Mutter';
+	}
+};
+var $elm$core$String$dropRight = F2(
+	function (n, string) {
+		return (n < 1) ? string : A3($elm$core$String$slice, 0, -n, string);
+	});
+var $elm$core$String$right = F2(
+	function (n, string) {
+		return (n < 1) ? '' : A3(
+			$elm$core$String$slice,
+			-n,
+			$elm$core$String$length(string),
+			string);
+	});
+var $author$project$Rechenweg$tausender = function (ganz) {
+	return ($elm$core$String$length(ganz) <= 3) ? ganz : ($author$project$Rechenweg$tausender(
+		A2($elm$core$String$dropRight, 3, ganz)) + ('.' + A2($elm$core$String$right, 3, ganz)));
+};
+var $author$project$Rechenweg$eur = function (x) {
+	var _v0 = function () {
+		var _v1 = A2(
+			$elm$core$String$split,
+			',',
+			$author$project$Utils$Format$formatEuroRounded(
+				$elm$core$Basics$abs(x)));
+		if ((_v1.b && _v1.b.b) && (!_v1.b.b.b)) {
+			var g = _v1.a;
+			var _v2 = _v1.b;
+			var c = _v2.a;
+			return _Utils_Tuple2(g, c);
+		} else {
+			return _Utils_Tuple2('0', '00');
+		}
+	}();
+	var ganz = _v0.a;
+	var cent_ = _v0.b;
+	return (($elm$core$Basics$round(x * 100) < 0) ? '−' : '') + ($author$project$Rechenweg$tausender(ganz) + (',' + (cent_ + '\u00A0€')));
+};
+var $author$project$Rechenweg$eur0 = function (x) {
+	return $author$project$Rechenweg$tausender(
+		$elm$core$String$fromInt(x)) + '\u00A0€';
+};
+var $author$project$Constants$einkommensgruppenFuer = F2(
+	function (jahr, alter) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			_List_Nil,
+			A2(
+				$elm$core$Maybe$map,
+				function ($) {
+					return $.einkommensgruppen;
+				},
+				A2(
+					$elm$core$Maybe$andThen,
+					function (tabelle) {
+						return $elm$core$List$head(
+							A2(
+								$elm$core$List$filter,
+								function (e) {
+									return _Utils_eq(
+										e.altersgruppe,
+										$author$project$Constants$getAltersgruppe(alter));
+								},
+								tabelle.eintraege));
+					},
+					$author$project$Constants$getTabelleForYear(jahr))));
+	});
+var $elm$core$Tuple$mapFirst = F2(
+	function (func, _v0) {
+		var x = _v0.a;
+		var y = _v0.b;
+		return _Utils_Tuple2(
+			func(x),
+			y);
+	});
+var $elm$core$Tuple$pair = F2(
+	function (a, b) {
+		return _Utils_Tuple2(a, b);
+	});
+var $author$project$Constants$getEinkommensgruppe = F3(
+	function (jahr, income, alter) {
+		return A2(
+			$elm$core$Maybe$map,
+			$elm$core$Tuple$mapFirst(
+				$elm$core$Basics$add(1)),
+			$elm$core$List$head(
+				A2(
+					$elm$core$List$filter,
+					function (_v0) {
+						var gruppe = _v0.b;
+						return !_Utils_eq(
+							A2($author$project$Constants$matchIncome, income, gruppe),
+							$elm$core$Maybe$Nothing);
+					},
+					A2(
+						$elm$core$List$indexedMap,
+						$elm$core$Tuple$pair,
+						A2($author$project$Constants$einkommensgruppenFuer, jahr, alter)))));
+	});
+var $author$project$Constants$zahlungsdeckelTabelle2023 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 312},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 334},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 356},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 378},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 400},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 435},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 470},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 505},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 540},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 575},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 610},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 645},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 680},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 715},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 749}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 377},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 403},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 428},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 453},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 478},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 518},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 558},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 598},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 639},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 679},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 719},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 759},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 799},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 839},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 879}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 463},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 493},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 522},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 552},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 581},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 628},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 675},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 722},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 769},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 816},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 863},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 910},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 957},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 1004},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1051}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 378},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 410},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 441},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 473},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 504},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 554},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 605},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 655},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 705},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 755},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 806},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 856},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 906},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 956},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1006}
+				])
+		}
+		]),
+	jahr: '2023'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2024 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 355},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 490},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 643},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 720},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 797},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 835}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 509},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 581},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 625},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 669},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 713},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 757},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 801},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 845},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 889},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 933},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 977}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 520},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 553},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 585},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 617},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 649},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 701},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 753},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 804},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 856},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 907},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 959},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1011},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1062},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1114},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1165}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 543},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 632},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 798},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 853},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 908},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 963},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1018},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1073},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1128}
+				])
+		}
+		]),
+	jahr: '2024'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2025 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 354.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 489.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 644.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 721.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 798.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 836.5}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 510.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 582.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 626.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 670.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 715.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 759.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 803.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 848.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 892.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 936.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 980.5}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 521.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 554.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 586.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 619.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 651.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 703.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 755.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 807.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 859.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 911.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 963.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1015.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1067.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1119.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1170.5}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 438},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 473},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 542},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 633},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 799},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 854},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 910},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 965},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1021},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1076},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1131}
+				])
+		}
+		]),
+	jahr: '2025'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2026 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 356.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 381.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 405.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 429.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 454.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 493.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 531.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 570.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 609.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 648.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 687.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 726.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 765.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 804.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 842.5}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 428.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 456.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 484.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 512.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 540.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 585.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 629.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 674.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 719.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 763.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 808.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 853.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 897.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 942.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 986.5}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 523.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 556.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 589.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 621.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 654.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 706.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 759.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 811.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 863.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 915.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 968.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1020.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1072.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1124.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1176.5}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 509},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 544},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 579},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 635},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 691},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 747},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 802},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 858},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 914},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 970},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1026},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1082},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1137}
+				])
+		}
+		]),
+	jahr: '2026'
+};
+var $author$project$Constants$getTabelleForYearHoechsbetrag = function (jahr) {
+	switch (jahr) {
+		case '2023':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2023);
+		case '2024':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2024);
+		case '2025':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2025);
+		case '2026':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2026);
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Constants$getHoechstbetrag = F3(
+	function (jahr, income, alter) {
+		return A2(
+			$elm$core$Maybe$andThen,
+			function (eintrag) {
+				return $elm$core$List$head(
+					A2(
+						$elm$core$List$filterMap,
+						$author$project$Constants$matchIncome(income),
+						eintrag.einkommensgruppen));
+			},
+			A2(
+				$elm$core$Maybe$andThen,
+				function (tabelle) {
+					return $elm$core$List$head(
+						A2(
+							$elm$core$List$filter,
+							function (e) {
+								return _Utils_eq(
+									e.altersgruppe,
+									$author$project$Constants$getAltersgruppe(alter));
+							},
+							tabelle.eintraege));
+				},
+				$author$project$Constants$getTabelleForYearHoechsbetrag(jahr)));
+	});
+var $author$project$Rechenweg$zahl = function (s) {
+	return A2(
+		$elm$core$Maybe$withDefault,
+		0,
+		$author$project$Utils$Format$formatInputToFloat(s));
+};
+var $author$project$Rechenweg$posten = function (liste) {
+	return A2(
+		$elm$core$List$filter,
+		function (_v0) {
+			var betrag = _v0.b;
+			return !(!betrag);
+		},
+		A2(
+			$elm$core$List$map,
+			function (p) {
+				return _Utils_Tuple2(
+					$author$project$Rechenweg$bezeichnung(p.bezeichnung),
+					$author$project$Rechenweg$zahl(p.kosten));
+			},
+			liste));
+};
+var $author$project$Rechenweg$Anker = function (a) {
+	return {$: 'Anker', a: a};
+};
+var $author$project$Rechenweg$AnteilBalken = F2(
+	function (a, b) {
+		return {$: 'AnteilBalken', a: a, b: b};
+	});
+var $author$project$Rechenweg$Blaetter = function (a) {
+	return {$: 'Blaetter', a: a};
+};
+var $author$project$Rechenweg$Einfach = {$: 'Einfach'};
+var $author$project$Rechenweg$Fett = function (a) {
+	return {$: 'Fett', a: a};
+};
+var $author$project$Rechenweg$Fliesstext = {$: 'Fliesstext'};
+var $author$project$Rechenweg$Formel = F2(
+	function (a, b) {
+		return {$: 'Formel', a: a, b: b};
+	});
+var $author$project$Rechenweg$Gleichung = {$: 'Gleichung'};
+var $author$project$Rechenweg$NurAnsicht = function (a) {
+	return {$: 'NurAnsicht', a: a};
+};
+var $author$project$Rechenweg$Satz = F2(
+	function (a, b) {
+		return {$: 'Satz', a: a, b: b};
+	});
+var $author$project$Rechenweg$Skript = F2(
+	function (a, b) {
+		return {$: 'Skript', a: a, b: b};
+	});
+var $author$project$Rechenweg$Summe = {$: 'Summe'};
+var $author$project$Rechenweg$Text = function (a) {
+	return {$: 'Text', a: a};
+};
+var $author$project$Rechenweg$Verweis = function (a) {
+	return {$: 'Verweis', a: a};
+};
+var $author$project$Rechenweg$Zwischen = {$: 'Zwischen'};
+var $author$project$Rechenweg$name = function (p) {
+	if (p.$ === 'Vater') {
+		return 'Vater';
+	} else {
+		return 'Mutter';
+	}
+};
+var $author$project$Rechenweg$pct = function (q) {
+	return $author$project$Utils$Format$formatEuroRounded(q * 100) + '\u00A0%';
+};
+var $author$project$Rechenweg$zeile = F5(
+	function (op, label, herkunft, betrag, art) {
+		return {
+			art: art,
+			betrag: $author$project$Rechenweg$eur(betrag),
+			herkunft: herkunft,
+			label: label,
+			op: op
+		};
+	});
+var $author$project$Rechenweg$schritt1 = function (w) {
+	var gleichung = function (p) {
+		var x = _Utils_eq(p, $author$project$Types$Vater) ? w.v : w.m;
+		return A2(
+			$author$project$Rechenweg$Satz,
+			$author$project$Rechenweg$Gleichung,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text(
+					$author$project$Rechenweg$name(p) + (': ' + ($author$project$Rechenweg$eur(x.verteilbar) + ' '))),
+					$author$project$Rechenweg$Verweis(
+					'1b ' + $author$project$Rechenweg$name(p)),
+					$author$project$Rechenweg$Text(
+					' ÷ (' + ($author$project$Rechenweg$eur(w.v.verteilbar) + (' + ' + ($author$project$Rechenweg$eur(w.m.verteilbar) + ') = ')))),
+					$author$project$Rechenweg$Fett(
+					$author$project$Rechenweg$pct(x.q))
+				]));
+	};
+	var blatt = function (p) {
+		var x = _Utils_eq(p, $author$project$Types$Vater) ? w.v : w.m;
+		var sbHer = _List_fromArray(
+			[
+				$author$project$Rechenweg$Text(x.sbText),
+				x.sbEigen ? $author$project$Rechenweg$NurAnsicht(' (Ihre Eingabe)') : $author$project$Rechenweg$Text(', Leitlinien ' + w.jahr),
+				$author$project$Rechenweg$Text(
+				': so viel bleibt ' + ($author$project$Rechenweg$dem(p) + ' für den eigenen Lebensunterhalt'))
+			]);
+		return {
+			person: $elm$core$Maybe$Just(p),
+			zeilen: _Utils_ap(
+				_List_fromArray(
+					[
+						w.model.durchschnittseinkommen ? A5(
+						$author$project$Rechenweg$zeile,
+						'+',
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text('Durchschnittliches Einkommen aus Haupttätigkeit')
+							]),
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text('Durchschnitt aus mehreren Monaten')
+							]),
+						x.haupt,
+						$author$project$Rechenweg$Einfach) : A5(
+						$author$project$Rechenweg$zeile,
+						'+',
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text('Einkommen aus Haupttätigkeit')
+							]),
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$NurAnsicht('Ihre Eingabe')
+							]),
+						x.haupt,
+						$author$project$Rechenweg$Einfach)
+					]),
+				_Utils_ap(
+					A2(
+						$elm$core$List$map,
+						function (_v1) {
+							var b = _v1.a;
+							var betrag = _v1.b;
+							return A5(
+								$author$project$Rechenweg$zeile,
+								'+',
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text(b)
+									]),
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('weitere Einkunft'),
+										$author$project$Rechenweg$NurAnsicht(', Ihre Eingabe')
+									]),
+								betrag,
+								$author$project$Rechenweg$Einfach);
+						},
+						x.weitere),
+					_Utils_ap(
+						A2(
+							$elm$core$List$map,
+							function (_v2) {
+								var b = _v2.a;
+								var betrag = _v2.b;
+								return A5(
+									$author$project$Rechenweg$zeile,
+									'−',
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text(b)
+										]),
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text('Abzug'),
+											$author$project$Rechenweg$NurAnsicht(', Ihre Eingabe')
+										]),
+									betrag,
+									$author$project$Rechenweg$Einfach);
+							},
+							x.abzuege),
+						_List_fromArray(
+							[
+								A5(
+								$author$project$Rechenweg$zeile,
+								'=',
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Bereinigtes Einkommen'),
+										$author$project$Rechenweg$Anker(
+										'1a ' + $author$project$Rechenweg$name(p))
+									]),
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Einkommen minus Abzüge')
+									]),
+								x.bereinigt,
+								$author$project$Rechenweg$Zwischen),
+								A5(
+								$author$project$Rechenweg$zeile,
+								'−',
+								_List_fromArray(
+									[
+										A2($author$project$Rechenweg$Skript, 'sockelbetrag', 'Selbstbehalt')
+									]),
+								sbHer,
+								x.sb,
+								$author$project$Rechenweg$Einfach),
+								A5(
+								$author$project$Rechenweg$zeile,
+								'=',
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Verteilbarer Betrag'),
+										$author$project$Rechenweg$Anker(
+										'1b ' + $author$project$Rechenweg$name(p))
+									]),
+								(x.verteilbarRoh < 0) ? _List_fromArray(
+									[
+										$author$project$Rechenweg$Text(
+										'Rechnerisch ' + ($author$project$Rechenweg$eur(x.verteilbarRoh) + ('. Ein negativer Betrag wird mit 0\u00A0€ angesetzt, weil ' + ($author$project$Rechenweg$der(p) + ' unter dem Selbstbehalt liegt.'))))
+									]) : _List_fromArray(
+									[
+										$author$project$Rechenweg$Text('steht für das Kind zur Verfügung')
+									]),
+								x.verteilbar,
+								$author$project$Rechenweg$Summe)
+							]))))
+		};
+	};
+	var anteil = (!w.vges) ? _List_fromArray(
+		[
+			A2(
+			$author$project$Rechenweg$Satz,
+			$author$project$Rechenweg$Fliesstext,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text('Beide Eltern liegen unter ihrem Selbstbehalt. Es gibt nichts zu verteilen, deshalb sind beide Anteile '),
+					$author$project$Rechenweg$Fett('0\u00A0%'),
+					$author$project$Rechenweg$Text('.')
+				]))
+		]) : _Utils_ap(
+		_List_fromArray(
+			[
+				A2(
+				$author$project$Rechenweg$Satz,
+				$author$project$Rechenweg$Fliesstext,
+				_List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Anteil = eigener verteilbarer Betrag ÷ verteilbare Beträge beider Eltern zusammen')
+					])),
+				gleichung($author$project$Types$Vater),
+				gleichung($author$project$Types$Mutter),
+				A2($author$project$Rechenweg$AnteilBalken, w.v.q, w.m.q)
+			]),
+		function () {
+			var _v0 = _Utils_Tuple2(!w.v.q, !w.m.q);
+			_v0$2:
+			while (true) {
+				if (_v0.a) {
+					if (!_v0.b) {
+						return _List_fromArray(
+							[
+								A2(
+								$author$project$Rechenweg$Satz,
+								$author$project$Rechenweg$Fliesstext,
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Der Vater hat keinen verteilbaren Betrag. Deshalb trägt die Mutter den Bedarf allein (100\u00A0%).')
+									]))
+							]);
+					} else {
+						break _v0$2;
+					}
+				} else {
+					if (_v0.b) {
+						return _List_fromArray(
+							[
+								A2(
+								$author$project$Rechenweg$Satz,
+								$author$project$Rechenweg$Fliesstext,
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Die Mutter hat keinen verteilbaren Betrag. Deshalb trägt der Vater den Bedarf allein (100\u00A0%).')
+									]))
+							]);
+					} else {
+						break _v0$2;
+					}
+				}
+			}
+			return _List_Nil;
+		}());
+	return {
+		bloecke: _List_fromArray(
+			[
+				$author$project$Rechenweg$Blaetter(
+				_List_fromArray(
+					[
+						blatt($author$project$Types$Vater),
+						blatt($author$project$Types$Mutter)
+					])),
+				A2(
+				$author$project$Rechenweg$Formel,
+				_List_fromArray(
+					[
+						A2($author$project$Rechenweg$Skript, 'haftungsanteile', 'Haftungsanteil'),
+						$author$project$Rechenweg$Anker('1c')
+					]),
+				anteil)
+			]),
+		intro: 'Für jeden Elternteil wird ermittelt, wie viel Einkommen nach Abzügen bleibt und wie viel davon über dem eigenen Lebensbedarf (Selbstbehalt) liegt. Aus dem Verhältnis dieser Beträge ergibt sich, welchen Anteil jeder an den Kosten des Kindes trägt.',
+		kurz: 'Vater ' + ($author$project$Rechenweg$pct(w.v.q) + (' · Mutter ' + $author$project$Rechenweg$pct(w.m.q))),
+		nr: 1,
+		titel: 'Wie viel kann jeder Elternteil für das Kind aufbringen?'
+	};
+};
+var $author$project$Rechenweg$Hinweis = F4(
+	function (a, b, c, d) {
+		return {$: 'Hinweis', a: a, b: b, c: c, d: d};
+	});
+var $author$project$Rechenweg$Info = {$: 'Info'};
+var $elm$core$List$maximum = function (list) {
+	if (list.b) {
+		var x = list.a;
+		var xs = list.b;
+		return $elm$core$Maybe$Just(
+			A3($elm$core$List$foldl, $elm$core$Basics$max, x, xs));
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Constants$getTabellenObergrenze = F2(
+	function (jahr, alter) {
+		return $elm$core$List$maximum(
+			A2(
+				$elm$core$List$map,
+				function ($) {
+					return $.einkommenBis;
+				},
+				A2($author$project$Constants$einkommensgruppenFuer, jahr, alter)));
+	});
+var $author$project$Rechenweg$zusatzPosten = $elm$core$List$filter(
+	function (p) {
+		return !(!$author$project$Rechenweg$zahl(p.kosten));
+	});
+var $author$project$Rechenweg$schritt2 = function (w) {
+	var summeBeider = w.v.bereinigt + w.m.bereinigt;
+	var kind = w.model.kind;
+	var leistungen = $author$project$Rechenweg$zusatzPosten(kind.erbrachteLeistungen);
+	var jahreText = (w.alter === 1) ? '1 Jahr' : ($elm$core$String$fromInt(w.alter) + ' Jahre');
+	var einkuenfte = $author$project$Rechenweg$posten(kind.einkuenfte);
+	var kindEink = $elm$core$List$sum(
+		A2($elm$core$List$map, $elm$core$Tuple$second, einkuenfte));
+	var kindEinkAnr = (w.alter < 18) ? (kindEink / 2) : kindEink;
+	var namen = A2(
+		$elm$core$String$join,
+		', ',
+		A2(
+			$elm$core$List$map,
+			function (_v6) {
+				var b = _v6.a;
+				var betrag = _v6.b;
+				return b + (' ' + $author$project$Rechenweg$eur(betrag));
+			},
+			einkuenfte));
+	var einkZeile = (!(!kindEink)) ? _List_fromArray(
+		[
+			A5(
+			$author$project$Rechenweg$zeile,
+			'−',
+			_List_fromArray(
+				[
+					A2($author$project$Rechenweg$Skript, 'eigenes-einkommen-des-kindes', 'Eigenes Einkommen des Kindes')
+				]),
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text(
+					(w.alter < 18) ? (namen + ('. Bei minderjährigen Kindern zählt es zur Hälfte: ' + ($author$project$Rechenweg$eur(kindEink) + ' ÷ 2.'))) : (namen + '. Bei volljährigen Kindern zählt es voll.'))
+				]),
+			kindEinkAnr,
+			$author$project$Rechenweg$Einfach)
+		]) : _List_Nil;
+	var bezahltText = function (p) {
+		var _v5 = p.bezahltVon;
+		if (_v5.$ === 'Just') {
+			var person = _v5.a;
+			return 'bezahlt von ' + ($author$project$Rechenweg$dem(person) + ', wird in Schritt 3 gutgeschrieben');
+		} else {
+			return 'noch von niemandem bezahlt';
+		}
+	};
+	var zusatzZeilen = F2(
+		function (art, liste) {
+			return A2(
+				$elm$core$List$map,
+				function (p) {
+					return A5(
+						$author$project$Rechenweg$zeile,
+						'+',
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text(
+								art + (': ' + $author$project$Rechenweg$bezeichnung(p.bezeichnung)))
+							]),
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$NurAnsicht('Ihre Eingabe, '),
+								$author$project$Rechenweg$Text(
+								bezahltText(p))
+							]),
+						$author$project$Rechenweg$zahl(p.kosten),
+						$author$project$Rechenweg$Einfach);
+				},
+				$author$project$Rechenweg$zusatzPosten(liste));
+		});
+	var bedarfRoh = ((w.regelbedarf + $elm$core$List$sum(
+		A2(
+			$elm$core$List$map,
+			A2(
+				$elm$core$Basics$composeL,
+				$author$project$Rechenweg$zahl,
+				function ($) {
+					return $.kosten;
+				}),
+			_Utils_ap(kind.mehrbedarf, kind.sonderbedarf)))) - kindEinkAnr) - (w.kg / 2);
+	var alterStufe = (w.alter <= 5) ? '0–5 Jahre' : ((w.alter <= 11) ? '6–11 Jahre' : ((w.alter <= 17) ? '12–17 Jahre' : 'ab 18 Jahre'));
+	var herkunft = function () {
+		if (w.model.customRegelbedarf) {
+			return A2(
+				$elm$core$List$cons,
+				$author$project$Rechenweg$Text('Individuell festgesetzt'),
+				A2(
+					$elm$core$List$cons,
+					$author$project$Rechenweg$NurAnsicht(' (Ihre Eingabe)'),
+					A2(
+						$elm$core$List$cons,
+						$author$project$Rechenweg$Text('.'),
+						function () {
+							var _v0 = _Utils_Tuple2(
+								A3($author$project$Constants$getEinkommensgruppe, w.jahr, summeBeider, w.alter),
+								A2($author$project$Constants$getTabellenObergrenze, w.jahr, w.alter));
+							if ((_v0.a.$ === 'Nothing') && (_v0.b.$ === 'Just')) {
+								var _v1 = _v0.a;
+								var grenze = _v0.b.a;
+								return _List_fromArray(
+									[
+										$author$project$Rechenweg$Text(
+										' Die Düsseldorfer Tabelle reicht nur bis ' + ($author$project$Rechenweg$eur0(grenze) + (', die bereinigten Einkommen ergeben zusammen ' + ($author$project$Rechenweg$eur(summeBeider) + '.'))))
+									]);
+							} else {
+								return _List_Nil;
+							}
+						}())));
+		} else {
+			var gruppe = function () {
+				var _v3 = A3($author$project$Constants$getEinkommensgruppe, w.jahr, w.e.gesamtEinkommen, w.alter);
+				if (_v3.$ === 'Just') {
+					var _v4 = _v3.a;
+					var nr = _v4.a;
+					var g = _v4.b;
+					return 'Düsseldorfer Tabelle ' + (w.jahr + (', Alter ' + (alterStufe + (', Einkommensgruppe ' + ($elm$core$String$fromInt(nr) + (' (' + ($author$project$Rechenweg$eur0(g.einkommenVon) + (' bis ' + ($author$project$Rechenweg$eur0(g.einkommenBis) + '). ')))))))));
+				} else {
+					return 'Düsseldorfer Tabelle ' + (w.jahr + (', Alter ' + (alterStufe + '. ')));
+				}
+			}();
+			return A2(
+				$elm$core$List$cons,
+				$author$project$Rechenweg$Text(gruppe),
+				function () {
+					var _v2 = _Utils_Tuple2(!w.v.q, !w.m.q);
+					if (_v2.a) {
+						if (_v2.b) {
+							return _List_fromArray(
+								[
+									$author$project$Rechenweg$Text('Weil beide Eltern 0\u00A0% tragen, gilt die unterste Einkommensgruppe (Mindestbedarf).')
+								]);
+						} else {
+							return _List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									'Gesucht wird nur mit dem bereinigten Einkommen der Mutter (' + ($author$project$Rechenweg$eur(w.m.bereinigt) + ' ')),
+									$author$project$Rechenweg$Verweis('1a Mutter'),
+									$author$project$Rechenweg$Text('), weil der Vater 0\u00A0% trägt.')
+								]);
+						}
+					} else {
+						if (_v2.b) {
+							return _List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									'Gesucht wird nur mit dem bereinigten Einkommen des Vaters (' + ($author$project$Rechenweg$eur(w.v.bereinigt) + ' ')),
+									$author$project$Rechenweg$Verweis('1a Vater'),
+									$author$project$Rechenweg$Text('), weil die Mutter 0\u00A0% trägt.')
+								]);
+						} else {
+							return _List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									'Gesucht wird mit beiden bereinigten Einkommen zusammen: ' + ($author$project$Rechenweg$eur(w.v.bereinigt) + ' ')),
+									$author$project$Rechenweg$Verweis('1a Vater'),
+									$author$project$Rechenweg$Text(
+									' + ' + ($author$project$Rechenweg$eur(w.m.bereinigt) + ' ')),
+									$author$project$Rechenweg$Verweis('1a Mutter'),
+									$author$project$Rechenweg$Text(
+									' = ' + ($author$project$Rechenweg$eur(w.e.gesamtEinkommen) + '.'))
+								]);
+						}
+					}
+				}());
+		}
+	}();
+	return {
+		bloecke: A2(
+			$elm$core$List$cons,
+			$author$project$Rechenweg$Blaetter(
+				_List_fromArray(
+					[
+						{
+						person: $elm$core$Maybe$Nothing,
+						zeilen: _Utils_ap(
+							A2(
+								$elm$core$List$cons,
+								A5(
+									$author$project$Rechenweg$zeile,
+									'+',
+									_List_fromArray(
+										[
+											A2($author$project$Rechenweg$Skript, 'regelbedarf-grundbedarf', 'Regelbedarf'),
+											$author$project$Rechenweg$Anker('2a')
+										]),
+									herkunft,
+									w.regelbedarf,
+									$author$project$Rechenweg$Einfach),
+								A2(zusatzZeilen, 'Mehrbedarf', kind.mehrbedarf)),
+							_Utils_ap(
+								A2(zusatzZeilen, 'Sonderbedarf', kind.sonderbedarf),
+								_Utils_ap(
+									einkZeile,
+									_List_fromArray(
+										[
+											A5(
+											$author$project$Rechenweg$zeile,
+											'−',
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text('Hälfte des Kindergelds')
+												]),
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													'Kindergeld ' + (w.jahr + (': ' + ($author$project$Rechenweg$eur(w.kg) + ' ÷ 2. Diese Hälfte ist für den Barbedarf des Kindes gedacht und senkt ihn.'))))
+												]),
+											w.kg / 2,
+											$author$project$Rechenweg$Einfach),
+											A5(
+											$author$project$Rechenweg$zeile,
+											'=',
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text('Gesamtbedarf des Kindes'),
+													$author$project$Rechenweg$Anker('2b')
+												]),
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													(bedarfRoh < 0) ? ('Rechnerisch ' + ($author$project$Rechenweg$eur(bedarfRoh) + '; der Bedarf kann nicht unter 0\u00A0€ fallen.')) : 'so viel kostet das Kind im Monat, verteilt auf beide Eltern')
+												]),
+											w.bedarf,
+											$author$project$Rechenweg$Summe)
+										]))))
+					}
+					])),
+			$elm$core$List$isEmpty(leistungen) ? _List_Nil : _List_fromArray(
+				[
+					A4(
+					$author$project$Rechenweg$Hinweis,
+					$author$project$Rechenweg$Info,
+					_List_fromArray(
+						[
+							$author$project$Rechenweg$Text('Erbrachte Leistungen')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$author$project$Rechenweg$Satz,
+							$author$project$Rechenweg$Fliesstext,
+							_List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									'Erbrachte Leistungen (' + (A2(
+										$elm$core$String$join,
+										', ',
+										A2(
+											$elm$core$List$map,
+											A2(
+												$elm$core$Basics$composeL,
+												$author$project$Rechenweg$bezeichnung,
+												function ($) {
+													return $.bezeichnung;
+												}),
+											leistungen)) + ') erhöhen den Bedarf nicht. Sie gehören zum Regelbedarf und werden in Schritt 3 als bereits geleistet gutgeschrieben.'))
+								]))
+						]),
+					_List_Nil)
+				])),
+		intro: 'Der Bedarf besteht aus dem Tabellenbetrag der Düsseldorfer Tabelle und zusätzlichen Kosten. Abgezogen werden eigenes Einkommen des Kindes und die Hälfte des Kindergelds.',
+		kurz: 'Bedarf ' + $author$project$Rechenweg$eur(w.bedarf),
+		nr: 2,
+		titel: 'Was braucht das Kind im Monat? (' + (jahreText + ')')
+	};
+};
+var $author$project$Types$ApplyHaftungsbetrag = F3(
+	function (a, b, c) {
+		return {$: 'ApplyHaftungsbetrag', a: a, b: b, c: c};
+	});
+var $author$project$Types$EditSelbstbehalt = function (a) {
+	return {$: 'EditSelbstbehalt', a: a};
+};
+var $author$project$Rechenweg$Gekappt = {$: 'Gekappt'};
+var $author$project$Rechenweg$Mangel = {$: 'Mangel'};
+var $author$project$Types$ResetHaftungsbetrag = function (a) {
+	return {$: 'ResetHaftungsbetrag', a: a};
+};
+var $author$project$Types$ToggleView = function (a) {
+	return {$: 'ToggleView', a: a};
+};
+var $author$project$Types$ToggleVorschlagHft = {$: 'ToggleVorschlagHft'};
+var $author$project$Types$Vorschlag = {$: 'Vorschlag'};
+var $author$project$Rechenweg$Warnung = {$: 'Warnung'};
+var $author$project$Rechenweg$er = function (p) {
+	if (p.$ === 'Vater') {
+		return 'er';
+	} else {
+		return 'sie';
+	}
+};
+var $author$project$Rechenweg$ihm = function (p) {
+	if (p.$ === 'Vater') {
+		return 'ihm';
+	} else {
+		return 'ihr';
+	}
+};
+var $author$project$Rechenweg$sein = function (p) {
+	if (p.$ === 'Vater') {
+		return 'sein';
+	} else {
+		return 'ihr';
+	}
+};
+var $author$project$Rechenweg$schritt3 = F2(
+	function (w, status) {
+		var von = function (p) {
+			return _Utils_eq(p, $author$project$Types$Vater) ? w.v : w.m;
+		};
+		var mangel = function () {
+			if (w.ungedeckt > 0) {
+				var ang = A2(
+					$elm$core$List$filter,
+					function (p) {
+						return von(p).angemessen;
+					},
+					_List_fromArray(
+						[$author$project$Types$Vater, $author$project$Types$Mutter]));
+				return _List_fromArray(
+					[
+						A4(
+						$author$project$Rechenweg$Hinweis,
+						$author$project$Rechenweg$Mangel,
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text('Mangelfall: Der Bedarf ist höher als das verteilbare Geld')
+							]),
+						_List_fromArray(
+							[
+								A2(
+								$author$project$Rechenweg$Satz,
+								$author$project$Rechenweg$Gleichung,
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text(
+										'Bedarf ' + ($author$project$Rechenweg$eur(w.bedarf) + ' ')),
+										$author$project$Rechenweg$Verweis('2b'),
+										$author$project$Rechenweg$Text(
+										' − verteilbar zusammen (' + ($author$project$Rechenweg$eur(w.v.verteilbar) + (' + ' + ($author$project$Rechenweg$eur(w.m.verteilbar) + ') = ')))),
+										$author$project$Rechenweg$Fett(
+										$author$project$Rechenweg$eur(w.ungedeckt) + ' ungedeckt')
+									])),
+								A2(
+								$author$project$Rechenweg$Satz,
+								$author$project$Rechenweg$Fliesstext,
+								_List_fromArray(
+									[
+										$author$project$Rechenweg$Text('Deshalb trägt jeder Elternteil höchstens seinen verteilbaren Betrag. '),
+										$author$project$Rechenweg$Text(
+										$elm$core$List$isEmpty(ang) ? 'Es sollte geprüft werden, ob weitere Hilfen, etwa Sozialleistungen, in Anspruch genommen werden können.' : ('Es kann in Betracht kommen, statt des angemessenen den notwendigen Selbstbehalt anzusetzen (' + (A2(
+											$elm$core$String$join,
+											' und ',
+											A2($elm$core$List$map, $author$project$Rechenweg$des, ang)) + ').')))
+									]))
+							]),
+						A2(
+							$elm$core$List$map,
+							function (p) {
+								return {
+									label: 'Selbstbehalt ' + ($author$project$Rechenweg$des(p) + ' ändern'),
+									msg: $author$project$Types$EditSelbstbehalt(p),
+									primaer: false
+								};
+							},
+							ang))
+					]);
+			} else {
+				return A2(
+					$elm$core$List$map,
+					function (p) {
+						var x = von(p);
+						return A4(
+							$author$project$Rechenweg$Hinweis,
+							$author$project$Rechenweg$Warnung,
+							_List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									'Begrenzung ' + $author$project$Rechenweg$des(p))
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$author$project$Rechenweg$Satz,
+									$author$project$Rechenweg$Fliesstext,
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text(
+											'Der Haftungsbetrag ' + ($author$project$Rechenweg$des(p) + (' (' + ($author$project$Rechenweg$eur(x.hVor) + (') ist höher als ' + ($author$project$Rechenweg$sein(p) + (' verteilbarer Betrag. Er wurde auf ' + ($author$project$Rechenweg$eur(x.verteilbar) + ' begrenzt.'))))))))
+										]))
+								]),
+							_List_Nil);
+					},
+					A2(
+						$elm$core$List$filter,
+						function (p) {
+							return von(p).begrenzt;
+						},
+						_List_fromArray(
+							[$author$project$Types$Vater, $author$project$Types$Mutter])));
+			}
+		}();
+		var deckelHinweis = function (p) {
+			var zurueck = function (label) {
+				return {
+					label: label,
+					msg: $author$project$Types$ResetHaftungsbetrag(p),
+					primaer: false
+				};
+			};
+			var x = von(p);
+			var titel = function (zusatz) {
+				return _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Obergrenze '),
+						A2($author$project$Rechenweg$Skript, 'haftungsanteile', 'Residenzmodell'),
+						$author$project$Rechenweg$Text(
+						' ' + ($author$project$Rechenweg$des(p) + zusatz))
+					]);
+			};
+			var kgText = (w.alter < 18) ? 'halbes' : 'volles';
+			var kgAbzug = (w.alter < 18) ? (w.kg / 2) : w.kg;
+			var individuell = {
+				label: w.model.vorschlagHft ? 'Individuelle Festsetzung ausblenden' : 'Stattdessen Haftungsbeträge individuell festsetzen',
+				msg: $author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft),
+				primaer: false
+			};
+			var herleitung = function () {
+				var _v5 = x.deckelZeile;
+				if (_v5.$ === 'Just') {
+					var z = _v5.a;
+					return _List_fromArray(
+						[
+							$author$project$Rechenweg$Text(
+							'Tabellenbetrag nach ' + ($author$project$Rechenweg$sein(p) + ('em Einkommen allein (' + ($author$project$Rechenweg$eur(x.bereinigt) + ' ')))),
+							$author$project$Rechenweg$Verweis(
+							'1a ' + $author$project$Rechenweg$name(p)),
+							$author$project$Rechenweg$Text(
+							', Gruppe ' + ($author$project$Rechenweg$eur0(z.einkommenVon) + (' bis ' + ($author$project$Rechenweg$eur0(z.einkommenBis) + ('): ' + ($author$project$Rechenweg$eur(z.regelbedarf) + (' − ' + (kgText + (' Kindergeld ' + ($author$project$Rechenweg$eur(kgAbzug) + ' = ')))))))))),
+							$author$project$Rechenweg$Fett(
+							$author$project$Rechenweg$eur(x.deckel))
+						]);
+				} else {
+					return _List_fromArray(
+						[
+							$author$project$Rechenweg$Text(
+							'Regelbedarf ' + ($author$project$Rechenweg$eur(w.regelbedarf) + (' − ' + (kgText + (' Kindergeld ' + ($author$project$Rechenweg$eur(kgAbzug) + ' = ')))))),
+							$author$project$Rechenweg$Fett(
+							$author$project$Rechenweg$eur(x.deckel))
+						]);
+				}
+			}();
+			var vorher = _List_fromArray(
+				[
+					A2(
+					$author$project$Rechenweg$Satz,
+					$author$project$Rechenweg$Fliesstext,
+					_List_fromArray(
+						[
+							$author$project$Rechenweg$Text(
+							'Würde das Kind nur bei ' + ($author$project$Rechenweg$dem(
+								$author$project$Rechenweg$anderer(p)) + (' leben, müsste ' + ($author$project$Rechenweg$der(p) + ' höchstens so viel zahlen:'))))
+						])),
+					A2($author$project$Rechenweg$Satz, $author$project$Rechenweg$Gleichung, herleitung)
+				]);
+			var _v1 = status(p);
+			if (_v1.$ === 'Just') {
+				switch (_v1.a.$) {
+					case 'Uebernommen':
+						var _v2 = _v1.a;
+						return _List_fromArray(
+							[
+								A4(
+								$author$project$Rechenweg$Hinweis,
+								$author$project$Rechenweg$Info,
+								titel(': übernommen'),
+								_Utils_ap(
+									vorher,
+									_List_fromArray(
+										[
+											A2(
+											$author$project$Rechenweg$Satz,
+											$author$project$Rechenweg$Fliesstext,
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													'Statt des berechneten Haftungsbetrags (' + ($author$project$Rechenweg$eur(x.spiegel) + (') gilt jetzt die Obergrenze von ' + ($author$project$Rechenweg$eur(x.deckel) + '.'))))
+												]))
+										])),
+								_List_fromArray(
+									[
+										zurueck('Übernahme zurücknehmen')
+									]))
+							]);
+					case 'Unter':
+						var _v3 = _v1.a;
+						return _List_fromArray(
+							[
+								A4(
+								$author$project$Rechenweg$Hinweis,
+								$author$project$Rechenweg$Info,
+								titel(': nicht nötig'),
+								_List_fromArray(
+									[
+										A2(
+										$author$project$Rechenweg$Satz,
+										$author$project$Rechenweg$Fliesstext,
+										_List_fromArray(
+											[
+												$author$project$Rechenweg$Text(
+												'Der Haftungsbetrag ' + ($author$project$Rechenweg$des(p) + (' wurde individuell auf ' + ($author$project$Rechenweg$eur(
+													A2($elm$core$Maybe$withDefault, 0, x.uebernommen)) + (' festgesetzt. Das liegt unter der Obergrenze von ' + ($author$project$Rechenweg$eur(x.deckel) + ', eine Begrenzung ist daher nicht nötig.'))))))
+											]))
+									]),
+								_List_fromArray(
+									[
+										zurueck('Individuellen Betrag entfernen')
+									]))
+							]);
+					default:
+						var _v4 = _v1.a;
+						var ind = !_Utils_eq(x.uebernommen, $elm$core$Maybe$Nothing);
+						return _List_fromArray(
+							[
+								A4(
+								$author$project$Rechenweg$Hinweis,
+								$author$project$Rechenweg$Info,
+								titel(''),
+								_Utils_ap(
+									vorher,
+									_List_fromArray(
+										[
+											A2(
+											$author$project$Rechenweg$Satz,
+											$author$project$Rechenweg$Fliesstext,
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													'Der ' + ((ind ? 'individuell festgesetzte' : 'berechnete') + (' Haftungsbetrag (' + ($author$project$Rechenweg$eur(x.h) + (') liegt darüber. Im Wechselmodell soll niemand mehr zahlen als im Residenzmodell, deshalb kommt eine Begrenzung auf ' + ($author$project$Rechenweg$eur(x.deckel) + ' in Betracht. ')))))),
+													$author$project$Rechenweg$Fett('Status: noch nicht übernommen.'),
+													$author$project$Rechenweg$Text(
+													' Das Ergebnis rechnet mit ' + ($author$project$Rechenweg$eur(x.h) + '.'))
+												]))
+										])),
+								A2(
+									$elm$core$List$cons,
+									{
+										label: 'Begrenzung auf ' + ($author$project$Rechenweg$eur(x.deckel) + ' übernehmen'),
+										msg: A3($author$project$Types$ApplyHaftungsbetrag, p, x.deckel, $author$project$Types$Vorschlag),
+										primaer: true
+									},
+									_Utils_ap(
+										ind ? _List_fromArray(
+											[
+												zurueck('Individuellen Betrag entfernen')
+											]) : _List_Nil,
+										_List_fromArray(
+											[individuell]))))
+							]);
+				}
+			} else {
+				return _List_Nil;
+			}
+		};
+		var blatt = function (p) {
+			var x = von(p);
+			return {
+				person: $elm$core$Maybe$Just(p),
+				zeilen: _Utils_ap(
+					_List_fromArray(
+						[
+							A5(
+							$author$project$Rechenweg$zeile,
+							'',
+							_List_fromArray(
+								[
+									$author$project$Rechenweg$Text('Anteil am Bedarf')
+								]),
+							_List_fromArray(
+								[
+									$author$project$Rechenweg$Text(
+									$author$project$Rechenweg$pct(x.q) + ' '),
+									$author$project$Rechenweg$Verweis('1c'),
+									$author$project$Rechenweg$Text(
+									' × ' + ($author$project$Rechenweg$eur(w.bedarf) + ' ')),
+									$author$project$Rechenweg$Verweis('2b')
+								]),
+							x.hBerechnet,
+							$author$project$Rechenweg$Einfach)
+						]),
+					_Utils_ap(
+						function () {
+							var _v0 = x.uebernommen;
+							if (_v0.$ === 'Just') {
+								var u = _v0.a;
+								return _List_fromArray(
+									[
+										A5(
+										$author$project$Rechenweg$zeile,
+										'→',
+										_List_fromArray(
+											[
+												$author$project$Rechenweg$Text(
+												_Utils_eq(
+													$author$project$Rechenweg$cent(u),
+													$author$project$Rechenweg$cent(x.deckel)) ? 'Übernommen: Obergrenze Residenzmodell' : 'Individuell festgesetzt')
+											]),
+										_List_fromArray(
+											[
+												$author$project$Rechenweg$Text('ersetzt den berechneten Anteil')
+											]),
+										u,
+										$author$project$Rechenweg$Einfach)
+									]);
+							} else {
+								return _List_Nil;
+							}
+						}(),
+						_Utils_ap(
+							_List_fromArray(
+								[
+									A5(
+									$author$project$Rechenweg$zeile,
+									'',
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text('Obergrenze: verteilbarer Betrag '),
+											$author$project$Rechenweg$Verweis(
+											'1b ' + $author$project$Rechenweg$name(p))
+										]),
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text(
+											x.begrenzt ? ($author$project$Rechenweg$eur(x.hVor) + (' ist mehr, als ' + ($author$project$Rechenweg$er(p) + ' verteilen kann: begrenzt'))) : ($author$project$Rechenweg$eur(x.hVor) + ' liegt darunter: keine Begrenzung'))
+										]),
+									x.verteilbar,
+									x.begrenzt ? $author$project$Rechenweg$Gekappt : $author$project$Rechenweg$Einfach),
+									A5(
+									$author$project$Rechenweg$zeile,
+									'=',
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text('Haftungsbetrag'),
+											$author$project$Rechenweg$Anker(
+											'3a ' + $author$project$Rechenweg$name(p))
+										]),
+									_List_fromArray(
+										[
+											$author$project$Rechenweg$Text(
+											'so viel muss ' + ($author$project$Rechenweg$der(p) + ' zum Bedarf beitragen'))
+										]),
+									x.h,
+									$author$project$Rechenweg$Zwischen)
+								]),
+							_Utils_ap(
+								A2(
+									$elm$core$List$map,
+									function (b) {
+										return A5(
+											$author$project$Rechenweg$zeile,
+											'−',
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text('Schon bezahlt: ' + b.bez)
+												]),
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(b.art),
+													$author$project$Rechenweg$NurAnsicht(', Ihre Eingabe')
+												]),
+											b.betrag,
+											$author$project$Rechenweg$Einfach);
+									},
+									x.bezahlt),
+								_Utils_ap(
+									(x.kgZurechnung > 0) ? _List_fromArray(
+										[
+											A5(
+											$author$project$Rechenweg$zeile,
+											'+',
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text('Halbes Kindergeld')
+												]),
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													$author$project$Rechenweg$cap(
+														$author$project$Rechenweg$der(p)) + (' bekommt das Kindergeld ausgezahlt. Die Hälfte, die in Schritt 2 den Bedarf gesenkt hat, liegt also bei ' + ($author$project$Rechenweg$ihm(p) + ' und wird hier zugerechnet.')))
+												]),
+											x.kgZurechnung,
+											$author$project$Rechenweg$Einfach)
+										]) : _List_Nil,
+									_List_fromArray(
+										[
+											A5(
+											$author$project$Rechenweg$zeile,
+											'=',
+											_List_fromArray(
+												[
+													$author$project$Rechenweg$Text('Muss noch tragen'),
+													$author$project$Rechenweg$Anker(
+													'3b ' + $author$project$Rechenweg$name(p))
+												]),
+											(x.offen < 0) ? _List_fromArray(
+												[
+													$author$project$Rechenweg$Text(
+													'Negativ: ' + ($author$project$Rechenweg$der(p) + (' hat schon ' + ($author$project$Rechenweg$eur(-x.offen) + (' mehr geleistet als ' + ($author$project$Rechenweg$sein(p) + ' Anteil.'))))))
+												]) : _List_Nil,
+											x.offen,
+											$author$project$Rechenweg$Summe)
+										]))))))
+			};
+		};
+		return {
+			bloecke: A2(
+				$elm$core$List$cons,
+				$author$project$Rechenweg$Blaetter(
+					_List_fromArray(
+						[
+							blatt($author$project$Types$Vater),
+							blatt($author$project$Types$Mutter)
+						])),
+				_Utils_ap(
+					mangel,
+					_Utils_ap(
+						deckelHinweis($author$project$Types$Vater),
+						deckelHinweis($author$project$Types$Mutter)))),
+			intro: 'Der Bedarf aus Schritt 2 wird nach den Anteilen aus Schritt 1 aufgeteilt. Niemand muss mehr tragen als seinen verteilbaren Betrag. Was ein Elternteil schon direkt bezahlt hat, wird ihm gutgeschrieben.',
+			kurz: 'Vater ' + ($author$project$Rechenweg$eur(w.v.offen) + (' · Mutter ' + $author$project$Rechenweg$eur(w.m.offen))),
+			nr: 3,
+			titel: 'Wie viel muss jeder tragen, und was hat er schon bezahlt?'
+		};
+	});
+var $author$project$Rechenweg$Endbox = F2(
+	function (a, b) {
+		return {$: 'Endbox', a: a, b: b};
+	});
+var $author$project$Rechenweg$Notiz = {$: 'Notiz'};
+var $author$project$Rechenweg$Teil = F2(
+	function (a, b) {
+		return {$: 'Teil', a: a, b: b};
+	});
+var $author$project$Rechenweg$Transfer = function (a) {
+	return {$: 'Transfer', a: a};
+};
+var $author$project$Rechenweg$eurOperand = function (x) {
+	return ($elm$core$Basics$round(x * 100) < 0) ? ('(' + ($author$project$Rechenweg$eur(x) + ')')) : $author$project$Rechenweg$eur(x);
+};
+var $author$project$Rechenweg$schritt4 = function (a) {
+	var tief = a.berechtigt;
+	var teil3 = A2(
+		$author$project$Rechenweg$Teil,
+		_List_fromArray(
+			[
+				$author$project$Rechenweg$Text('Kindergeld für die Betreuung '),
+				$author$project$Rechenweg$Anker('4b')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$author$project$Rechenweg$Satz,
+				$author$project$Rechenweg$Fliesstext,
+				_List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Die andere Hälfte des Kindergelds gehört zur Betreuung. Weil beide das Kind gleich viel betreuen, steht jedem ein Viertel zu. '),
+						$author$project$Rechenweg$Text(
+						$author$project$Rechenweg$cap(
+							$author$project$Rechenweg$der(a.kgEmpf)) + (' bekommt das Kindergeld und gibt ' + ($author$project$Rechenweg$dem(a.kgNichtEmpf) + ' dieses Viertel ab.')))
+					])),
+				A2(
+				$author$project$Rechenweg$Satz,
+				$author$project$Rechenweg$Gleichung,
+				_List_fromArray(
+					[
+						$author$project$Rechenweg$Text(
+						$author$project$Rechenweg$eur(a.kg) + ' ÷ 4 = '),
+						$author$project$Rechenweg$Fett(
+						$author$project$Rechenweg$eur(a.kgViertel)),
+						$author$project$Rechenweg$Text(
+						' von ' + ($author$project$Rechenweg$name(a.kgEmpf) + (' an ' + $author$project$Rechenweg$name(a.kgNichtEmpf))))
+					]))
+			]));
+	var offen = function (p) {
+		return _Utils_eq(p, $author$project$Types$Vater) ? a.v.offen : a.m.offen;
+	};
+	var hoch = a.verpflichtet;
+	var teil1 = (!$author$project$Rechenweg$cent(a.differenz)) ? _List_fromArray(
+		[
+			A2(
+			$author$project$Rechenweg$Satz,
+			$author$project$Rechenweg$Fliesstext,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text(
+					'Beide müssen gleich viel tragen (' + ($author$project$Rechenweg$eur(a.v.offen) + ' ')),
+					$author$project$Rechenweg$Verweis('3b Vater'),
+					$author$project$Rechenweg$Text(' '),
+					$author$project$Rechenweg$Verweis('3b Mutter'),
+					$author$project$Rechenweg$Text('). Es gibt keinen Unterschied auszugleichen.')
+				]))
+		]) : _List_fromArray(
+		[
+			A2(
+			$author$project$Rechenweg$Satz,
+			$author$project$Rechenweg$Gleichung,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text(
+					$author$project$Rechenweg$cap(
+						$author$project$Rechenweg$der(hoch)) + (' muss noch ' + ($author$project$Rechenweg$eur(
+						offen(hoch)) + ' '))),
+					$author$project$Rechenweg$Verweis(
+					'3b ' + $author$project$Rechenweg$name(hoch)),
+					$author$project$Rechenweg$Text(
+					' tragen, ' + ($author$project$Rechenweg$der(tief) + (' ' + ($author$project$Rechenweg$eur(
+						offen(tief)) + ' ')))),
+					$author$project$Rechenweg$Verweis(
+					'3b ' + $author$project$Rechenweg$name(tief)),
+					$author$project$Rechenweg$Text('.')
+				])),
+			A2(
+			$author$project$Rechenweg$Satz,
+			$author$project$Rechenweg$Gleichung,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text(
+					'Unterschied: ' + ($author$project$Rechenweg$eur(
+						offen(hoch)) + (' − ' + ($author$project$Rechenweg$eurOperand(
+						offen(tief)) + ' = ')))),
+					$author$project$Rechenweg$Fett(
+					$author$project$Rechenweg$eur(a.differenz))
+				]))
+		]);
+	var teil2 = (!$author$project$Rechenweg$cent(a.differenz)) ? _List_Nil : _List_fromArray(
+		[
+			A2(
+			$author$project$Rechenweg$Teil,
+			_List_fromArray(
+				[
+					$author$project$Rechenweg$Text('Davon wird die Hälfte ausgeglichen '),
+					$author$project$Rechenweg$Anker('4a')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$author$project$Rechenweg$Satz,
+					$author$project$Rechenweg$Fliesstext,
+					_List_fromArray(
+						[
+							$author$project$Rechenweg$Text('Im Wechselmodell zahlen beide im Alltag ungefähr gleich viel direkt für das Kind, etwa für Essen, Wohnen und Kleidung. Wer mehr tragen muss, gibt dem anderen deshalb die Hälfte des Unterschieds.')
+						])),
+					A2(
+					$author$project$Rechenweg$Satz,
+					$author$project$Rechenweg$Gleichung,
+					_List_fromArray(
+						[
+							$author$project$Rechenweg$Text(
+							$author$project$Rechenweg$eur(a.differenz) + ' ÷ 2 = '),
+							$author$project$Rechenweg$Fett(
+							$author$project$Rechenweg$eur(a.haelfte)),
+							$author$project$Rechenweg$Text(
+							' von ' + ($author$project$Rechenweg$name(hoch) + (' an ' + $author$project$Rechenweg$name(tief))))
+						])),
+					A2(
+					$author$project$Rechenweg$Satz,
+					$author$project$Rechenweg$Notiz,
+					_List_fromArray(
+						[
+							$author$project$Rechenweg$Text(
+							'Probe: ' + ($author$project$Rechenweg$eur(
+								offen(hoch)) + (' − ' + ($author$project$Rechenweg$eur(a.haelfte) + (' = ' + ($author$project$Rechenweg$eur(
+								offen(hoch) - a.haelfte) + (' und ' + ($author$project$Rechenweg$eur(
+								offen(tief)) + (' + ' + ($author$project$Rechenweg$eur(a.haelfte) + (' = ' + ($author$project$Rechenweg$eur(
+								offen(tief) + a.haelfte) + '. Danach ist die Last gleich verteilt.'))))))))))))
+						]))
+				]))
+		]);
+	var zahlungen = _Utils_ap(
+		($author$project$Rechenweg$cent(a.haelfte) > 0) ? _List_fromArray(
+			[
+				{
+				an: tief,
+				betrag: a.haelfte,
+				von: hoch,
+				was: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Ausgleich '),
+						$author$project$Rechenweg$Verweis('4a')
+					])
+			}
+			]) : _List_Nil,
+		_List_fromArray(
+			[
+				{
+				an: a.kgNichtEmpf,
+				betrag: a.kgViertel,
+				von: a.kgEmpf,
+				was: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Kindergeld-Viertel '),
+						$author$project$Rechenweg$Verweis('4b')
+					])
+			}
+			]));
+	var rechnung = function () {
+		if ((zahlungen.b && zahlungen.b.b) && (!zahlungen.b.b.b)) {
+			var erste = zahlungen.a;
+			var _v1 = zahlungen.b;
+			var zweite = _v1.a;
+			if (_Utils_eq(erste.von, zweite.von)) {
+				return 'Beide Zahlungen gehen in dieselbe Richtung und werden addiert: ' + ($author$project$Rechenweg$eur(erste.betrag) + (' + ' + ($author$project$Rechenweg$eur(zweite.betrag) + (' = ' + $author$project$Rechenweg$eur(
+					$elm$core$Basics$abs(a.ausgleich))))));
+			} else {
+				var kgGroesser = _Utils_cmp(zweite.betrag, erste.betrag) > 0;
+				var _v2 = kgGroesser ? _Utils_Tuple2(zweite, erste) : _Utils_Tuple2(erste, zweite);
+				var gross = _v2.a;
+				var klein = _v2.b;
+				return 'Die Zahlungen gehen in entgegengesetzte Richtungen und werden verrechnet: ' + ($author$project$Rechenweg$eur(gross.betrag) + (' − ' + ($author$project$Rechenweg$eur(klein.betrag) + (' = ' + ($author$project$Rechenweg$eur(
+					$elm$core$Basics$abs(a.ausgleich)) + (kgGroesser ? ('. Weil das Kindergeld-Viertel größer ist als der Ausgleich, dreht sich die Richtung um: ' + ($author$project$Rechenweg$der(a.zahler) + ' zahlt.')) : ''))))));
+			}
+		} else {
+			return 'Es bleibt nur das Kindergeld-Viertel: ' + $author$project$Rechenweg$eur(a.kgViertel);
+		}
+	}();
+	var transfer = _Utils_ap(
+		A2(
+			$elm$core$List$map,
+			function (z) {
+				return {
+					betrag: $author$project$Rechenweg$eur(z.betrag),
+					herkunft: _List_Nil,
+					summe: false,
+					was: z.was,
+					wer: $author$project$Rechenweg$name(z.von) + (' → ' + $author$project$Rechenweg$name(z.an))
+				};
+			},
+			zahlungen),
+		_List_fromArray(
+			[
+				{
+				betrag: $author$project$Rechenweg$eur(
+					$elm$core$Basics$abs(a.ausgleich)),
+				herkunft: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text(rechnung)
+					]),
+				summe: true,
+				was: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Verrechnet')
+					]),
+				wer: $author$project$Rechenweg$name(a.zahler) + (' → ' + $author$project$Rechenweg$name(a.empfaenger))
+			},
+				{
+				betrag: $author$project$Rechenweg$eur(a.zahlbetrag),
+				herkunft: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Unterhalt wird immer auf volle Euro aufgerundet.')
+					]),
+				summe: false,
+				was: _List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Aufgerundet auf volle Euro')
+					]),
+				wer: ''
+			}
+			]));
+	return {
+		bloecke: A2(
+			$elm$core$List$cons,
+			A2(
+				$author$project$Rechenweg$Teil,
+				_List_fromArray(
+					[
+						$author$project$Rechenweg$Text('Unterschied zwischen Vater und Mutter')
+					]),
+				teil1),
+			_Utils_ap(
+				teil2,
+				_List_fromArray(
+					[
+						teil3,
+						A2(
+						$author$project$Rechenweg$Teil,
+						_List_fromArray(
+							[
+								$author$project$Rechenweg$Text('Zusammenfassen')
+							]),
+						_List_Nil),
+						$author$project$Rechenweg$Transfer(transfer),
+						A2(
+						$author$project$Rechenweg$Endbox,
+						(!a.zahlbetrag) ? 'Keiner muss etwas zahlen.' : ($author$project$Rechenweg$cap(
+							$author$project$Rechenweg$der(a.zahler)) + (' zahlt ' + ($author$project$Rechenweg$dem(a.empfaenger) + ' pro Monat'))),
+						$author$project$Rechenweg$eur0(a.zahlbetrag))
+					]))),
+		intro: 'Verglichen wird, was beide noch tragen müssen. Dazu kommt der Ausgleich des Kindergelds für die Betreuung. Beides wird zu einer Zahlung zusammengefasst.',
+		kurz: (!a.zahlbetrag) ? 'Keine Zahlung' : ($author$project$Rechenweg$name(a.zahler) + (' → ' + ($author$project$Rechenweg$name(a.empfaenger) + (' ' + $author$project$Rechenweg$eur0(a.zahlbetrag))))),
+		nr: 4,
+		titel: 'Wer zahlt wem wie viel?'
+	};
+};
+var $author$project$Rechenweg$vorschlag = function (x) {
+	return (_Utils_cmp(x.spiegel, x.deckel) > 0) ? x.deckel : x.h;
+};
+var $author$project$Rechenweg$aufbauen = F3(
+	function (model, e, regelbedarf) {
+		var kgEmpf = model.kindergeldEmpfaenger;
+		var kgNichtEmpf = $author$project$Rechenweg$anderer(kgEmpf);
+		var jahr = $elm$core$String$trim(model.jahr);
+		var kg = $author$project$Constants$getKindergeld(jahr);
+		var kgViertel = kg / 4;
+		var bedarf = e.gesamtKindbedarf_mitGetrageneZusatzbedarf;
+		var alter = model.kind.alter;
+		var kgAbzugDeckel = (alter < 18) ? (kg / 2) : kg;
+		var eltern = function (person) {
+			var wert = F2(
+				function (vater, mutter) {
+					if (person.$ === 'Vater') {
+						return vater;
+					} else {
+						return mutter;
+					}
+				});
+			var q = A2(wert, e.haftungsanteilVater, e.haftungsanteilMutter);
+			var hVor = A2(wert, e.haftungsbetragVaterVorBegrenzung, e.haftungsbetragMutterVorBegrenzung);
+			var h = A2(wert, e.haftungsbetragVater, e.haftungsbetragMutter);
+			var daten = function () {
+				if (person.$ === 'Vater') {
+					return model.vater;
+				} else {
+					return model.mutter;
+				}
+			}();
+			var sb = $author$project$Rechenweg$zahl(
+				$author$project$Utils$Format$renderSelbstbehaltBetrag(daten.selbstbehalt));
+			var bezahlt = A2(
+				$elm$core$List$concatMap,
+				function (_v3) {
+					var art = _v3.a;
+					var liste = _v3.b;
+					return A2(
+						$elm$core$List$map,
+						function (p) {
+							return {
+								art: art,
+								betrag: $author$project$Rechenweg$zahl(p.kosten),
+								bez: $author$project$Rechenweg$bezeichnung(p.bezeichnung)
+							};
+						},
+						A2(
+							$elm$core$List$filter,
+							function (p) {
+								return _Utils_eq(
+									p.bezahltVon,
+									$elm$core$Maybe$Just(person));
+							},
+							$author$project$Rechenweg$zusatzPosten(liste)));
+				},
+				_List_fromArray(
+					[
+						_Utils_Tuple2('Mehrbedarf', model.kind.mehrbedarf),
+						_Utils_Tuple2('Sonderbedarf', model.kind.sonderbedarf),
+						_Utils_Tuple2('Erbrachte Leistung', model.kind.erbrachteLeistungen)
+					]));
+			var bereinigt = A2(wert, e.bereinigtesEinkommenVater, e.bereinigtesEinkommenMutter);
+			var _v1 = function () {
+				var _v2 = daten.selbstbehalt;
+				switch (_v2.$) {
+					case 'Angemessen':
+						return _Utils_Tuple3('Angemessener Selbstbehalt', false, true);
+					case 'NotwendigErwerbstaetig':
+						return _Utils_Tuple3('Notwendiger Selbstbehalt (erwerbstätig)', false, false);
+					case 'NotwendigNichtErwerbstaetig':
+						return _Utils_Tuple3('Notwendiger Selbstbehalt (nicht erwerbstätig)', false, false);
+					default:
+						return _Utils_Tuple3('Eigener Selbstbehalt', true, false);
+				}
+			}();
+			var sbText = _v1.a;
+			var sbEigen = _v1.b;
+			var angemessen = _v1.c;
+			return {
+				abzuege: $author$project$Rechenweg$posten(daten.abzugsposten),
+				angemessen: angemessen,
+				begrenzt: _Utils_cmp(hVor, h) > 0,
+				bereinigt: bereinigt,
+				bezahlt: bezahlt,
+				deckel: A2(
+					$elm$core$Maybe$withDefault,
+					regelbedarf - kgAbzugDeckel,
+					A3($author$project$Constants$getHoechstbetrag, jahr, bereinigt, alter)),
+				deckelZeile: A2(
+					$elm$core$Maybe$map,
+					$elm$core$Tuple$second,
+					A3($author$project$Constants$getEinkommensgruppe, jahr, bereinigt, alter)),
+				h: h,
+				hBerechnet: q * bedarf,
+				hVor: hVor,
+				haupt: $author$project$Rechenweg$zahl(daten.haupttaetigkeit),
+				kgZurechnung: _Utils_eq(model.kindergeldEmpfaenger, person) ? (kg / 2) : 0,
+				offen: A2(wert, e.anteilVaterGesamtbedarf, e.anteilMutterGesamtbedarf),
+				person: person,
+				q: q,
+				sb: sb,
+				sbEigen: sbEigen,
+				sbText: sbText,
+				spiegel: A2(
+					$elm$core$Maybe$withDefault,
+					h,
+					A2(wert, model.haftungsbetragVaterSpiegel, model.haftungsbetragMutterSpiegel)),
+				uebernommen: A2(wert, model.haftungsbetragVaterUebernommen, model.haftungsbetragMutterUebernommen),
+				verteilbar: A2(wert, e.verteilbarerBetragVater, e.verteilbarerBetragMutter),
+				verteilbarRoh: bereinigt - sb,
+				weitere: $author$project$Rechenweg$posten(daten.weitereEinkuenfte)
+			};
+		};
+		var m = eltern($author$project$Types$Mutter);
+		var v = eltern($author$project$Types$Vater);
+		var berechtigt = (_Utils_cmp(v.offen, m.offen) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
+		var verpflichtet = $author$project$Rechenweg$anderer(berechtigt);
+		var differenz = $elm$core$Basics$abs(v.offen - m.offen);
+		var haelfte = differenz / 2;
+		var ausgleich = (!_Utils_eq(berechtigt, kgEmpf)) ? (haelfte + kgViertel) : (haelfte - kgViertel);
+		var zahlbetrag = $elm$core$Basics$ceiling(
+			$elm$core$Basics$abs(ausgleich));
+		var zahler = (ausgleich < 0) ? berechtigt : verpflichtet;
+		var empfaenger = $author$project$Rechenweg$anderer(zahler);
+		var vges = v.verteilbar + m.verteilbar;
+		var ungedeckt = A2($elm$core$Basics$max, 0, bedarf - vges);
+		var von = function (p) {
+			if (p.$ === 'Vater') {
+				return v;
+			} else {
+				return m;
+			}
+		};
+		var status = function (p) {
+			var x = von(p);
+			return $author$project$Rechenweg$deckelStatusVon(
+				{deckel: x.deckel, haftungsbetrag: x.h, spiegel: x.spiegel, uebernommen: x.uebernommen});
+		};
+		var marken = $elm$core$List$concat(
+			_List_fromArray(
+				[
+					(ungedeckt > 0) ? _List_fromArray(
+					[
+						{
+						text: 'Mangelfall: ' + ($author$project$Rechenweg$eur(ungedeckt) + ' ungedeckt'),
+						ziel: 'schritt-3'
+					}
+					]) : ((v.begrenzt || m.begrenzt) ? _List_fromArray(
+					[
+						{text: 'Begrenzung greift', ziel: 'schritt-3'}
+					]) : _List_Nil),
+					A2(
+					$elm$core$List$map,
+					function (p) {
+						return {
+							text: 'Obergrenze ' + ($author$project$Rechenweg$des(p) + ' prüfen'),
+							ziel: 'schritt-3'
+						};
+					},
+					A2(
+						$elm$core$List$filter,
+						function (p) {
+							return _Utils_eq(
+								status(p),
+								$elm$core$Maybe$Just($author$project$Rechenweg$Offen));
+						},
+						_List_fromArray(
+							[$author$project$Types$Vater, $author$project$Types$Mutter]))),
+					((!v.q) || (!m.q)) ? _List_fromArray(
+					[
+						{text: 'Ein Anteil ist 0\u00A0%', ziel: 'schritt-1'}
+					]) : _List_Nil
+				]));
+		var werte = {alter: alter, bedarf: bedarf, e: e, jahr: jahr, kg: kg, m: m, model: model, regelbedarf: regelbedarf, ungedeckt: ungedeckt, v: v, vges: vges};
+		return {
+			anteilMutter: m.q,
+			anteilVater: v.q,
+			bedarf: bedarf,
+			empfaenger: empfaenger,
+			marken: marken,
+			satz: (!zahlbetrag) ? 'Keiner muss etwas zahlen.' : ($author$project$Rechenweg$cap(
+				$author$project$Rechenweg$der(zahler)) + (' zahlt ' + ($author$project$Rechenweg$dem(empfaenger) + (' ' + ($author$project$Rechenweg$eur0(zahlbetrag) + ' pro Monat.'))))),
+			schritte: _List_fromArray(
+				[
+					$author$project$Rechenweg$schritt1(werte),
+					$author$project$Rechenweg$schritt2(werte),
+					A2($author$project$Rechenweg$schritt3, werte, status),
+					$author$project$Rechenweg$schritt4(
+					{ausgleich: ausgleich, berechtigt: berechtigt, differenz: differenz, empfaenger: empfaenger, haelfte: haelfte, kg: kg, kgEmpf: kgEmpf, kgNichtEmpf: kgNichtEmpf, kgViertel: kgViertel, m: m, v: v, verpflichtet: verpflichtet, zahlbetrag: zahlbetrag, zahler: zahler})
+				]),
+			vorschlagMutter: $author$project$Rechenweg$vorschlag(m),
+			vorschlagVater: $author$project$Rechenweg$vorschlag(v),
+			zahlbetrag: zahlbetrag,
+			zahler: zahler
+		};
+	});
+var $author$project$Rechenweg$berechne = function (model) {
+	var e = $author$project$Calculation$calculateAusgleichsanspruch(model);
+	var _v0 = e.regelbedarf;
+	if (_v0.$ === 'Nothing') {
+		return $elm$core$Result$Err('Für diese Eingaben ist kein Regelbedarf hinterlegt. Bitte tragen Sie im Reiter „Kind“ einen individuellen Regelbedarf ein.');
+	} else {
+		var regelbedarf = _v0.a;
+		return $elm$core$Result$Ok(
+			A3($author$project$Rechenweg$aufbauen, model, e, regelbedarf));
+	}
+};
 var $elm$json$Json$Encode$bool = _Json_wrap;
+var $elm$json$Json$Encode$list = F2(
+	function (func, entries) {
+		return _Json_wrap(
+			A3(
+				$elm$core$List$foldl,
+				_Json_addEntry(func),
+				_Json_emptyArray(_Utils_Tuple0),
+				entries));
+	});
+var $author$project$Rechenweg$encodeInlines = function () {
+	var stueck = F2(
+		function (typ, s) {
+			return $elm$core$Maybe$Just(
+				$elm$json$Json$Encode$object(
+					_List_fromArray(
+						[
+							_Utils_Tuple2(
+							't',
+							$elm$json$Json$Encode$string(typ)),
+							_Utils_Tuple2(
+							's',
+							$elm$json$Json$Encode$string(s))
+						])));
+		});
+	return A2(
+		$elm$core$Basics$composeR,
+		$elm$core$List$filterMap(
+			function (i) {
+				switch (i.$) {
+					case 'Text':
+						var s = i.a;
+						return A2(stueck, 'text', s);
+					case 'Fett':
+						var s = i.a;
+						return A2(stueck, 'fett', s);
+					case 'Verweis':
+						var s = i.a;
+						return A2(stueck, 'kuerzel', s);
+					case 'Anker':
+						var s = i.a;
+						return A2(stueck, 'kuerzel', s);
+					case 'Skript':
+						var s = i.b;
+						return A2(stueck, 'text', s);
+					default:
+						return $elm$core$Maybe$Nothing;
+				}
+			}),
+		$elm$json$Json$Encode$list($elm$core$Basics$identity));
+}();
+var $author$project$Rechenweg$absaetzeOhneBalken = function (liste) {
+	return A2(
+		$elm$json$Json$Encode$list,
+		$elm$core$Basics$identity,
+		A2(
+			$elm$core$List$filterMap,
+			function (absatz) {
+				if (absatz.$ === 'Satz') {
+					var stil = absatz.a;
+					var inhalt = absatz.b;
+					return $elm$core$Maybe$Just(
+						$elm$json$Json$Encode$object(
+							_List_fromArray(
+								[
+									_Utils_Tuple2(
+									'stil',
+									$elm$json$Json$Encode$string(
+										function () {
+											switch (stil.$) {
+												case 'Fliesstext':
+													return 'text';
+												case 'Gleichung':
+													return 'gleichung';
+												default:
+													return 'notiz';
+											}
+										}())),
+									_Utils_Tuple2(
+									'inhalt',
+									$author$project$Rechenweg$encodeInlines(inhalt))
+								])));
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			},
+			liste));
+};
+var $author$project$Rechenweg$encodeBlock = function (block) {
+	var typ = F2(
+		function (t, felder) {
+			return $elm$json$Json$Encode$object(
+				A2(
+					$elm$core$List$cons,
+					_Utils_Tuple2(
+						'typ',
+						$elm$json$Json$Encode$string(t)),
+					felder));
+		});
+	switch (block.$) {
+		case 'Blaetter':
+			var blaetter = block.a;
+			return A2(
+				typ,
+				'blaetter',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'blaetter',
+						A2(
+							$elm$json$Json$Encode$list,
+							function (b) {
+								return $elm$json$Json$Encode$object(
+									_List_fromArray(
+										[
+											_Utils_Tuple2(
+											'titel',
+											$elm$json$Json$Encode$string(
+												A2(
+													$elm$core$Maybe$withDefault,
+													'',
+													A2($elm$core$Maybe$map, $author$project$Rechenweg$name, b.person)))),
+											_Utils_Tuple2(
+											'zeilen',
+											A2(
+												$elm$json$Json$Encode$list,
+												function (z) {
+													return $elm$json$Json$Encode$object(
+														_List_fromArray(
+															[
+																_Utils_Tuple2(
+																'op',
+																$elm$json$Json$Encode$string(z.op)),
+																_Utils_Tuple2(
+																'label',
+																$author$project$Rechenweg$encodeInlines(z.label)),
+																_Utils_Tuple2(
+																'herkunft',
+																$author$project$Rechenweg$encodeInlines(z.herkunft)),
+																_Utils_Tuple2(
+																'betrag',
+																$elm$json$Json$Encode$string(z.betrag)),
+																_Utils_Tuple2(
+																'art',
+																$elm$json$Json$Encode$string(
+																	function () {
+																		var _v1 = z.art;
+																		switch (_v1.$) {
+																			case 'Einfach':
+																				return '';
+																			case 'Zwischen':
+																				return 'zwischen';
+																			case 'Summe':
+																				return 'summe';
+																			default:
+																				return 'gekappt';
+																		}
+																	}()))
+															]));
+												},
+												b.zeilen))
+										]));
+							},
+							blaetter))
+					]));
+		case 'Formel':
+			var titel = block.a;
+			var inhalt = block.b;
+			return A2(
+				typ,
+				'formel',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'titel',
+						$author$project$Rechenweg$encodeInlines(titel)),
+						_Utils_Tuple2(
+						'absaetze',
+						$author$project$Rechenweg$absaetzeOhneBalken(inhalt))
+					]));
+		case 'Hinweis':
+			var art = block.a;
+			var titel = block.b;
+			var inhalt = block.c;
+			return A2(
+				typ,
+				'hinweis',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'art',
+						$elm$json$Json$Encode$string(
+							function () {
+								switch (art.$) {
+									case 'Warnung':
+										return 'warnung';
+									case 'Mangel':
+										return 'mangel';
+									default:
+										return 'info';
+								}
+							}())),
+						_Utils_Tuple2(
+						'titel',
+						$author$project$Rechenweg$encodeInlines(titel)),
+						_Utils_Tuple2(
+						'absaetze',
+						$author$project$Rechenweg$absaetzeOhneBalken(inhalt))
+					]));
+		case 'Teil':
+			var titel = block.a;
+			var inhalt = block.b;
+			return A2(
+				typ,
+				'teil',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'titel',
+						$author$project$Rechenweg$encodeInlines(titel)),
+						_Utils_Tuple2(
+						'absaetze',
+						$author$project$Rechenweg$absaetzeOhneBalken(inhalt))
+					]));
+		case 'Transfer':
+			var zeilen = block.a;
+			return A2(
+				typ,
+				'transfer',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'zeilen',
+						A2(
+							$elm$json$Json$Encode$list,
+							function (z) {
+								return $elm$json$Json$Encode$object(
+									_List_fromArray(
+										[
+											_Utils_Tuple2(
+											'wer',
+											$elm$json$Json$Encode$string(z.wer)),
+											_Utils_Tuple2(
+											'was',
+											$author$project$Rechenweg$encodeInlines(z.was)),
+											_Utils_Tuple2(
+											'herkunft',
+											$author$project$Rechenweg$encodeInlines(z.herkunft)),
+											_Utils_Tuple2(
+											'betrag',
+											$elm$json$Json$Encode$string(z.betrag)),
+											_Utils_Tuple2(
+											'summe',
+											$elm$json$Json$Encode$bool(z.summe))
+										]));
+							},
+							zeilen))
+					]));
+		default:
+			var text = block.a;
+			var betrag = block.b;
+			return A2(
+				typ,
+				'endbox',
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'text',
+						$elm$json$Json$Encode$string(text)),
+						_Utils_Tuple2(
+						'betrag',
+						$elm$json$Json$Encode$string(betrag))
+					]));
+	}
+};
+var $elm$json$Json$Encode$int = _Json_wrap;
+var $author$project$Rechenweg$encodeSchritt = function (s) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'nr',
+				$elm$json$Json$Encode$int(s.nr)),
+				_Utils_Tuple2(
+				'titel',
+				$elm$json$Json$Encode$string(s.titel)),
+				_Utils_Tuple2(
+				'kurz',
+				$elm$json$Json$Encode$string(s.kurz)),
+				_Utils_Tuple2(
+				'intro',
+				$elm$json$Json$Encode$string(s.intro)),
+				_Utils_Tuple2(
+				'bloecke',
+				A2($elm$json$Json$Encode$list, $author$project$Rechenweg$encodeBlock, s.bloecke))
+			]));
+};
+var $author$project$Rechenweg$encode = function (rw) {
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'satz',
+				$elm$json$Json$Encode$string(rw.satz)),
+				_Utils_Tuple2(
+				'zahlbetrag',
+				$elm$json$Json$Encode$string(
+					$author$project$Rechenweg$eur0(rw.zahlbetrag))),
+				_Utils_Tuple2(
+				'schritte',
+				A2($elm$json$Json$Encode$list, $author$project$Rechenweg$encodeSchritt, rw.schritte))
+			]));
+};
 var $author$project$ImportExport$encodeSelbstbehalt = function (selbstbehalt) {
 	switch (selbstbehalt.$) {
 		case 'Angemessen':
@@ -7773,16 +10214,6 @@ var $author$project$ImportExport$encodeZusatzbedarf = function (field) {
 					$author$project$ImportExport$getStringBezahltVon(field.bezahltVon)))
 			]));
 };
-var $elm$json$Json$Encode$int = _Json_wrap;
-var $elm$json$Json$Encode$list = F2(
-	function (func, entries) {
-		return _Json_wrap(
-			A3(
-				$elm$core$List$foldl,
-				_Json_addEntry(func),
-				_Json_emptyArray(_Utils_Tuple0),
-				entries));
-	});
 var $author$project$Utils$Format$personToString = function (person) {
 	if (person.$ === 'Vater') {
 		return 'Vater';
@@ -7881,20 +10312,6 @@ var $author$project$ImportExport$encodeModeltoQRCode = function (model) {
 				$elm$json$Json$Encode$bool(model.customRegelbedarf))
 			]));
 	return A2($elm$json$Json$Encode$encode, 0, qrData);
-};
-var $author$project$Elternteil$getAkusativElternTitle = function (person) {
-	if (person.$ === 'Vater') {
-		return 'den Kindsvater';
-	} else {
-		return 'die Kindsmutter';
-	}
-};
-var $author$project$Elternteil$getDativElternTitle = function (person) {
-	if (person.$ === 'Vater') {
-		return 'dem Kindsvater';
-	} else {
-		return 'der Kindsmutter';
-	}
 };
 var $pablohirafuji$elm_qrcode$QRCode$Quartile = {$: 'Quartile'};
 var $pablohirafuji$elm_qrcode$QRCode$QRCode = function (a) {
@@ -9316,17 +11733,6 @@ var $pablohirafuji$elm_qrcode$QRCode$convertError = function (e) {
 		default:
 			return $pablohirafuji$elm_qrcode$QRCode$InputLengthOverflow;
 	}
-};
-var $elm$core$List$append = F2(
-	function (xs, ys) {
-		if (!ys.b) {
-			return xs;
-		} else {
-			return A3($elm$core$List$foldr, $elm$core$List$cons, ys, xs);
-		}
-	});
-var $elm$core$List$concat = function (lists) {
-	return A3($elm$core$List$foldr, $elm$core$List$append, _List_Nil, lists);
 };
 var $pablohirafuji$elm_qrcode$QRCode$Encode$firstFillerByte = 236;
 var $elm$core$List$repeatHelp = F3(
@@ -12446,11 +14852,6 @@ var $justgook$elm_image$Image$Internal$PNG$encodeChunk = F2(
 					$folkertdev$elm_flate$Flate$crc32(kindAndData))
 				]));
 	});
-var $elm$core$List$concatMap = F2(
-	function (f, list) {
-		return $elm$core$List$concat(
-			A2($elm$core$List$map, f, list));
-	});
 var $folkertdev$elm_flate$Flate$Dynamic = function (a) {
 	return {$: 'Dynamic', a: a};
 };
@@ -13010,10 +15411,6 @@ var $folkertdev$elm_flate$LengthLimitedHuffmanCodes$package = function (nodes) {
 		return nodes;
 	}
 };
-var $elm$core$Tuple$pair = F2(
-	function (a, b) {
-		return _Utils_Tuple2(a, b);
-	});
 var $elm$core$Array$repeat = F2(
 	function (n, e) {
 		return A2(
@@ -15547,181 +17944,6 @@ var $author$project$ImportExport$getQRCodeUrl = function (message) {
 			$pablohirafuji$elm_qrcode$QRCode$fromString(message)));
 };
 var $author$project$ImportExport$encodeErgebnis = function (model) {
-	var zusatzbedarfItems = _Utils_ap(model.kind.mehrbedarf, model.kind.sonderbedarf);
-	var sonderbedarfSum = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.sonderbedarf));
-	var qrCodeBase64 = $author$project$ImportExport$getQRCodeUrl(
-		$author$project$ImportExport$encodeModeltoQRCode(model));
-	var mehrbedarfSum = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.mehrbedarf));
-	var zusatzbedarfSum = mehrbedarfSum + sonderbedarfSum;
-	var kindergeldBetreuungsanteilAusgleich = $author$project$Constants$getKindergeld(model.jahr) / 4;
-	var kindEinkuenfteSum = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.einkuenfte));
-	var ergebnis = $author$project$Calculation$calculateAusgleichsanspruch(model);
-	var regelbedarfValue = A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf);
-	var zusatzbedarfVonMutterAnVater = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten)) * ergebnis.haftungsanteilMutter;
-			},
-			A2(
-				$elm$core$List$filter,
-				function (item) {
-					return _Utils_eq(
-						item.bezahltVon,
-						$elm$core$Maybe$Just($author$project$Types$Vater));
-				},
-				zusatzbedarfItems)));
-	var zusatzbedarfVonVaterAnMutter = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten)) * ergebnis.haftungsanteilVater;
-			},
-			A2(
-				$elm$core$List$filter,
-				function (item) {
-					return _Utils_eq(
-						item.bezahltVon,
-						$elm$core$Maybe$Just($author$project$Types$Mutter));
-				},
-				zusatzbedarfItems)));
-	var encodeElternteil = function (person) {
-		var p = function () {
-			if (person.$ === 'Vater') {
-				return model.vater;
-			} else {
-				return model.mutter;
-			}
-		}();
-		var einkommen = $author$project$Elternteil$calculateEinkommen(p);
-		var abzuege = $author$project$Elternteil$sumAbzugsposten(p.abzugsposten);
-		var bereinigt = einkommen - abzuege;
-		var verteilbarerBetrag = A3($author$project$Calculation$calculateVerteilbarerBetrag, bereinigt, person, model);
-		var _v4 = function () {
-			if (person.$ === 'Vater') {
-				return _Utils_Tuple2(ergebnis.haftungsanteilVater * 100, ergebnis.baranteilVater);
-			} else {
-				return _Utils_Tuple2(ergebnis.haftungsanteilMutter * 100, ergebnis.baranteilMutter);
-			}
-		}();
-		var haftungsanteil = _v4.a;
-		var baranteil = _v4.b;
-		return $elm$json$Json$Encode$object(
-			_List_fromArray(
-				[
-					_Utils_Tuple2(
-					'haupttaetigkeit',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(
-							A2(
-								$elm$core$Maybe$withDefault,
-								0,
-								$author$project$Utils$Format$formatInputToFloat(p.haupttaetigkeit))))),
-					_Utils_Tuple2(
-					'weitereEinkuenfte',
-					A2(
-						$elm$json$Json$Encode$list,
-						$author$project$ImportExport$encodeStringFieldType,
-						A2(
-							$elm$core$List$filter,
-							function (item) {
-								return !$elm$core$String$isEmpty(item.kosten);
-							},
-							p.weitereEinkuenfte))),
-					_Utils_Tuple2(
-					'weitereEinkuenfteGesamt',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(
-							$author$project$Elternteil$calculateWeitereEinkuenfte(p.weitereEinkuenfte)))),
-					_Utils_Tuple2(
-					'einkommen',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(einkommen))),
-					_Utils_Tuple2(
-					'abzugsposten',
-					A2(
-						$elm$json$Json$Encode$list,
-						$author$project$ImportExport$encodeStringFieldType,
-						A2(
-							$elm$core$List$filter,
-							function (item) {
-								return !$elm$core$String$isEmpty(item.kosten);
-							},
-							p.abzugsposten))),
-					_Utils_Tuple2(
-					'abzuegeGesamt',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(abzuege))),
-					_Utils_Tuple2(
-					'bereinigtesEinkommen',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(bereinigt))),
-					_Utils_Tuple2(
-					'selbstbehalt',
-					$author$project$ImportExport$encodeSelbstbehalt(p.selbstbehalt)),
-					_Utils_Tuple2(
-					'haftungsanteil',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(haftungsanteil))),
-					_Utils_Tuple2(
-					'baranteil',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(baranteil))),
-					_Utils_Tuple2(
-					'betreuungsanteil',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(ergebnis.betreuungsanteil))),
-					_Utils_Tuple2(
-					'verteilbarerBetrag',
-					$elm$json$Json$Encode$string(
-						$author$project$Utils$Format$formatEuroRounded(verteilbarerBetrag)))
-				]));
-	};
-	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
-	var bedarfOhneZusatzbedarf = A2($elm$core$Basics$max, 0, regelbedarfValue - kindEinkuenfteSum);
-	var auszugleichenderBetragNachAnrechnung = differenzNachAnrechnung / 2;
-	var anteilVaterOhneZusatzbedarf = ergebnis.haftungsanteilVater * bedarfOhneZusatzbedarf;
-	var anteilMutterOhneZusatzbedarf = ergebnis.haftungsanteilMutter * bedarfOhneZusatzbedarf;
-	var differenzOhneZusatzbedarf = $elm$core$Basics$abs(anteilVaterOhneZusatzbedarf - anteilMutterOhneZusatzbedarf);
-	var auszugleichenderBetragOhneZusatzbedarf = differenzOhneZusatzbedarf / 2;
-	var anspruchsberechtigtOhneZusatzbedarf = (_Utils_cmp(anteilVaterOhneZusatzbedarf, anteilMutterOhneZusatzbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var nichtAnspruchsberechtigtOhneZusatzbedarf = _Utils_eq(anspruchsberechtigtOhneZusatzbedarf, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var anspruchsberechtigtNachAnrechnung = (_Utils_cmp(ergebnis.anteilVaterGesamtbedarf, ergebnis.anteilMutterGesamtbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var ausgleichsanspruchNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich) : (auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich)) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich) : (auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich));
-	var nichtAnspruchsberechtigtNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
@@ -15732,276 +17954,26 @@ var $author$project$ImportExport$encodeErgebnis = function (model) {
 				'monat',
 				$elm$json$Json$Encode$string(model.monat)),
 				_Utils_Tuple2(
-				'vater',
-				encodeElternteil($author$project$Types$Vater)),
+				'durchschnitt',
+				$elm$json$Json$Encode$bool(model.durchschnittseinkommen)),
 				_Utils_Tuple2(
-				'mutter',
-				encodeElternteil($author$project$Types$Mutter)),
-				_Utils_Tuple2(
-				'gesamtEinkommen',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtEinkommen))),
-				_Utils_Tuple2(
-				'verteilbarerBetragGesamt',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragGesamt))),
-				_Utils_Tuple2(
-				'kindsalter',
-				$elm$json$Json$Encode$int(model.kind.alter)),
-				_Utils_Tuple2(
-				'regelbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf)))),
-				_Utils_Tuple2(
-				'customRegelbedarf',
-				$elm$json$Json$Encode$bool(model.customRegelbedarf)),
-				_Utils_Tuple2(
-				'kindeinkuenfte',
-				A2(
-					$elm$json$Json$Encode$list,
-					$author$project$ImportExport$encodeStringFieldType,
-					A2(
-						$elm$core$List$filter,
-						function (item) {
-							return !$elm$core$String$isEmpty(item.kosten);
-						},
-						model.kind.einkuenfte))),
-				_Utils_Tuple2(
-				'einkuenfteGesamt',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						$elm$core$List$sum(
-							A2(
-								$elm$core$List$map,
-								function (item) {
-									return A2(
-										$elm$core$Maybe$withDefault,
-										0,
-										$author$project$Utils$Format$formatInputToFloat(item.kosten));
-								},
-								model.kind.einkuenfte))))),
-				_Utils_Tuple2(
-				'mehrbedarf',
-				A2(
-					$elm$json$Json$Encode$list,
-					$author$project$ImportExport$encodeZusatzbedarf,
-					A2(
-						$elm$core$List$filter,
-						function (item) {
-							return !$elm$core$String$isEmpty(item.kosten);
-						},
-						model.kind.mehrbedarf))),
-				_Utils_Tuple2(
-				'sonderbedarf',
-				A2(
-					$elm$json$Json$Encode$list,
-					$author$project$ImportExport$encodeZusatzbedarf,
-					A2(
-						$elm$core$List$filter,
-						function (item) {
-							return !$elm$core$String$isEmpty(item.kosten);
-						},
-						model.kind.sonderbedarf))),
-				_Utils_Tuple2(
-				'erbrachteLeistungen',
-				A2(
-					$elm$json$Json$Encode$list,
-					$author$project$ImportExport$encodeZusatzbedarf,
-					A2(
-						$elm$core$List$filter,
-						function (item) {
-							return !$elm$core$String$isEmpty(item.kosten);
-						},
-						model.kind.erbrachteLeistungen))),
-				_Utils_Tuple2(
-				'sonderbedarfSum',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(sonderbedarfSum))),
-				_Utils_Tuple2(
-				'mehrbedarfSum',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(mehrbedarfSum))),
-				_Utils_Tuple2(
-				'zusatzbedarfSum',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(zusatzbedarfSum))),
-				_Utils_Tuple2(
-				'gesamtbedarf_ohneGetrageneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_ohneGetrageneZusatzbedarf))),
-				_Utils_Tuple2(
-				'gesamtbedarf_mitGetrageneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf))),
-				_Utils_Tuple2(
-				'kindergeld',
-				$elm$json$Json$Encode$int(
-					$author$project$Constants$getKindergeld(model.jahr))),
-				_Utils_Tuple2(
-				'kindergeldEmpfaenger',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(model.kindergeldEmpfaenger))),
-				_Utils_Tuple2(
-				'anspruchsberechtigt',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(ergebnis.anspruchsberechtigt))),
-				_Utils_Tuple2(
-				'nichtanspruchsberechtigt',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(ergebnis.nichtanspruchsberechtigt))),
-				_Utils_Tuple2(
-				'haftungsbetragVater',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater))),
-				_Utils_Tuple2(
-				'haftungsbetragMutter',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter))),
-				_Utils_Tuple2(
-				'haftungsbetragVaterVorBegrenzung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVaterVorBegrenzung))),
-				_Utils_Tuple2(
-				'haftungsbetragMutterVorBegrenzung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutterVorBegrenzung))),
-				_Utils_Tuple2(
-				'anteilVaterGesamtbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.anteilVaterGesamtbedarf))),
-				_Utils_Tuple2(
-				'anteilMutterGesamtbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.anteilMutterGesamtbedarf))),
-				_Utils_Tuple2(
-				'haftungsbetragVaterSpiegel',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel)))),
-				_Utils_Tuple2(
-				'haftungsbetragMutterSpiegel',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel)))),
-				_Utils_Tuple2(
-				'differenzAnteil',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.differenzAnteil))),
-				_Utils_Tuple2(
-				'bedarfOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(bedarfOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'anteilVaterOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(anteilVaterOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'anteilMutterOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(anteilMutterOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'differenzOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(differenzOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'auszugleichenderBetragOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'anspruchsberechtigtOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(anspruchsberechtigtOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'nichtAnspruchsberechtigtOhneZusatzbedarf',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(nichtAnspruchsberechtigtOhneZusatzbedarf))),
-				_Utils_Tuple2(
-				'zusatzbedarfVonVaterAnMutter',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(zusatzbedarfVonVaterAnMutter))),
-				_Utils_Tuple2(
-				'zusatzbedarfVonMutterAnVater',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(zusatzbedarfVonMutterAnVater))),
-				_Utils_Tuple2(
-				'differenzNachAnrechnung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(differenzNachAnrechnung))),
-				_Utils_Tuple2(
-				'auszugleichenderBetragNachAnrechnung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung))),
-				_Utils_Tuple2(
-				'anspruchsberechtigtNachAnrechnung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(anspruchsberechtigtNachAnrechnung))),
-				_Utils_Tuple2(
-				'nichtAnspruchsberechtigtNachAnrechnung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(nichtAnspruchsberechtigtNachAnrechnung))),
-				_Utils_Tuple2(
-				'haftungsbetragVaterInput',
-				$elm$json$Json$Encode$string(model.haftungsbetragVaterInput)),
-				_Utils_Tuple2(
-				'haftungsbetragMutterInput',
-				$elm$json$Json$Encode$string(model.haftungsbetragMutterInput)),
-				_Utils_Tuple2(
-				'hftInput',
-				$elm$json$Json$Encode$string(
-					function () {
-						var _v0 = model.haftungsbetragQuelle;
-						if (_v0.$ === 'Just') {
-							if (_v0.a.$ === 'Vorschlag') {
-								var _v1 = _v0.a;
-								return 'Vorschlag';
-							} else {
-								var _v2 = _v0.a;
-								return 'Individuell';
-							}
-						} else {
-							return '';
-						}
-					}())),
-				_Utils_Tuple2(
-				'kindergeldBetreuungsanteilAusgleich',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteilAusgleich))),
-				_Utils_Tuple2(
-				'ausgleichsanspruchNachAnrechnung',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ausgleichsanspruchNachAnrechnung))),
-				_Utils_Tuple2(
-				'abzufuehrendesKindergeld',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.abzufuehrendesKindergeld))),
-				_Utils_Tuple2(
-				'abzVon',
-				$elm$json$Json$Encode$string(
-					$author$project$Elternteil$getDativElternTitle(ergebnis.anspruchsberechtigt))),
-				_Utils_Tuple2(
-				'abzAn',
-				$elm$json$Json$Encode$string(
-					$author$project$Elternteil$getAkusativElternTitle(ergebnis.nichtanspruchsberechtigt))),
-				_Utils_Tuple2(
-				'auszugleichenderBetrag',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.auszugleichenderBetrag))),
-				_Utils_Tuple2(
-				'haelftigesKindergeld',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						$author$project$Constants$getKindergeld(model.jahr) / 2))),
-				_Utils_Tuple2(
-				'ausgleichsanspruch',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(
-						A2($elm$core$Maybe$withDefault, 0, ergebnis.ausgleichsanspruch)))),
+				'rechenweg',
+				function () {
+					var _v0 = $author$project$Rechenweg$berechne(model);
+					if (_v0.$ === 'Ok') {
+						var rw = _v0.a;
+						return $author$project$Rechenweg$encode(rw);
+					} else {
+						return $elm$json$Json$Encode$null;
+					}
+				}()),
 				_Utils_Tuple2(
 				'qrCodeBase64',
 				function () {
-					if (qrCodeBase64.$ === 'Just') {
-						var base64 = qrCodeBase64.a;
+					var _v1 = $author$project$ImportExport$getQRCodeUrl(
+						$author$project$ImportExport$encodeModeltoQRCode(model));
+					if (_v1.$ === 'Just') {
+						var base64 = _v1.a;
 						return $elm$json$Json$Encode$string(base64);
 					} else {
 						return $elm$json$Json$Encode$null;
@@ -16526,6 +18498,24 @@ var $author$project$Main$update = F2(
 							}),
 						$elm$core$Platform$Cmd$none);
 				}
+			case 'ResetHaftungsbetrag':
+				var person = msg.a;
+				var ohne = function () {
+					if (person.$ === 'Vater') {
+						return _Utils_update(
+							model,
+							{haftungsbetragVaterUebernommen: $elm$core$Maybe$Nothing});
+					} else {
+						return _Utils_update(
+							model,
+							{haftungsbetragMutterUebernommen: $elm$core$Maybe$Nothing});
+					}
+				}();
+				return _Utils_Tuple2(
+					(_Utils_eq(ohne.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing) && _Utils_eq(ohne.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing)) ? _Utils_update(
+						ohne,
+						{haftungsbetragQuelle: $elm$core$Maybe$Nothing}) : ohne,
+					$elm$core$Platform$Cmd$none);
 			case 'Update':
 				var a = msg.a;
 				switch (a.$) {
@@ -16713,12 +18703,12 @@ var $author$project$Main$update = F2(
 			case 'UpdateElternDaten':
 				var person = msg.a;
 				var aktion = msg.b;
-				var _v6 = _Utils_Tuple2(person, aktion);
-				if (_v6.a.$ === 'Vater') {
-					switch (_v6.b.$) {
+				var _v7 = _Utils_Tuple2(person, aktion);
+				if (_v7.a.$ === 'Vater') {
+					switch (_v7.b.$) {
 						case 'UpdateHaupttaetigkeit':
-							var _v7 = _v6.a;
-							var haupttaetigkeit = _v6.b.a;
+							var _v8 = _v7.a;
+							var haupttaetigkeit = _v7.b.a;
 							var updatedVater = A5($author$project$Main$updateElternDaten, model.vater, haupttaetigkeit, model.vater.weitereEinkuenfte, model.vater.abzugsposten, model.vater.selbstbehalt);
 							return _Utils_Tuple2(
 								_Utils_update(
@@ -16726,8 +18716,8 @@ var $author$project$Main$update = F2(
 									{showErgebnis: false, vater: updatedVater}),
 								$elm$core$Platform$Cmd$none);
 						case 'UpdateSelbstbehalt':
-							var _v9 = _v6.a;
-							var selb = _v6.b.a;
+							var _v10 = _v7.a;
+							var selb = _v7.b.a;
 							var updatedVater = A5(
 								$author$project$Main$updateElternDaten,
 								model.vater,
@@ -16741,11 +18731,11 @@ var $author$project$Main$update = F2(
 									{showErgebnis: false, vater: updatedVater}),
 								$elm$core$Platform$Cmd$none);
 						case 'ApplyDurchschnittseinkommen':
-							var _v11 = _v6.a;
-							var _v12 = _v6.b;
-							var _v13 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.vater.einkommenZumDurchschnittsberechnung);
-							if (_v13.$ === 'Just') {
-								var durchschnitt = _v13.a;
+							var _v12 = _v7.a;
+							var _v13 = _v7.b;
+							var _v14 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.vater.einkommenZumDurchschnittsberechnung);
+							if (_v14.$ === 'Just') {
+								var durchschnitt = _v14.a;
 								var updatedVater = A5(
 									$author$project$Main$updateElternDaten,
 									model.vater,
@@ -16762,8 +18752,8 @@ var $author$project$Main$update = F2(
 								return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 							}
 						default:
-							var _v17 = _v6.a;
-							var a = _v6.b.a;
+							var _v18 = _v7.a;
+							var a = _v7.b.a;
 							switch (a.$) {
 								case 'AddPosten':
 									var postenType = a.a;
@@ -16792,10 +18782,10 @@ var $author$project$Main$update = F2(
 							}
 					}
 				} else {
-					switch (_v6.b.$) {
+					switch (_v7.b.$) {
 						case 'UpdateHaupttaetigkeit':
-							var _v8 = _v6.a;
-							var haupttaetigkeit = _v6.b.a;
+							var _v9 = _v7.a;
+							var haupttaetigkeit = _v7.b.a;
 							var updatedMutter = A5($author$project$Main$updateElternDaten, model.mutter, haupttaetigkeit, model.mutter.weitereEinkuenfte, model.mutter.abzugsposten, model.mutter.selbstbehalt);
 							return _Utils_Tuple2(
 								_Utils_update(
@@ -16803,8 +18793,8 @@ var $author$project$Main$update = F2(
 									{mutter: updatedMutter, showErgebnis: false}),
 								$elm$core$Platform$Cmd$none);
 						case 'UpdateSelbstbehalt':
-							var _v10 = _v6.a;
-							var selb = _v6.b.a;
+							var _v11 = _v7.a;
+							var selb = _v7.b.a;
 							var updatedMutter = A5(
 								$author$project$Main$updateElternDaten,
 								model.mutter,
@@ -16818,11 +18808,11 @@ var $author$project$Main$update = F2(
 									{mutter: updatedMutter, showErgebnis: false}),
 								$elm$core$Platform$Cmd$none);
 						case 'ApplyDurchschnittseinkommen':
-							var _v14 = _v6.a;
-							var _v15 = _v6.b;
-							var _v16 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.mutter.einkommenZumDurchschnittsberechnung);
-							if (_v16.$ === 'Just') {
-								var durchschnitt = _v16.a;
+							var _v15 = _v7.a;
+							var _v16 = _v7.b;
+							var _v17 = $author$project$Elternteil$calculateDurchschnittseinkommen(model.mutter.einkommenZumDurchschnittsberechnung);
+							if (_v17.$ === 'Just') {
+								var durchschnitt = _v17.a;
 								var updatedMutter = A5(
 									$author$project$Main$updateElternDaten,
 									model.mutter,
@@ -16839,8 +18829,8 @@ var $author$project$Main$update = F2(
 								return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 							}
 						default:
-							var _v19 = _v6.a;
-							var a = _v6.b.a;
+							var _v20 = _v7.a;
+							var a = _v7.b.a;
 							switch (a.$) {
 								case 'AddPosten':
 									var postenType = a.a;
@@ -16922,9 +18912,9 @@ var $author$project$Main$update = F2(
 							$author$project$Main$sendImageForQRDecode(imageDataUrl));
 					case 'QRDecoded':
 						var result = a.a;
-						var _v24 = A2($elm$json$Json$Decode$decodeString, $author$project$ImportExport$decodeQRCodeData, result);
-						if (_v24.$ === 'Ok') {
-							var decodedData = _v24.a;
+						var _v25 = A2($elm$json$Json$Decode$decodeString, $author$project$ImportExport$decodeQRCodeData, result);
+						if (_v25.$ === 'Ok') {
+							var decodedData = _v25.a;
 							return _Utils_Tuple2(
 								_Utils_update(
 									model,
@@ -16946,7 +18936,7 @@ var $author$project$Main$update = F2(
 									}),
 								$author$project$Main$stopCameraScanner(_Utils_Tuple0));
 						} else {
-							var err = _v24.a;
+							var err = _v25.a;
 							return _Utils_Tuple2(
 								_Utils_update(
 									model,
@@ -17748,495 +19738,104 @@ var $author$project$View$Components$importFileSection = function (model) {
 			]));
 };
 var $elm$html$Html$section = _VirtualDom_node('section');
-var $author$project$Types$EditSelbstbehalt = function (a) {
-	return {$: 'EditSelbstbehalt', a: a};
-};
 var $author$project$Types$Export = function (a) {
 	return {$: 'Export', a: a};
 };
 var $author$project$Types$ExportPdf = {$: 'ExportPdf'};
-var $elm$html$Html$br = _VirtualDom_node('br');
-var $author$project$View$Components$dativMitArtikel = function (person) {
-	if (person.$ === 'Vater') {
-		return 'dem Vater';
-	} else {
-		return 'der Mutter';
-	}
-};
-var $elm$html$Html$dd = _VirtualDom_node('dd');
-var $elm$html$Html$dl = _VirtualDom_node('dl');
-var $elm$html$Html$dt = _VirtualDom_node('dt');
-var $author$project$Constants$zahlungsdeckelTabelle2023 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 312},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 334},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 356},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 378},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 400},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 435},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 470},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 505},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 540},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 575},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 610},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 645},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 680},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 715},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 749}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 377},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 403},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 428},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 453},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 478},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 518},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 558},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 598},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 639},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 679},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 719},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 759},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 799},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 839},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 879}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 463},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 493},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 522},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 552},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 581},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 628},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 675},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 722},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 769},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 816},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 863},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 910},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 957},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 1004},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1051}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 378},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 410},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 441},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 473},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 504},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 554},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 605},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 655},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 705},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 755},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 806},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 856},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 906},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 956},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1006}
-				])
-		}
-		]),
-	jahr: '2023'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2024 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 355},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 490},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 643},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 720},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 797},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 835}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 509},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 581},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 625},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 669},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 713},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 757},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 801},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 845},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 889},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 933},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 977}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 520},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 553},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 585},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 617},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 649},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 701},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 753},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 804},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 856},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 907},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 959},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1011},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1062},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1114},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1165}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 543},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 632},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 798},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 853},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 908},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 963},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1018},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1073},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1128}
-				])
-		}
-		]),
-	jahr: '2024'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2025 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 354.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 489.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 644.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 721.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 798.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 836.5}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 510.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 582.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 626.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 670.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 715.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 759.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 803.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 848.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 892.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 936.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 980.5}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 521.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 554.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 586.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 619.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 651.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 703.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 755.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 807.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 859.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 911.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 963.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1015.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1067.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1119.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1170.5}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 438},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 473},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 542},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 633},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 799},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 854},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 910},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 965},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1021},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1076},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1131}
-				])
-		}
-		]),
-	jahr: '2025'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2026 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 356.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 381.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 405.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 429.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 454.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 493.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 531.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 570.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 609.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 648.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 687.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 726.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 765.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 804.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 842.5}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 428.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 456.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 484.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 512.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 540.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 585.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 629.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 674.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 719.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 763.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 808.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 853.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 897.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 942.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 986.5}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 523.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 556.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 589.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 621.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 654.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 706.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 759.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 811.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 863.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 915.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 968.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1020.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1072.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1124.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1176.5}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 509},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 544},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 579},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 635},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 691},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 747},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 802},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 858},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 914},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 970},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1026},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1082},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1137}
-				])
-		}
-		]),
-	jahr: '2026'
-};
-var $author$project$Constants$getTabelleForYearHoechsbetrag = function (jahr) {
-	switch (jahr) {
-		case '2023':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2023);
-		case '2024':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2024);
-		case '2025':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2025);
-		case '2026':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2026);
-		default:
-			return $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Constants$getHoechstbetrag = F3(
-	function (jahr, income, alter) {
-		return A2(
-			$elm$core$Maybe$andThen,
-			function (eintrag) {
-				return $elm$core$List$head(
-					A2(
-						$elm$core$List$filterMap,
-						$author$project$Constants$matchIncome(income),
-						eintrag.einkommensgruppen));
-			},
-			A2(
-				$elm$core$Maybe$andThen,
-				function (tabelle) {
-					return $elm$core$List$head(
-						A2(
-							$elm$core$List$filter,
-							function (e) {
-								return _Utils_eq(
-									e.altersgruppe,
-									$author$project$Constants$getAltersgruppe(alter));
-							},
-							tabelle.eintraege));
-				},
-				$author$project$Constants$getTabelleForYearHoechsbetrag(jahr)));
-	});
 var $elm$html$Html$h2 = _VirtualDom_node('h2');
-var $elm$html$Html$h3 = _VirtualDom_node('h3');
-var $elm$core$List$intersperse = F2(
-	function (sep, xs) {
-		if (!xs.b) {
-			return _List_Nil;
-		} else {
-			var hd = xs.a;
-			var tl = xs.b;
-			var step = F2(
-				function (x, rest) {
-					return A2(
-						$elm$core$List$cons,
-						sep,
-						A2($elm$core$List$cons, x, rest));
-				});
-			var spersed = A3($elm$core$List$foldr, step, _List_Nil, tl);
-			return A2($elm$core$List$cons, hd, spersed);
+var $author$project$View$Rechenweg$laeufe = function (s) {
+	return A3(
+		$elm$core$String$foldr,
+		F2(
+			function (c, acc) {
+				if (acc.b) {
+					var kopf = acc.a;
+					var rest = acc.b;
+					var _v1 = $elm$core$String$uncons(kopf);
+					if (_v1.$ === 'Just') {
+						var _v2 = _v1.a;
+						var k = _v2.a;
+						return _Utils_eq(
+							$elm$core$Char$isAlpha(k),
+							$elm$core$Char$isAlpha(c)) ? A2(
+							$elm$core$List$cons,
+							A2($elm$core$String$cons, c, kopf),
+							rest) : A2(
+							$elm$core$List$cons,
+							$elm$core$String$fromChar(c),
+							acc);
+					} else {
+						return A2(
+							$elm$core$List$cons,
+							$elm$core$String$fromChar(c),
+							rest);
+					}
+				} else {
+					return _List_fromArray(
+						[
+							$elm$core$String$fromChar(c)
+						]);
+				}
+			}),
+		_List_Nil,
+		s);
+};
+var $author$project$View$Rechenweg$personenText = function (s) {
+	var klasse = function (wort) {
+		switch (wort) {
+			case 'Vater':
+				return $elm$core$Maybe$Just('pv');
+			case 'Vaters':
+				return $elm$core$Maybe$Just('pv');
+			case 'Mutter':
+				return $elm$core$Maybe$Just('pm');
+			default:
+				return $elm$core$Maybe$Nothing;
 		}
-	});
-var $author$project$View$Components$nominativMitArtikel = function (person) {
-	if (person.$ === 'Vater') {
-		return 'Der Vater';
-	} else {
-		return 'Die Mutter';
-	}
+	};
+	var _v0 = A3(
+		$elm$core$List$foldr,
+		F2(
+			function (teil, _v1) {
+				var puffer = _v1.a;
+				var acc = _v1.b;
+				var _v2 = klasse(teil);
+				if (_v2.$ === 'Just') {
+					var k = _v2.a;
+					return _Utils_Tuple2(
+						'',
+						A2(
+							$elm$core$List$cons,
+							A2(
+								$elm$html$Html$span,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class(k)
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(teil)
+									])),
+							(puffer === '') ? acc : A2(
+								$elm$core$List$cons,
+								$elm$html$Html$text(puffer),
+								acc)));
+				} else {
+					return _Utils_Tuple2(
+						_Utils_ap(teil, puffer),
+						acc);
+				}
+			}),
+		_Utils_Tuple2('', _List_Nil),
+		$author$project$View$Rechenweg$laeufe(s));
+	var rest = _v0.a;
+	var knoten = _v0.b;
+	return (rest === '') ? knoten : A2(
+		$elm$core$List$cons,
+		$elm$html$Html$text(rest),
+		knoten);
 };
-var $elm$html$Html$a = _VirtualDom_node('a');
-var $elm$html$Html$Attributes$href = function (url) {
-	return A2(
-		$elm$html$Html$Attributes$stringProperty,
-		'href',
-		_VirtualDom_noJavaScriptUri(url));
-};
-var $author$project$View$Components$skriptLink = F2(
-	function (anker, label) {
-		return A2(
-			$elm$html$Html$a,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$href('#'),
-					A2($elm$html$Html$Attributes$attribute, 'data-skript', anker),
-					$elm$html$Html$Attributes$class('skript-link'),
-					A2($elm$html$Html$Attributes$attribute, 'title', 'Im Skript nachlesen')
-				]),
-			_List_fromArray(
-				[
-					$elm$html$Html$text(label)
-				]));
-	});
 var $elm$html$Html$strong = _VirtualDom_node('strong');
-var $elm$html$Html$table = _VirtualDom_node('table');
-var $elm$html$Html$tbody = _VirtualDom_node('tbody');
-var $elm$html$Html$td = _VirtualDom_node('td');
-var $elm$html$Html$th = _VirtualDom_node('th');
-var $elm$html$Html$thead = _VirtualDom_node('thead');
-var $elm$html$Html$tr = _VirtualDom_node('tr');
-var $author$project$View$Components$viewBegrenzungHinweis = F4(
-	function (elternteilGenitiv, urspruenglicherBetrag, begrenzterBetrag, verteilbarerBetrag) {
-		return (_Utils_cmp(urspruenglicherBetrag, begrenzterBetrag) > 0) ? A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$class('notification is-warning is-light')
-				]),
-			_List_fromArray(
-				[
-					$elm$html$Html$text(
-					'Der ursprünglich berechnete Haftungsbetrag ' + (elternteilGenitiv + (' von ' + ($author$project$Utils$Format$formatEuroRounded(urspruenglicherBetrag) + ('\u00A0€ übersteigt den verteilbaren Betrag von ' + ($author$project$Utils$Format$formatEuroRounded(verteilbarerBetrag) + '\u00A0€. Der Haftungsbetrag wurde entsprechend begrenzt.'))))))
-				])) : $elm$html$Html$text('');
-	});
 var $author$project$View$Components$viewErgebnisPerson = F2(
 	function (rolle, person) {
 		var klasse = function () {
@@ -18294,163 +19893,759 @@ var $author$project$View$Components$viewErgebnisPerson = F2(
 						]))
 				]));
 	});
-var $author$project$Types$ApplyHaftungsbetrag = F3(
-	function (a, b, c) {
-		return {$: 'ApplyHaftungsbetrag', a: a, b: b, c: c};
-	});
-var $author$project$Types$ToggleView = function (a) {
-	return {$: 'ToggleView', a: a};
+var $elm$html$Html$dd = _VirtualDom_node('dd');
+var $elm$html$Html$dl = _VirtualDom_node('dl');
+var $elm$html$Html$dt = _VirtualDom_node('dt');
+var $elm$html$Html$a = _VirtualDom_node('a');
+var $elm$html$Html$Attributes$href = function (url) {
+	return A2(
+		$elm$html$Html$Attributes$stringProperty,
+		'href',
+		_VirtualDom_noJavaScriptUri(url));
 };
-var $author$project$Types$ToggleVorschlagHft = {$: 'ToggleVorschlagHft'};
-var $author$project$Types$Vorschlag = {$: 'Vorschlag'};
-var $author$project$View$Components$viewHHinweisAnteilEltern = F3(
-	function (model, elterenteil, einkommen) {
-		var uebernommenerWert = function () {
-			if (elterenteil.$ === 'Vater') {
-				return model.haftungsbetragVaterUebernommen;
-			} else {
-				return model.haftungsbetragMutterUebernommen;
-			}
-		}();
-		var spiegelWert = _Utils_eq(elterenteil, $author$project$Types$Vater) ? A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel) : A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel);
-		var hoechstbetrag = A3($author$project$Constants$getHoechstbetrag, model.jahr, einkommen, model.kind.alter);
-		var vorschlagWert = A2($elm$core$Maybe$withDefault, 0, hoechstbetrag);
-		var statusText = function () {
-			if (uebernommenerWert.$ === 'Just') {
-				var wert = uebernommenerWert.a;
-				return _Utils_eq(wert, vorschlagWert) ? ' (als Haftungsbetrag übernommen)' : ' (individuell festgesetzt)';
-			} else {
-				return ' (noch nicht angewendet)';
-			}
-		}();
-		var elternText = function () {
-			if (elterenteil.$ === 'Vater') {
-				return 'Vater';
-			} else {
-				return 'Mutter';
-			}
-		}();
+var $author$project$View$Components$skriptLink = F2(
+	function (anker, label) {
+		return A2(
+			$elm$html$Html$a,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$href('#'),
+					A2($elm$html$Html$Attributes$attribute, 'data-skript', anker),
+					$elm$html$Html$Attributes$class('skript-link'),
+					A2($elm$html$Html$Attributes$attribute, 'title', 'Im Skript nachlesen')
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text(label)
+				]));
+	});
+var $author$project$View$Components$viewGlossar = A2(
+	$elm$html$Html$details,
+	_List_fromArray(
+		[
+			$elm$html$Html$Attributes$class('ergebnis-glossar')
+		]),
+	_List_fromArray(
+		[
+			A2(
+			$elm$html$Html$summary,
+			_List_Nil,
+			_List_fromArray(
+				[
+					$elm$html$Html$text('Begriffe kurz erklärt')
+				])),
+			A2(
+			$elm$html$Html$dl,
+			_List_Nil,
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Ausgleichszahlung')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Betrag, den ein Elternteil dem anderen monatlich zahlt, damit die Kosten des Kindes fair verteilt sind.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Bedarf des Kindes')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Die monatlichen Kosten des Kindes.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'sockelbetrag', 'Selbstbehalt')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Betrag, der einem Elternteil für den eigenen Lebensunterhalt bleibt.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'bereinigtes-einkommen', 'Bereinigtes Einkommen')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Einkommen nach Abzügen.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Haftungsanteil')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Anteil an den Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Betreuungsanteil / Baranteil')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Betreuungsanteil: der Anteil, den ein Elternteil durch Zeit mit dem Kind leistet. Baranteil: der Anteil, den er mit Geld leistet.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Kindergeldverrechnung')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Das Kindergeld wird zwischen den Eltern angerechnet, weil es nur an eine Person gezahlt wird.')
+						])),
+					A2(
+					$elm$html$Html$dt,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Begrenzung')
+						])),
+					A2(
+					$elm$html$Html$dd,
+					_List_Nil,
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Der Anteil wird auf einen Höchstbetrag beschränkt.')
+						]))
+				]))
+		]));
+var $author$project$View$Rechenweg$viewMarken = function (marken) {
+	return $elm$core$List$isEmpty(marken) ? $elm$html$Html$text('') : A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('rw-marken')
+			]),
+		A2(
+			$elm$core$List$map,
+			function (marke) {
+				return A2(
+					$elm$html$Html$a,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('rw-marke'),
+							$elm$html$Html$Attributes$href('#' + marke.ziel)
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(marke.text)
+						]));
+			},
+			marken));
+};
+var $elm$core$String$toLower = _String_toLower;
+var $author$project$Rechenweg$kuerzelId = function (kuerzel) {
+	return 'd-' + $elm$core$String$toLower(
+		A3($elm$core$String$replace, ' ', '-', kuerzel));
+};
+var $elm$core$String$endsWith = _String_endsWith;
+var $author$project$View$Rechenweg$kuerzelKlasse = function (k) {
+	return A2($elm$core$String$endsWith, ' Vater', k) ? 'kuerzel kv' : (A2($elm$core$String$endsWith, ' Mutter', k) ? 'kuerzel km' : 'kuerzel');
+};
+var $elm$html$Html$Attributes$title = $elm$html$Html$Attributes$stringProperty('title');
+var $author$project$View$Rechenweg$inlines = $elm$core$List$concatMap(
+	function (stueck) {
+		switch (stueck.$) {
+			case 'Text':
+				var s = stueck.a;
+				return $author$project$View$Rechenweg$personenText(s);
+			case 'NurAnsicht':
+				var s = stueck.a;
+				return $author$project$View$Rechenweg$personenText(s);
+			case 'Fett':
+				var s = stueck.a;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$strong,
+						_List_Nil,
+						$author$project$View$Rechenweg$personenText(s))
+					]);
+			case 'Verweis':
+				var k = stueck.a;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class(
+								$author$project$View$Rechenweg$kuerzelKlasse(k)),
+								$elm$html$Html$Attributes$href(
+								'#' + $author$project$Rechenweg$kuerzelId(k)),
+								A2($elm$html$Html$Attributes$attribute, 'data-ref', ''),
+								$elm$html$Html$Attributes$title('Zur Herkunft springen')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(k)
+							]))
+					]);
+			case 'Anker':
+				var k = stueck.a;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$span,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class(
+								$author$project$View$Rechenweg$kuerzelKlasse(k)),
+								$elm$html$Html$Attributes$id(
+								$author$project$Rechenweg$kuerzelId(k))
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(k)
+							]))
+					]);
+			default:
+				var anker = stueck.a;
+				var label = stueck.b;
+				return _List_fromArray(
+					[
+						A2(
+						$elm$html$Html$a,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$href('#'),
+								A2($elm$html$Html$Attributes$attribute, 'data-skript', anker),
+								$elm$html$Html$Attributes$class('skript-link'),
+								$elm$html$Html$Attributes$title('Im Skript nachlesen')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(label)
+							]))
+					]);
+		}
+	});
+var $author$project$View$Rechenweg$prozent = function (q) {
+	return $elm$core$String$fromFloat(
+		$elm$core$Basics$round(q * 10000) / 100) + ' Prozent';
+};
+var $author$project$View$Rechenweg$absatz = function (x) {
+	if (x.$ === 'Satz') {
+		switch (x.a.$) {
+			case 'Fliesstext':
+				var _v1 = x.a;
+				var inhalt = x.b;
+				return A2(
+					$elm$html$Html$p,
+					_List_Nil,
+					$author$project$View$Rechenweg$inlines(inhalt));
+			case 'Gleichung':
+				var _v2 = x.a;
+				var inhalt = x.b;
+				return A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('rw-gl')
+						]),
+					$author$project$View$Rechenweg$inlines(inhalt));
+			default:
+				var _v3 = x.a;
+				var inhalt = x.b;
+				return A2(
+					$elm$html$Html$p,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('rw-gl rw-notiz')
+						]),
+					$author$project$View$Rechenweg$inlines(inhalt));
+		}
+	} else {
+		var vater = x.a;
+		var mutter = x.b;
 		return A2(
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('hhinweis')
+					$elm$html$Html$Attributes$class('rw-bar'),
+					A2($elm$html$Html$Attributes$attribute, 'role', 'img'),
+					A2(
+					$elm$html$Html$Attributes$attribute,
+					'aria-label',
+					'Vater ' + ($author$project$View$Rechenweg$prozent(vater) + (', Mutter ' + $author$project$View$Rechenweg$prozent(mutter))))
 				]),
 			_List_fromArray(
 				[
 					A2(
-					$elm$html$Html$div,
+					$elm$html$Html$i,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('hhinweis-text')
-						]),
-					_List_fromArray(
-						[
+							$elm$html$Html$Attributes$class('rw-bar__vater'),
 							A2(
+							$elm$html$Html$Attributes$style,
+							'width',
+							$elm$core$String$fromFloat(vater * 100) + '%')
+						]),
+					_List_Nil),
+					A2(
+					$elm$html$Html$i,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('rw-bar__mutter'),
+							A2(
+							$elm$html$Html$Attributes$style,
+							'width',
+							$elm$core$String$fromFloat(mutter * 100) + '%')
+						]),
+					_List_Nil)
+				]));
+	}
+};
+var $author$project$View$Rechenweg$herkunftDiv = function (herkunft) {
+	return $elm$core$List$isEmpty(herkunft) ? _List_Nil : _List_fromArray(
+		[
+			A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('rw-her')
+				]),
+			$author$project$View$Rechenweg$inlines(herkunft))
+		]);
+};
+var $author$project$View$Rechenweg$personKlasse = function (person) {
+	if (person.$ === 'Just') {
+		if (person.a.$ === 'Vater') {
+			var _v1 = person.a;
+			return ' rw-blatt--vater';
+		} else {
+			var _v2 = person.a;
+			return ' rw-blatt--mutter';
+		}
+	} else {
+		return '';
+	}
+};
+var $elm$html$Html$table = _VirtualDom_node('table');
+var $elm$html$Html$tbody = _VirtualDom_node('tbody');
+var $elm$html$Html$td = _VirtualDom_node('td');
+var $elm$html$Html$tr = _VirtualDom_node('tr');
+var $author$project$View$Rechenweg$block = function (b) {
+	switch (b.$) {
+		case 'Blaetter':
+			var blaetter = b.a;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$classList(
+						_List_fromArray(
+							[
+								_Utils_Tuple2(
+								'rw-zwei',
+								$elm$core$List$length(blaetter) > 1)
+							]))
+					]),
+				A2(
+					$elm$core$List$map,
+					function (blatt) {
+						return A2(
 							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('notification is-info hhinweis-callout'),
-									A2($elm$html$Html$Attributes$style, 'background-color', '#ddddeb')
+									$elm$html$Html$Attributes$class(
+									'rw-blatt' + $author$project$View$Rechenweg$personKlasse(blatt.person))
 								]),
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$div,
-									_List_fromArray(
-										[
-											$elm$html$Html$Attributes$class('hhinweis-callout-inhalt')
-										]),
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$span,
+							_Utils_ap(
+								function () {
+									var _v1 = blatt.person;
+									if (_v1.$ === 'Just') {
+										if (_v1.a.$ === 'Vater') {
+											var _v2 = _v1.a;
+											return _List_fromArray(
+												[
+													A2(
+													$elm$html$Html$h4,
+													_List_Nil,
+													$author$project$View$Rechenweg$personenText('Vater'))
+												]);
+										} else {
+											var _v3 = _v1.a;
+											return _List_fromArray(
+												[
+													A2(
+													$elm$html$Html$h4,
+													_List_Nil,
+													$author$project$View$Rechenweg$personenText('Mutter'))
+												]);
+										}
+									} else {
+										return _List_Nil;
+									}
+								}(),
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('rw-scroll')
+											]),
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$table,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('rw-ledger')
+													]),
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$tbody,
+														_List_Nil,
+														A2(
+															$elm$core$List$map,
+															function (z) {
+																return A2(
+																	$elm$html$Html$tr,
+																	_List_fromArray(
+																		[
+																			$elm$html$Html$Attributes$class(
+																			function () {
+																				var _v4 = z.art;
+																				switch (_v4.$) {
+																					case 'Einfach':
+																						return '';
+																					case 'Zwischen':
+																						return 'zwischen';
+																					case 'Summe':
+																						return 'sum';
+																					default:
+																						return 'gekappt';
+																				}
+																			}())
+																		]),
+																	_List_fromArray(
+																		[
+																			A2(
+																			$elm$html$Html$td,
+																			_List_fromArray(
+																				[
+																					$elm$html$Html$Attributes$class('op')
+																				]),
+																			_List_fromArray(
+																				[
+																					$elm$html$Html$text(z.op)
+																				])),
+																			A2(
+																			$elm$html$Html$td,
+																			_List_Nil,
+																			_Utils_ap(
+																				$author$project$View$Rechenweg$inlines(z.label),
+																				$author$project$View$Rechenweg$herkunftDiv(z.herkunft))),
+																			A2(
+																			$elm$html$Html$td,
+																			_List_fromArray(
+																				[
+																					$elm$html$Html$Attributes$class('b')
+																				]),
+																			_List_fromArray(
+																				[
+																					$elm$html$Html$text(z.betrag)
+																				]))
+																		]));
+															},
+															blatt.zeilen))
+													]))
+											]))
+									])));
+					},
+					blaetter));
+		case 'Formel':
+			var titel = b.a;
+			var inhalt = b.b;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('rw-formel')
+					]),
+				A2(
+					$elm$core$List$cons,
+					A2(
+						$elm$html$Html$h4,
+						_List_Nil,
+						$author$project$View$Rechenweg$inlines(titel)),
+					A2($elm$core$List$map, $author$project$View$Rechenweg$absatz, inhalt)));
+		case 'Hinweis':
+			var art = b.a;
+			var titel = b.b;
+			var inhalt = b.c;
+			var aktionen = b.d;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class(
+						'rw-hinweis' + function () {
+							switch (art.$) {
+								case 'Warnung':
+									return '';
+								case 'Mangel':
+									return ' rw-hinweis--mangel';
+								default:
+									return ' rw-hinweis--info';
+							}
+						}())
+					]),
+				A2(
+					$elm$core$List$cons,
+					A2(
+						$elm$html$Html$strong,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('rw-hinweis-titel')
+							]),
+						$author$project$View$Rechenweg$inlines(titel)),
+					_Utils_ap(
+						A2($elm$core$List$map, $author$project$View$Rechenweg$absatz, inhalt),
+						$elm$core$List$isEmpty(aktionen) ? _List_Nil : _List_fromArray(
+							[
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('rw-aktionen')
+									]),
+								A2(
+									$elm$core$List$map,
+									function (aktion) {
+										return A2(
+											$elm$html$Html$button,
 											_List_fromArray(
 												[
-													$elm$html$Html$Attributes$class('hhinweis-callout-icon'),
-													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+													$elm$html$Html$Attributes$class(
+													aktion.primaer ? 'button is-small is-primary' : 'button is-small'),
+													$elm$html$Html$Attributes$type_('button'),
+													$elm$html$Html$Events$onClick(aktion.msg)
 												]),
 											_List_fromArray(
 												[
-													A2(
-													$elm$html$Html$i,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('fas fa-circle-info')
-														]),
-													_List_Nil)
-												])),
-											A2(
-											$elm$html$Html$div,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'Der Haftungsbetrag von ' + (elternText + (' (' + ($author$project$Utils$Format$formatEuroRounded(spiegelWert) + '\u00A0€) ist höher als der Zahlungsbetrag, der im ')))),
-													A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Residenzmodell'),
-													$elm$html$Html$text(' (Kind lebt überwiegend bei einem Elternteil) zu leisten wäre. Eine Begrenzung des Haftungsanteils auf diesen Zahlungsbetrag kommt daher in Betracht. (Haftungsanteil = der Teil der Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt)'),
-													A2(
-													$elm$html$Html$p,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('mt-2')
-														]),
-													_List_fromArray(
-														[
-															$elm$html$Html$text(
-															'Möglicher Anteil von ' + (elternText + (' bei Begrenzung: ' + ($author$project$Utils$Format$formatEuroRounded(vorschlagWert) + ('\u00A0€' + statusText)))))
-														]))
-												]))
-										]))
-								]))
-						])),
+													$elm$html$Html$text(aktion.label)
+												]));
+									},
+									aktionen))
+							]))));
+		case 'Teil':
+			var titel = b.a;
+			var inhalt = b.b;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('rw-teil')
+					]),
+				A2(
+					$elm$core$List$cons,
 					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('hhinweis-aktionen')
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$p,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('hhinweis-aktionen-titel')
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Aktion für Begrenzung auswählen')
-								])),
-							A2(
-							$elm$html$Html$button,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('button is-primary'),
-									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Events$onClick(
-									A3($author$project$Types$ApplyHaftungsbetrag, elterenteil, vorschlagWert, $author$project$Types$Vorschlag))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Vorgeschlagenen Haftungsanteil übernehmen')
-								])),
-							A2(
-							$elm$html$Html$button,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('button'),
-									$elm$html$Html$Attributes$type_('button'),
-									$elm$html$Html$Events$onClick(
-									$author$project$Types$ToggleView($author$project$Types$ToggleVorschlagHft))
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text(
-									model.vorschlagHft ? 'Individuelle Haftungsanteile ausblenden' : 'Stattdessen Haftungsanteile für Eltern individuell festsetzen')
-								]))
-						]))
-				]));
+						$elm$html$Html$h4,
+						_List_Nil,
+						$author$project$View$Rechenweg$inlines(titel)),
+					A2($elm$core$List$map, $author$project$View$Rechenweg$absatz, inhalt)));
+		case 'Transfer':
+			var zeilen = b.a;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('rw-blatt')
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('rw-scroll')
+							]),
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$table,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('rw-ledger rw-transfer')
+									]),
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$tbody,
+										_List_Nil,
+										A2(
+											$elm$core$List$map,
+											function (z) {
+												return A2(
+													$elm$html$Html$tr,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$classList(
+															_List_fromArray(
+																[
+																	_Utils_Tuple2('sum', z.summe)
+																]))
+														]),
+													_List_fromArray(
+														[
+															A2(
+															$elm$html$Html$td,
+															_List_fromArray(
+																[
+																	$elm$html$Html$Attributes$class('wer')
+																]),
+															$author$project$View$Rechenweg$personenText(z.wer)),
+															A2(
+															$elm$html$Html$td,
+															_List_Nil,
+															_Utils_ap(
+																$author$project$View$Rechenweg$inlines(z.was),
+																$author$project$View$Rechenweg$herkunftDiv(z.herkunft))),
+															A2(
+															$elm$html$Html$td,
+															_List_fromArray(
+																[
+																	$elm$html$Html$Attributes$class('b')
+																]),
+															_List_fromArray(
+																[
+																	$elm$html$Html$text(z.betrag)
+																]))
+														]));
+											},
+											zeilen))
+									]))
+							]))
+					]));
+		default:
+			var satz = b.a;
+			var betrag = b.b;
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('rw-endbox')
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$span,
+						_List_Nil,
+						$author$project$View$Rechenweg$personenText(satz)),
+						A2(
+						$elm$html$Html$strong,
+						_List_Nil,
+						_List_fromArray(
+							[
+								$elm$html$Html$text(betrag)
+							]))
+					]));
+	}
+};
+var $elm$html$Html$h3 = _VirtualDom_node('h3');
+var $author$project$View$Rechenweg$viewSchritt = F2(
+	function (extra, schritt) {
+		return A2(
+			$elm$html$Html$section,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('rw-schritt'),
+					$elm$html$Html$Attributes$id(
+					'schritt-' + $elm$core$String$fromInt(schritt.nr))
+				]),
+			_Utils_ap(
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('rw-skopf')
+							]),
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$span,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('rw-nr')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(
+										$elm$core$String$fromInt(schritt.nr))
+									])),
+								A2(
+								$elm$html$Html$h3,
+								_List_Nil,
+								$author$project$View$Rechenweg$personenText(schritt.titel)),
+								A2(
+								$elm$html$Html$span,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('rw-kurz')
+									]),
+								$author$project$View$Rechenweg$personenText(schritt.kurz))
+							])),
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('rw-intro')
+							]),
+						$author$project$View$Rechenweg$personenText(schritt.intro))
+					]),
+				_Utils_ap(
+					A2($elm$core$List$map, $author$project$View$Rechenweg$block, schritt.bloecke),
+					extra)));
 	});
 var $author$project$Types$ApplyHaftungsbetraege = F3(
 	function (a, b, c) {
@@ -18591,302 +20786,6 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F3(
 						]))
 				]));
 	});
-var $elm$html$Html$li = _VirtualDom_node('li');
-var $elm$html$Html$ul = _VirtualDom_node('ul');
-var $author$project$View$Components$viewZusatzbedarfLeistungen = F2(
-	function (model, ergebnis) {
-		var zusatzbedarfItems = _Utils_ap(
-			A2(
-				$elm$core$List$map,
-				function (item) {
-					return _Utils_Tuple2('Mehrbedarf', item);
-				},
-				model.kind.mehrbedarf),
-			_Utils_ap(
-				A2(
-					$elm$core$List$map,
-					function (item) {
-						return _Utils_Tuple2('Sonderbedarf', item);
-					},
-					model.kind.sonderbedarf),
-				A2(
-					$elm$core$List$map,
-					function (item) {
-						return _Utils_Tuple2('Erbrachte Leistung', item);
-					},
-					model.kind.erbrachteLeistungen)));
-		var sumItems = function (items) {
-			return $elm$core$List$sum(
-				A2(
-					$elm$core$List$map,
-					function (_v5) {
-						var item = _v5.b;
-						return A2(
-							$elm$core$Maybe$withDefault,
-							0,
-							$author$project$Utils$Format$formatInputToFloat(item.kosten));
-					},
-					items));
-		};
-		var renderItem = function (_v4) {
-			var typ = _v4.a;
-			var item = _v4.b;
-			return A2(
-				$elm$html$Html$li,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$strong,
-						_List_Nil,
-						_List_fromArray(
-							[
-								$elm$html$Html$text(typ + ': ')
-							])),
-						$elm$html$Html$text(
-						($elm$core$String$isEmpty(
-							$elm$core$String$trim(item.bezeichnung)) ? 'Ohne Bezeichnung' : item.bezeichnung) + (' - ' + ($author$project$Utils$Format$formatEuroRounded(
-							A2(
-								$elm$core$Maybe$withDefault,
-								0,
-								$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€')))
-					]));
-		};
-		var renderItems = function (items) {
-			return $elm$core$List$isEmpty(items) ? $elm$html$Html$text('Keine') : A2(
-				$elm$html$Html$ul,
-				_List_Nil,
-				A2($elm$core$List$map, renderItem, items));
-		};
-		var isFilledZusatzbedarf = function (_v3) {
-			var item = _v3.b;
-			return (!$elm$core$String$isEmpty(
-				$elm$core$String$trim(item.kosten))) && (!(!A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$author$project$Utils$Format$formatInputToFloat(item.kosten))));
-		};
-		var paidBy = function (person) {
-			return A2(
-				$elm$core$List$filter,
-				isFilledZusatzbedarf,
-				A2(
-					$elm$core$List$filter,
-					function (_v2) {
-						var item = _v2.b;
-						return _Utils_eq(
-							item.bezahltVon,
-							$elm$core$Maybe$Just(person));
-					},
-					zusatzbedarfItems));
-		};
-		var paidByMutter = sumItems(
-			paidBy($author$project$Types$Mutter));
-		var paidByVater = sumItems(
-			paidBy($author$project$Types$Vater));
-		var abzugVater = function () {
-			var _v1 = model.kindergeldEmpfaenger;
-			if (_v1.$ === 'Vater') {
-				return $author$project$Constants$getKindergeld(model.jahr) / 2;
-			} else {
-				return 0;
-			}
-		}();
-		var abzugMutter = function () {
-			var _v0 = model.kindergeldEmpfaenger;
-			if (_v0.$ === 'Mutter') {
-				return $author$project$Constants$getKindergeld(model.jahr) / 2;
-			} else {
-				return 0;
-			}
-		}();
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					$elm$html$Html$Attributes$class('mt-4')
-				]),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$h4,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('title is-6')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text('Bereits getragene Zusatzbedarfe und erbrachte Leistungen')
-						])),
-					A2(
-					$elm$html$Html$table,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
-						]),
-					_List_fromArray(
-						[
-							A2(
-							$elm$html$Html$thead,
-							_List_Nil,
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$th,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('has-text-left')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text('Vater')
-												])),
-											A2(
-											$elm$html$Html$th,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$class('has-text-left')
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text('Mutter')
-												]))
-										]))
-								])),
-							A2(
-							$elm$html$Html$tbody,
-							_List_Nil,
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													renderItems(
-													paidBy($author$project$Types$Vater))
-												])),
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													renderItems(
-													paidBy($author$project$Types$Mutter))
-												]))
-										])),
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													A2(
-													$elm$html$Html$strong,
-													_List_Nil,
-													_List_fromArray(
-														[
-															$elm$html$Html$text(
-															'Summe: ' + ($author$project$Utils$Format$formatEuroRounded(paidByVater) + '\u00A0€'))
-														]))
-												])),
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													A2(
-													$elm$html$Html$strong,
-													_List_Nil,
-													_List_fromArray(
-														[
-															$elm$html$Html$text(
-															'Summe: ' + ($author$project$Utils$Format$formatEuroRounded(paidByMutter) + '\u00A0€'))
-														]))
-												]))
-										])),
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
-												])),
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
-												]))
-										])),
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + (' - ' + ($author$project$Utils$Format$formatEuroRounded(paidByVater) + (' + ' + ($author$project$Utils$Format$formatEuroRounded(abzugVater) + (' = ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.anteilVaterGesamtbedarf) + '\u00A0€'))))))))
-												])),
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + (' - ' + ($author$project$Utils$Format$formatEuroRounded(paidByMutter) + (' + ' + ($author$project$Utils$Format$formatEuroRounded(abzugMutter) + (' = ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.anteilMutterGesamtbedarf) + '\u00A0€'))))))))
-												]))
-										])),
-									A2(
-									$elm$html$Html$tr,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'Haftungsbetrag nach Anrechnung ' + ($author$project$Utils$Format$personToString($author$project$Types$Vater) + (': ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.anteilVaterGesamtbedarf) + '\u00A0€'))))
-												])),
-											A2(
-											$elm$html$Html$td,
-											_List_Nil,
-											_List_fromArray(
-												[
-													$elm$html$Html$text(
-													'Haftungsbetrag nach Anrechnung ' + ($author$project$Utils$Format$personToString($author$project$Types$Mutter) + (': ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.anteilMutterGesamtbedarf) + '\u00A0€'))))
-												]))
-										]))
-								]))
-						]))
-				]));
-	});
 var $author$project$View$Components$zusatzKachel = A2(
 	$elm$html$Html$span,
 	_List_fromArray(
@@ -18900,1806 +20799,466 @@ var $author$project$View$Components$zusatzKachel = A2(
 			$elm$html$Html$text('Anteil an den Kosten des Kindes')
 		]));
 var $author$project$View$Components$showErgebnis = function (model) {
-	var zusatzbedarfGesamt = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.mehrbedarf)) + $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.sonderbedarf));
-	var viewSchrittKopf = F2(
-		function (nummer, titel) {
-			return A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('schritt-kopf')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$span,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('schritt-nr')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(nummer)
-							])),
-						A2(
-						$elm$html$Html$h3,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('title is-5 mb-0')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(titel)
-							]))
-					]));
-		});
-	var viewFazitZeile = F2(
-		function (bezeichnung, wert) {
-			return A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('schritt-fazit-zeile')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$i,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('fas fa-arrow-right schritt-fazit-icon'),
-								A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-							]),
-						_List_Nil),
-						A2(
-						$elm$html$Html$span,
-						_List_Nil,
-						_List_fromArray(
-							[
-								$elm$html$Html$text(bezeichnung)
-							])),
-						A2(
-						$elm$html$Html$span,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('schritt-fazit-wert')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(wert)
-							]))
-					]));
-		});
-	var uebernommenerHaftungsbetrag = function (person) {
-		if (person.$ === 'Vater') {
-			return model.haftungsbetragVaterUebernommen;
-		} else {
-			return model.haftungsbetragMutterUebernommen;
-		}
-	};
-	var uebernommenerWertText = function (person) {
+	var _v0 = $author$project$Rechenweg$berechne(model);
+	if (_v0.$ === 'Err') {
+		var fehler = _v0.a;
 		return A2(
-			$elm$core$Maybe$withDefault,
-			'–',
-			A2(
-				$elm$core$Maybe$map,
-				function (wert) {
-					return $author$project$Utils$Format$formatEuroRounded(wert) + '\u00A0€';
-				},
-				uebernommenerHaftungsbetrag(person)));
-	};
-	var sonderbedarfPositionen = A2(
-		$elm$core$List$filter,
-		function (item) {
-			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-		},
-		model.kind.sonderbedarf);
-	var selbstbehaltIstAngemessen = function (selbstbehalt) {
-		if (selbstbehalt.$ === 'Angemessen') {
-			return true;
-		} else {
-			return false;
-		}
-	};
-	var selbstbehaltAktion = function (person) {
-		var genitiv = function () {
-			if (person.$ === 'Vater') {
-				return 'des Vaters';
-			} else {
-				return 'der Mutter';
-			}
-		}();
-		return A2(
-			$elm$html$Html$button,
+			$elm$html$Html$div,
 			_List_fromArray(
 				[
-					$elm$html$Html$Attributes$class('button is-small ergebnis-hinweis-aktion'),
-					$elm$html$Html$Attributes$type_('button'),
-					$elm$html$Html$Events$onClick(
-					$author$project$Types$EditSelbstbehalt(person))
+					$elm$html$Html$Attributes$class('notification is-danger is-light mt-5')
+				]),
+			_List_fromArray(
+				[
+					$elm$html$Html$text(fehler)
+				]));
+	} else {
+		var rw = _v0.a;
+		var prozent = function (q) {
+			return $author$project$Utils$Format$formatEuroRounded(q * 100) + '\u00A0%';
+		};
+		var individuellesFormular = function (schritt) {
+			return ((schritt.nr === 3) && model.vorschlagHft) ? _List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('hhinweis-form')
+						]),
+					_List_fromArray(
+						[
+							A3($author$project$View$Components$viewVorschlagHaftungsanteil, model, rw.vorschlagVater, rw.vorschlagMutter)
+						]))
+				]) : _List_Nil;
+		};
+		var detailsOffen = (!$elm$core$List$isEmpty(rw.marken)) || (!_Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing));
+		var betrag = $author$project$Rechenweg$eur0(rw.zahlbetrag);
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('mt-5'),
+					A2($elm$html$Html$Attributes$style, 'margin', '1rem')
 				]),
 			_List_fromArray(
 				[
 					A2(
-					$elm$html$Html$span,
+					$elm$html$Html$div,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('icon is-small')
+							$elm$html$Html$Attributes$class('ergebnis-karte')
 						]),
 					_List_fromArray(
 						[
 							A2(
-							$elm$html$Html$i,
+							$elm$html$Html$h2,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('fas fa-arrow-up'),
-									A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+									$elm$html$Html$Attributes$class('title is-4 ergebnis-titel')
 								]),
-							_List_Nil)
-						])),
-					A2(
-					$elm$html$Html$span,
-					_List_Nil,
-					_List_fromArray(
-						[
-							$elm$html$Html$text('Selbstbehalt ' + (genitiv + ' ändern'))
-						]))
-				]));
-	};
-	var rowWithNodeLines = F2(
-		function (lines, value) {
-			return A2(
-				$elm$html$Html$tr,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-left'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-								A2($elm$html$Html$Attributes$style, 'vertical-align', 'top')
-							]),
-						A2(
-							$elm$core$List$intersperse,
-							A2($elm$html$Html$br, _List_Nil, _List_Nil),
-							lines)),
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(value)
-							]))
-					]));
-		});
-	var row3 = F3(
-		function (label, vaterWert, mutterWert) {
-			return A2(
-				$elm$html$Html$tr,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-left'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-								A2($elm$html$Html$Attributes$style, 'vertical-align', 'top')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(label)
-							])),
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-								A2($elm$html$Html$Attributes$attribute, 'data-label', 'Vater')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(vaterWert)
-							])),
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-								A2($elm$html$Html$Attributes$attribute, 'data-label', 'Mutter')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(mutterWert)
-							]))
-					]));
-		});
-	var row = F2(
-		function (label, value) {
-			return A2(
-				$elm$html$Html$tr,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-left'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-								A2($elm$html$Html$Attributes$style, 'vertical-align', 'top')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(label)
-							])),
-						A2(
-						$elm$html$Html$td,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-right'),
-								A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(value)
-							]))
-					]));
-		});
-	var nichtKindergeldEmpfänger = function () {
-		var _v9 = model.kindergeldEmpfaenger;
-		if (_v9.$ === 'Vater') {
-			return $author$project$Types$Mutter;
-		} else {
-			return $author$project$Types$Vater;
-		}
-	}();
-	var mehrbedarfPositionen = A2(
-		$elm$core$List$filter,
-		function (item) {
-			return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-		},
-		model.kind.mehrbedarf);
-	var kindergeldBetreuungsanteil = $author$project$Constants$getKindergeld(model.jahr) / 4;
-	var kindEinkuenfteSum = $elm$core$List$sum(
-		A2(
-			$elm$core$List$map,
-			function (item) {
-				return A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten));
-			},
-			model.kind.einkuenfte));
-	var kindEinkuenftePositionen = A2(
-		$elm$core$List$filter,
-		function (item) {
-			return !(!A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$author$project$Utils$Format$formatInputToFloat(item.kosten)));
-		},
-		model.kind.einkuenfte);
-	var kindEinkuenftePositionZeilen = A2(
-		$elm$core$List$map,
-		function (item) {
-			return '\u00A0\u00A0' + (($elm$core$String$isEmpty(
-				$elm$core$String$trim(item.bezeichnung)) ? 'Ohne Bezeichnung' : item.bezeichnung) + (' (' + ($author$project$Utils$Format$formatEuroRounded(
-				A2(
-					$elm$core$Maybe$withDefault,
-					0,
-					$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€)')));
-		},
-		kindEinkuenftePositionen);
-	var kindEinkuenfteZeilen = A2(
-		$elm$core$List$cons,
-		A2(
-			$elm$html$Html$span,
-			_List_Nil,
-			_List_fromArray(
-				[
-					$elm$html$Html$text(
-					'Abzug ' + (((model.kind.alter < 18) ? 'hälftiger' : 'vollständiger') + ' ')),
-					A2($author$project$View$Components$skriptLink, 'eigenes-einkommen-des-kindes', 'Einkünfte des Kindes'),
-					$elm$html$Html$text(
-					' iHv. ' + ($author$project$Utils$Format$formatEuroRounded(kindEinkuenfteSum) + '\u00A0€'))
-				])),
-		A2($elm$core$List$map, $elm$html$Html$text, kindEinkuenftePositionZeilen));
-	var header = F2(
-		function (label1, label2) {
-			return A2(
-				$elm$html$Html$tr,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$th,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-left has-text-centered')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(label1)
-							])),
-						A2(
-						$elm$html$Html$th,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('has-text-right has-text-centered')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(label2)
-							]))
-					]));
-		});
-	var hatUebernommenenHaftungsbetrag = (!_Utils_eq(
-		uebernommenerHaftungsbetrag($author$project$Types$Vater),
-		$elm$core$Maybe$Nothing)) || (!_Utils_eq(
-		uebernommenerHaftungsbetrag($author$project$Types$Mutter),
-		$elm$core$Maybe$Nothing));
-	var ergebnis = $author$project$Calculation$calculateAusgleichsanspruch(model);
-	var hoechstbetragFallback = A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf) - ((model.kind.alter < 18) ? ($author$project$Constants$getKindergeld(model.jahr) / 2) : $author$project$Constants$getKindergeld(model.jahr));
-	var hoechstbetragMutter = A2(
-		$elm$core$Maybe$withDefault,
-		hoechstbetragFallback,
-		A3($author$project$Constants$getHoechstbetrag, model.jahr, ergebnis.bereinigtesEinkommenMutter, model.kind.alter));
-	var zeigeHaftungsbetragHinweisMutter = _Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
-		hoechstbetragMutter) > 0;
-	var hoechstbetragVater = A2(
-		$elm$core$Maybe$withDefault,
-		hoechstbetragFallback,
-		A3($author$project$Constants$getHoechstbetrag, model.jahr, ergebnis.bereinigtesEinkommenVater, model.kind.alter));
-	var zeigeHaftungsbetragHinweisVater = _Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
-		hoechstbetragVater) > 0;
-	var renderPersonSection = F2(
-		function (title, person) {
-			var weitereEinkuenfte = function () {
-				if (person.$ === 'Vater') {
-					return ergebnis.weitereEinkuenfteVater;
-				} else {
-					return ergebnis.weitereEinkuenfteMutter;
-				}
-			}();
-			var verteilbarerBetrag = function () {
-				if (person.$ === 'Vater') {
-					return ergebnis.verteilbarerBetragVater;
-				} else {
-					return ergebnis.verteilbarerBetragMutter;
-				}
-			}();
-			var textPerson = function () {
-				if (person.$ === 'Vater') {
-					return 'den Vater';
-				} else {
-					return 'die Mutter';
-				}
-			}();
-			var modelPerson = function () {
-				if (person.$ === 'Vater') {
-					return model.vater;
-				} else {
-					return model.mutter;
-				}
-			}();
-			var selbstbehaltText = function () {
-				var _v4 = modelPerson.selbstbehalt;
-				switch (_v4.$) {
-					case 'Angemessen':
-						return 'angemessener Selbstbehalt';
-					case 'NotwendigErwerbstaetig':
-						return 'notwendiger Selbstbehalt (erwerbstätig)';
-					case 'NotwendigNichtErwerbstaetig':
-						return 'notwendiger Selbstbehalt (nicht erwerbstätig)';
-					default:
-						return 'benutzerdefinierter Selbstbehalt';
-				}
-			}();
-			var selbstbehaltTextMitArtikel = function () {
-				var _v3 = modelPerson.selbstbehalt;
-				switch (_v3.$) {
-					case 'Angemessen':
-						return 'angemessene Selbstbehalt';
-					case 'NotwendigErwerbstaetig':
-						return 'notwendige Selbstbehalt (erwerbstätig)';
-					case 'NotwendigNichtErwerbstaetig':
-						return 'notwendige Selbstbehalt (nicht erwerbstätig)';
-					default:
-						return 'benutzerdefinierte Selbstbehalt';
-				}
-			}();
-			var gesamtAbzug = function () {
-				if (person.$ === 'Vater') {
-					return ergebnis.gesamtAbzugVater;
-				} else {
-					return ergebnis.gesamtAbzugMutter;
-				}
-			}();
-			var einkommen = function () {
-				if (person.$ === 'Vater') {
-					return ergebnis.einkommenVater;
-				} else {
-					return ergebnis.einkommenMutter;
-				}
-			}();
-			var bereinigtesEinkommen = function () {
-				if (person.$ === 'Vater') {
-					return ergebnis.bereinigtesEinkommenVater;
-				} else {
-					return ergebnis.bereinigtesEinkommenMutter;
-				}
-			}();
-			return A2(
-				$elm$html$Html$div,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$h3,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('title is-5')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(title)
-							])),
-						A2(
-						$elm$html$Html$table,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable'),
-								A2($elm$html$Html$Attributes$style, 'width', '100%')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$thead,
-								_List_Nil,
-								_List_fromArray(
-									[
-										A2(header, 'Bezeichnung', 'Betrag')
-									])),
-								A2(
-								$elm$html$Html$tbody,
-								_List_Nil,
-								_Utils_ap(
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Wer zahlt an wen?')
+								])),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ergebnis-flow')
+								]),
+							_List_fromArray(
+								[
+									A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', rw.zahler),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('ergebnis-mitte')
+										]),
 									_List_fromArray(
 										[
 											A2(
-											row,
-											'Einkommen',
-											$author$project$Utils$Format$formatEuroRounded(einkommen) + '\u00A0€'),
-											A2(
-											row,
-											'\u00A0\u00A0Einkünfte aus Haupttätigkeit',
-											$author$project$Utils$Format$formatEuroRounded(
-												A2(
-													$elm$core$Maybe$withDefault,
-													0,
-													$author$project$Utils$Format$formatInputToFloat(modelPerson.haupttaetigkeit))) + '\u00A0€'),
-											A2(
-											row,
-											'\u00A0\u00A0Weitere Einkünfte Gesamt',
-											$author$project$Utils$Format$formatEuroRounded(weitereEinkuenfte) + '\u00A0€')
-										]),
-									_Utils_ap(
-										A2(
-											$elm$core$List$map,
-											function (item) {
-												return A2(
-													row,
-													'\u00A0\u00A0\u00A0\u00A0' + item.bezeichnung,
-													$author$project$Utils$Format$formatEuroRounded(
-														A2(
-															$elm$core$Maybe$withDefault,
-															0.0,
-															$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
-											},
-											A2(
-												$elm$core$List$filter,
-												function (item) {
-													return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-												},
-												modelPerson.weitereEinkuenfte)),
-										_Utils_ap(
-											A2(
-												$elm$core$List$cons,
-												A2(
-													row,
-													'Abzug Gesamt',
-													$author$project$Utils$Format$formatEuroRounded(gesamtAbzug) + '\u00A0€'),
-												A2(
-													$elm$core$List$map,
-													function (item) {
-														return A2(
-															row,
-															'\u00A0\u00A0Abzug ' + item.bezeichnung,
-															$author$project$Utils$Format$formatEuroRounded(
-																A2(
-																	$elm$core$Maybe$withDefault,
-																	0.0,
-																	$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
-													},
-													A2(
-														$elm$core$List$filter,
-														function (item) {
-															return (!$elm$core$String$isEmpty(item.kosten)) && (item.kosten !== '0,00');
-														},
-														modelPerson.abzugsposten))),
+											$elm$html$Html$div,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('chevron-wave'),
+													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+												]),
 											_List_fromArray(
 												[
 													A2(
-													row,
-													'Bereinigtes Einkommen',
-													$author$project$Utils$Format$formatEuroRounded(bereinigtesEinkommen) + '\u00A0€'),
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-chevron-right')
+														]),
+													_List_Nil),
 													A2(
-													row,
-													'Selbstbehalt (' + (selbstbehaltText + ')'),
-													$author$project$Utils$Format$formatEuroRounded(
-														A2(
-															$elm$core$Maybe$withDefault,
-															0.0,
-															$author$project$Utils$Format$formatInputToFloat(
-																$author$project$Utils$Format$renderSelbstbehaltBetrag(modelPerson.selbstbehalt)))) + '\u00A0€'),
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-chevron-right')
+														]),
+													_List_Nil),
 													A2(
-													row,
-													'= verteilbarer Betrag ',
-													$author$project$Utils$Format$formatEuroRounded(verteilbarerBetrag) + '\u00A0€')
-												])))))
-							])),
-						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-chevron-right')
+														]),
+													_List_Nil)
+												])),
+											A2(
+											$elm$html$Html$p,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('ergebnis-betrag')
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text(betrag)
+												])),
+											A2(
+											$elm$html$Html$p,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('ergebnis-betrag-label')
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text('Ausgleichszahlung pro Monat')
+												]))
+										])),
+									A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', rw.empfaenger)
+								])),
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ergebnis-satz')
+								]),
+							$author$project$View$Rechenweg$personenText(rw.satz)),
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ergebnis-disclaimer')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text('Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung.')
+								])),
+							$author$project$View$Rechenweg$viewMarken(rw.marken),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('split-sektion')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('split-legende')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$span,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$strong,
+													_List_Nil,
+													$author$project$View$Rechenweg$personenText('Haftungsanteil Vater: ')),
+													$elm$html$Html$text(
+													prozent(rw.anteilVater)),
+													$author$project$View$Components$zusatzKachel
+												])),
+											A2(
+											$elm$html$Html$span,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$strong,
+													_List_Nil,
+													$author$project$View$Rechenweg$personenText('Haftungsanteil Mutter: ')),
+													$elm$html$Html$text(
+													prozent(rw.anteilMutter)),
+													$author$project$View$Components$zusatzKachel
+												]))
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('split-bar'),
+											A2($elm$html$Html$Attributes$attribute, 'role', 'img'),
+											A2(
+											$elm$html$Html$Attributes$attribute,
+											'aria-label',
+											'Haftungsanteil Vater ' + ($author$project$Utils$Format$formatEuroRounded(rw.anteilVater * 100) + (' Prozent, Mutter ' + ($author$project$Utils$Format$formatEuroRounded(rw.anteilMutter * 100) + ' Prozent'))))
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$div,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('split-bar__vater'),
+													A2(
+													$elm$html$Html$Attributes$style,
+													'width',
+													$elm$core$String$fromFloat(rw.anteilVater * 100) + '%')
+												]),
+											_List_Nil),
+											A2(
+											$elm$html$Html$div,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('split-bar__mutter'),
+													A2(
+													$elm$html$Html$Attributes$style,
+													'width',
+													$elm$core$String$fromFloat(rw.anteilMutter * 100) + '%')
+												]),
+											_List_Nil)
+										])),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('split-meta')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$span,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-child mr-1'),
+															A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+														]),
+													_List_Nil),
+													$elm$html$Html$text('Gesamtbedarf des Kindes: '),
+													A2(
+													$elm$html$Html$strong,
+													_List_Nil,
+													_List_fromArray(
+														[
+															$elm$html$Html$text(
+															$author$project$Utils$Format$formatEuroRounded(rw.bedarf) + '\u00A0€')
+														]))
+												])),
+											A2(
+											$elm$html$Html$span,
+											_List_Nil,
+											_List_fromArray(
+												[
+													$elm$html$Html$text('Aufteilung nach bereinigtem Einkommen')
+												]))
+										]))
+								])),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ergebnis-aktion')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$button,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('button is-primary'),
+											$elm$html$Html$Attributes$type_('button'),
+											$elm$html$Html$Events$onClick(
+											$author$project$Types$Export($author$project$Types$ExportPdf))
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$span,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('icon')
+												]),
+											_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$i,
+													_List_fromArray(
+														[
+															$elm$html$Html$Attributes$class('fas fa-download'),
+															A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+														]),
+													_List_Nil)
+												])),
+											A2(
+											$elm$html$Html$span,
+											_List_Nil,
+											_List_fromArray(
+												[
+													$elm$html$Html$text('PDF exportieren')
+												]))
+										]))
+								]))
+						])),
+					A2(
+					$elm$html$Html$details,
+					A2(
+						$elm$core$List$cons,
+						$elm$html$Html$Attributes$class('ergebnis-details'),
+						detailsOffen ? _List_fromArray(
 							[
-								$elm$html$Html$Attributes$class('mt-4')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('Für ' + (textPerson + ' wurde der ')),
-								A2($author$project$View$Components$skriptLink, 'sockelbetrag', selbstbehaltTextMitArtikel),
-								$elm$html$Html$text(' berücksichtigt.')
-							]))
-					]));
-		});
-	var vorschlagHaftungsbetragMutter = (_Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragMutterSpiegel),
-		hoechstbetragMutter) > 0) ? hoechstbetragMutter : ergebnis.haftungsbetragMutter;
-	var vorschlagHaftungsbetragVater = (_Utils_cmp(
-		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
-		hoechstbetragVater) > 0) ? hoechstbetragVater : ergebnis.haftungsbetragVater;
-	var zeigeBegrenzungMutter = _Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0;
-	var mutterHinweise = (zeigeBegrenzungMutter || zeigeHaftungsbetragHinweisMutter) ? _List_fromArray(
-		[
-			A2(
-			$elm$html$Html$div,
-			_List_Nil,
-			_List_fromArray(
-				[
-					A4($author$project$View$Components$viewBegrenzungHinweis, 'Mutters', ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter, ergebnis.verteilbarerBetragMutter),
-					zeigeHaftungsbetragHinweisMutter ? A3($author$project$View$Components$viewHHinweisAnteilEltern, model, $author$project$Types$Mutter, ergebnis.bereinigtesEinkommenMutter) : $elm$html$Html$text('')
-				]))
-		]) : _List_Nil;
-	var zeigeBegrenzungVater = _Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0;
-	var vaterHinweise = (zeigeBegrenzungVater || zeigeHaftungsbetragHinweisVater) ? _List_fromArray(
-		[
-			A2(
-			$elm$html$Html$div,
-			_List_Nil,
-			_List_fromArray(
-				[
-					A4($author$project$View$Components$viewBegrenzungHinweis, 'Vaters', ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater, ergebnis.verteilbarerBetragVater),
-					zeigeHaftungsbetragHinweisVater ? A3($author$project$View$Components$viewHHinweisAnteilEltern, model, $author$project$Types$Vater, ergebnis.bereinigtesEinkommenVater) : $elm$html$Html$text('')
-				]))
-		]) : _List_Nil;
-	var hinweise = _Utils_ap(vaterHinweise, mutterHinweise);
-	var elternMitAngemessenemSelbstbehalt = A2(
-		$elm$core$List$filterMap,
-		$elm$core$Basics$identity,
-		_List_fromArray(
-			[
-				selbstbehaltIstAngemessen(model.vater.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Vater) : $elm$core$Maybe$Nothing,
-				selbstbehaltIstAngemessen(model.mutter.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Mutter) : $elm$core$Maybe$Nothing
-			]));
-	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
-	var deckelungOffen = (zeigeHaftungsbetragHinweisVater && _Utils_eq(model.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing)) || (zeigeHaftungsbetragHinweisMutter && _Utils_eq(model.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing));
-	var hinweisNoetig = ((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0) || deckelungOffen));
-	var detailsOffen = hinweisNoetig || (!_Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing));
-	var berechneterHaftungsbetragVater = ergebnis.haftungsanteilVater * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
-	var berechneterHaftungsbetragMutter = ergebnis.haftungsanteilMutter * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
-	var auszugleichenderBetragNachAnrechnung = differenzNachAnrechnung / 2;
-	var anzurechnendeKindEinkuenfte = (model.kind.alter < 18) ? (kindEinkuenfteSum / 2) : kindEinkuenfteSum;
-	var zwischensummeVorKindergeld = A2(
-		$elm$core$Basics$max,
-		0,
-		(A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf) + zusatzbedarfGesamt) - anzurechnendeKindEinkuenfte);
-	var anspruchsberechtigtNachAnrechnung = (_Utils_cmp(ergebnis.anteilVaterGesamtbedarf, ergebnis.anteilMutterGesamtbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var ausgleichsanspruchNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4))) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4)));
-	var zahlbetrag = (ausgleichsanspruchNachAnrechnung < 0) ? $elm$core$Basics$ceiling(
-		$elm$core$Basics$abs(ausgleichsanspruchNachAnrechnung)) : $elm$core$Basics$ceiling(ausgleichsanspruchNachAnrechnung);
-	var kindergeldWirdAddiert = _Utils_eq(anspruchsberechtigtNachAnrechnung, nichtKindergeldEmpfänger);
-	var ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? '+' : '-';
-	var ausgleichsanspruchZwischenschritt = $author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + ('\u00A0€ ' + (ausgleichsanspruchRechenzeichen + (' ' + ($author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteil) + ('\u00A0€ = ' + ($author$project$Utils$Format$formatEuroRounded(ausgleichsanspruchNachAnrechnung) + '\u00A0€'))))));
-	var nichtAnspruchsberechtigtNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var empfaenger = (ausgleichsanspruchNachAnrechnung < 0) ? nichtAnspruchsberechtigtNachAnrechnung : anspruchsberechtigtNachAnrechnung;
-	var zahler = (ausgleichsanspruchNachAnrechnung < 0) ? anspruchsberechtigtNachAnrechnung : nichtAnspruchsberechtigtNachAnrechnung;
-	return A2(
-		$elm$html$Html$div,
-		_List_fromArray(
-			[
-				$elm$html$Html$Attributes$class('mt-5'),
-				A2($elm$html$Html$Attributes$style, 'margin', '1rem')
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('ergebnis-karte')
-					]),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$h2,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('title is-4 ergebnis-titel')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('Wer zahlt an wen?')
-							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-flow')
-							]),
-						_List_fromArray(
-							[
-								A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', zahler),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('ergebnis-mitte')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('chevron-wave'),
-												A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil),
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil),
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil)
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('ergebnis-betrag')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text(
-												$author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€')
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('ergebnis-betrag-label')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Ausgleichszahlung pro Monat')
-											]))
-									])),
-								A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', empfaenger)
-							])),
-						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-satz')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(
-								$author$project$View$Components$nominativMitArtikel(zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(empfaenger) + (' ' + ($author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€ pro Monat.')))))
-							])),
-						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-disclaimer')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung.')
-							])),
-						hinweisNoetig ? A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('notification is-warning is-light ergebnis-hinweis')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$p,
-								_List_Nil,
-								_List_fromArray(
-									[
-										$elm$html$Html$text('Hinweis: Das Ergebnis oben beruht auf den berechneten Kostenanteilen. Im Rechenweg können Sie prüfen, ob für einen Elternteil eine '),
-										A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Begrenzung'),
-										$elm$html$Html$text(' des Anteils in Betracht kommt, und sie bei Bedarf übernehmen.')
-									]))
-							])) : $elm$html$Html$text(''),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('split-sektion')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('split-legende')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$span,
-										_List_Nil,
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$strong,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Haftungsanteil Vater: ')
-													])),
-												$elm$html$Html$text(
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + '\u00A0%'),
-												$author$project$View$Components$zusatzKachel
-											])),
-										A2(
-										$elm$html$Html$span,
-										_List_Nil,
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$strong,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Haftungsanteil Mutter: ')
-													])),
-												$elm$html$Html$text(
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%'),
-												$author$project$View$Components$zusatzKachel
-											]))
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('split-bar'),
-										A2($elm$html$Html$Attributes$attribute, 'role', 'img'),
-										A2(
-										$elm$html$Html$Attributes$attribute,
-										'aria-label',
-										'Haftungsanteil Vater ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + (' Prozent, Mutter ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + ' Prozent'))))
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('split-bar__vater'),
-												A2(
-												$elm$html$Html$Attributes$style,
-												'width',
-												$elm$core$String$fromFloat(ergebnis.haftungsanteilVater * 100) + '%')
-											]),
-										_List_Nil),
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('split-bar__mutter'),
-												A2(
-												$elm$html$Html$Attributes$style,
-												'width',
-												$elm$core$String$fromFloat(ergebnis.haftungsanteilMutter * 100) + '%')
-											]),
-										_List_Nil)
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('split-meta')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$span,
-										_List_Nil,
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-child mr-1'),
-														A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-													]),
-												_List_Nil),
-												$elm$html$Html$text('Gesamtbedarf des Kindes: '),
-												A2(
-												$elm$html$Html$strong,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text(
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
-													]))
-											])),
-										A2(
-										$elm$html$Html$span,
-										_List_Nil,
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Aufteilung nach bereinigtem Einkommen')
-											]))
-									]))
-							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-aktion')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$button,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('button is-primary'),
-										$elm$html$Html$Attributes$type_('button'),
-										$elm$html$Html$Events$onClick(
-										$author$project$Types$Export($author$project$Types$ExportPdf))
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$span,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('icon')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-download'),
-														A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-													]),
-												_List_Nil)
-											])),
-										A2(
-										$elm$html$Html$span,
-										_List_Nil,
-										_List_fromArray(
-											[
-												$elm$html$Html$text('PDF exportieren')
-											]))
-									]))
-							]))
-					])),
-				A2(
-				$elm$html$Html$details,
-				A2(
-					$elm$core$List$cons,
-					$elm$html$Html$Attributes$class('ergebnis-details'),
-					detailsOffen ? _List_fromArray(
+								A2($elm$html$Html$Attributes$attribute, 'open', '')
+							]) : _List_Nil),
+					_List_fromArray(
 						[
-							A2($elm$html$Html$Attributes$attribute, 'open', '')
-						]) : _List_Nil),
-				_List_fromArray(
-					[
-						A2(
-						$elm$html$Html$summary,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('button is-primary is-outlined ergebnis-details-summary')
-							]),
-						_List_fromArray(
-							[
+							A2(
+							$elm$html$Html$summary,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('button is-primary is-outlined ergebnis-details-summary')
+								]),
+							_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$span,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('icon')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$i,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('fas fa-list-ol'),
+													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+												]),
+											_List_Nil)
+										])),
+									A2(
+									$elm$html$Html$span,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Rechenweg im Detail')
+										])),
+									A2(
+									$elm$html$Html$span,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('icon ergebnis-chevron')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$i,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$class('fas fa-chevron-down'),
+													A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+												]),
+											_List_Nil)
+										]))
+								])),
+							A2(
+							$elm$html$Html$div,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('ergebnis-details-inhalt rechenweg')
+								]),
+							A2(
+								$elm$core$List$cons,
 								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('icon')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$i,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('fas fa-list-ol'),
-												A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-											]),
-										_List_Nil)
-									])),
+									$elm$html$Html$h2,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('title is-4 mb-2')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Rechenweg')
+										])),
 								A2(
-								$elm$html$Html$span,
-								_List_Nil,
-								_List_fromArray(
-									[
-										$elm$html$Html$text('Rechenweg im Detail')
-									])),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('icon ergebnis-chevron')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$i,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('fas fa-chevron-down'),
-												A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-											]),
-										_List_Nil)
-									]))
-							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-details-inhalt')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$h2,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('title is-4 mb-4')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text('Rechenweg')
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('schritt-abschnitt')
-									]),
-								_List_fromArray(
-									[
-										A2(viewSchrittKopf, '1', 'Einkommen & Haftungsanteile der Eltern'),
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('columns is-variable is-3')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$div,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('column')
-													]),
-												_List_fromArray(
-													[
-														A2(renderPersonSection, 'Vater', $author$project$Types$Vater)
-													])),
-												A2(
-												$elm$html$Html$div,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('column')
-													]),
-												_List_fromArray(
-													[
-														A2(renderPersonSection, 'Mutter', $author$project$Types$Mutter)
-													]))
-											])),
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('schritt-fazit')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												viewFazitZeile,
-												'Relevantes Gesamteinkommen für den Regelbedarf',
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtEinkommen) + '\u00A0€'),
-												A2(
-												viewFazitZeile,
-												'Verteilbarer Betrag Gesamt',
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragGesamt) + '\u00A0€'),
-												A2(
-												viewFazitZeile,
-												'Haftungsanteil Vater / Mutter',
-												$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + ('\u00A0% / ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%')))
-											])),
-										((!ergebnis.haftungsanteilVater) && (!ergebnis.haftungsanteilMutter)) ? A2(
+									$elm$core$List$cons,
+									A2(
 										$elm$html$Html$p,
 										_List_fromArray(
 											[
-												$elm$html$Html$Attributes$class('mt-4 has-text-danger')
+												$elm$html$Html$Attributes$class('rw-legende')
 											]),
 										_List_fromArray(
 											[
-												$elm$html$Html$text('Da der Haftungsanteil beider Eltern bei 0 Prozent liegt, wird für den '),
-												A2($author$project$View$Components$skriptLink, 'regelbedarf-grundbedarf', 'Regelbedarf'),
-												$elm$html$Html$text(' des Kindes der Mindestbedarf der Düsseldorfer Tabelle angesetzt.')
-											])) : ((!ergebnis.haftungsanteilVater) ? A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('mt-4 has-text-danger')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Da der Haftungsanteil des Vaters bei 0 Prozent liegt, berechnet sich der '),
-												A2($author$project$View$Components$skriptLink, 'regelbedarf-grundbedarf', 'Regelbedarf'),
-												$elm$html$Html$text(' des Kindes allein aufgrund des Einkommens der Mutter.')
-											])) : ((!ergebnis.haftungsanteilMutter) ? A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('mt-4 has-text-danger')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Da der Haftungsanteil der Mutter bei 0 Prozent liegt, berechnet sich der '),
-												A2($author$project$View$Components$skriptLink, 'regelbedarf-grundbedarf', 'Regelbedarf'),
-												$elm$html$Html$text(' des Kindes allein aufgrund des Einkommens des Vaters.')
-											])) : $elm$html$Html$text('')))
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('schritt-abschnitt')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										viewSchrittKopf,
-										'2',
-										'Bedarf des Kindes (Alter: ' + ($elm$core$String$fromInt(model.kind.alter) + ' Jahre)')),
-										A2(
-										$elm$html$Html$table,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$thead,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(header, 'Bezeichnung', 'Betrag')
-													])),
-												A2(
-												$elm$html$Html$tbody,
-												_List_Nil,
-												_Utils_ap(
-													_List_fromArray(
-														[
-															A2(
-															row,
-															'Regelbedarf' + (model.customRegelbedarf ? '**' : ''),
-															$author$project$Utils$Format$formatEuroRounded(
-																A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf)) + '\u00A0€'),
-															A2(
-															row,
-															'Zusätzliche Kosten des Kindes',
-															$author$project$Utils$Format$formatEuroRounded(zusatzbedarfGesamt) + '\u00A0€')
-														]),
-													_Utils_ap(
-														$elm$core$List$isEmpty(mehrbedarfPositionen) ? _List_Nil : A2(
-															$elm$core$List$cons,
-															A2(row, 'Mehrbedarf', ''),
-															A2(
-																$elm$core$List$map,
-																function (item) {
-																	return A2(
-																		row,
-																		'\u00A0\u00A0' + (item.bezeichnung + (' \u00A0\u00A0 (' + (A2(
-																			$elm$core$Maybe$withDefault,
-																			'noch nicht bezahlt',
-																			A2(
-																				$elm$core$Maybe$map,
-																				function (bezahler) {
-																					return 'bezahlt von ' + $author$project$Utils$Format$personToString(bezahler);
-																				},
-																				item.bezahltVon)) + ')'))),
-																		$author$project$Utils$Format$formatEuroRounded(
-																			A2(
-																				$elm$core$Maybe$withDefault,
-																				0,
-																				$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
-																},
-																mehrbedarfPositionen)),
-														_Utils_ap(
-															$elm$core$List$isEmpty(sonderbedarfPositionen) ? _List_Nil : A2(
-																$elm$core$List$cons,
-																A2(row, 'Sonderbedarf', ''),
-																A2(
-																	$elm$core$List$map,
-																	function (item) {
-																		return A2(
-																			row,
-																			'\u00A0\u00A0' + (item.bezeichnung + ('\u00A0\u00A0 (' + (A2(
-																				$elm$core$Maybe$withDefault,
-																				'noch nicht bezahlt',
-																				A2(
-																					$elm$core$Maybe$map,
-																					function (bezahler) {
-																						return 'bezahlt von ' + $author$project$Utils$Format$personToString(bezahler);
-																					},
-																					item.bezahltVon)) + ')'))),
-																			$author$project$Utils$Format$formatEuroRounded(
-																				A2(
-																					$elm$core$Maybe$withDefault,
-																					0,
-																					$author$project$Utils$Format$formatInputToFloat(item.kosten))) + '\u00A0€');
-																	},
-																	sonderbedarfPositionen)),
-															_Utils_ap(
-																(!$elm$core$List$isEmpty(kindEinkuenftePositionen)) ? _List_fromArray(
-																	[
-																		A2(
-																		rowWithNodeLines,
-																		kindEinkuenfteZeilen,
-																		$author$project$Utils$Format$formatEuroRounded(anzurechnendeKindEinkuenfte) + '\u00A0€')
-																	]) : _List_Nil,
-																_List_fromArray(
-																	[
-																		A2(
-																		row,
-																		'Zwischensumme vor Abzug des hälftigen Kindergeldes',
-																		$author$project$Utils$Format$formatEuroRounded(zwischensummeVorKindergeld) + '\u00A0€'),
-																		A2(
-																		row,
-																		'Abzug hälftiges Kindergeld',
-																		$author$project$Utils$Format$formatEuroRounded(
-																			$author$project$Constants$getKindergeld(model.jahr) / 2) + '\u00A0€'),
-																		A2(
-																		row,
-																		'Gesamtbedarf',
-																		$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
-																	]))))))
-											]))
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('schritt-abschnitt')
-									]),
-								_List_fromArray(
-									[
-										A2(viewSchrittKopf, '3', 'Kostenanteile & Ausgleich vor Kindergeldverrechnung'),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert.')
-											])),
-										A2(
-										$elm$html$Html$table,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$thead,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(
-														$elm$html$Html$tr,
-														_List_Nil,
-														_List_fromArray(
-															[
-																A2(
-																$elm$html$Html$th,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$Attributes$class('has-text-left')
-																	]),
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text('Bezeichnung')
-																	])),
-																A2(
-																$elm$html$Html$th,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$Attributes$class('has-text-right')
-																	]),
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text('Vater')
-																	])),
-																A2(
-																$elm$html$Html$th,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$Attributes$class('has-text-right')
-																	]),
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text('Mutter')
-																	]))
-															]))
-													])),
-												A2(
-												$elm$html$Html$tbody,
-												_List_Nil,
-												_Utils_ap(
-													_List_fromArray(
-														[
-															A2(
-															$elm$html$Html$tr,
-															_List_Nil,
-															_List_fromArray(
-																[
-																	A2(
-																	$elm$html$Html$td,
-																	_List_fromArray(
-																		[
-																			$elm$html$Html$Attributes$class('has-text-left'),
-																			A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
-																		]),
-																	_List_fromArray(
-																		[
-																			$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
-																		])),
-																	A2(
-																	$elm$html$Html$td,
-																	_List_fromArray(
-																		[
-																			A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
-																			$elm$html$Html$Attributes$class('has-text-centered'),
-																			A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-																			A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
-																		]),
-																	_List_fromArray(
-																		[
-																			$elm$html$Html$text(
-																			$author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf) + '\u00A0€')
-																		]))
-																])),
-															A3(
-															row3,
-															'Haftungsanteil (siehe Schritt 1)',
-															$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilVater * 100) + '\u00A0%',
-															$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsanteilMutter * 100) + '\u00A0%'),
-															A3(
-															row3,
-															'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)',
-															$author$project$Utils$Format$formatEuroRounded(berechneterHaftungsbetragVater) + '\u00A0€',
-															$author$project$Utils$Format$formatEuroRounded(berechneterHaftungsbetragMutter) + '\u00A0€')
-														]),
-													_Utils_ap(
-														hatUebernommenenHaftungsbetrag ? _List_fromArray(
-															[
-																A3(
-																row3,
-																'Übernommener Haftungsbetrag',
-																uebernommenerWertText($author$project$Types$Vater),
-																uebernommenerWertText($author$project$Types$Mutter))
-															]) : _List_Nil,
-														_List_fromArray(
-															[
-																A3(
-																row3,
-																'Verteilbarer Betrag (siehe Schritt 1)',
-																$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragVater) + '\u00A0€',
-																$author$project$Utils$Format$formatEuroRounded(ergebnis.verteilbarerBetragMutter) + '\u00A0€'),
-																A3(
-																row3,
-																'Haftungsbetrag nach Begrenzung',
-																$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragVater) + '\u00A0€',
-																$author$project$Utils$Format$formatEuroRounded(ergebnis.haftungsbetragMutter) + '\u00A0€')
-															]))))
-											])),
-										$elm$core$List$isEmpty(hinweise) ? $elm$html$Html$text('') : A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('asgla-hinweis-grid')
-											]),
-										hinweise),
-										model.vorschlagHft ? A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('hhinweis-form')
-											]),
-										_List_fromArray(
-											[
-												A3($author$project$View$Components$viewVorschlagHaftungsanteil, model, vorschlagHaftungsbetragVater, vorschlagHaftungsbetragMutter)
-											])) : $elm$html$Html$text(''),
-										((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) ? A2(
-										$elm$html$Html$div,
-										_List_Nil,
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$p,
-												_List_fromArray(
-													[
-														A2($elm$html$Html$Attributes$style, 'color', '#ff0000'),
-														$elm$html$Html$Attributes$class('has-text-centered')
-													]),
-												_List_fromArray(
-													[
-														$elm$html$Html$text(
-														'Ungedeckter Kindsbedarf: ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) + '\u00A0€'))
-													])),
-												A2(
-												$elm$html$Html$div,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('notification mt-4 ergebnis-hinweis--deficit')
-													]),
-												_List_fromArray(
-													[
-														A2(
-														$elm$html$Html$p,
-														_List_Nil,
-														_List_fromArray(
-															[
-																$elm$html$Html$text('Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag.'),
-																$elm$core$List$isEmpty(elternMitAngemessenemSelbstbehalt) ? $elm$html$Html$text(' Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob weitere finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch die Inanspruchnahme sozialrechtlicher Leistungen.') : A2(
-																$elm$html$Html$span,
-																_List_Nil,
-																_List_fromArray(
-																	[
-																		$elm$html$Html$text(' Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen '),
-																		A2($author$project$View$Components$skriptLink, 'sockelbetrag', 'Selbstbehalts'),
-																		$elm$html$Html$text(' den notwendigen Selbstbehalt anzusetzen.')
-																	]))
-															])),
-														$elm$core$List$isEmpty(elternMitAngemessenemSelbstbehalt) ? $elm$html$Html$text('') : A2(
-														$elm$html$Html$div,
-														_List_fromArray(
-															[
-																$elm$html$Html$Attributes$class('ergebnis-hinweis-aktionen')
-															]),
-														A2($elm$core$List$map, selbstbehaltAktion, elternMitAngemessenemSelbstbehalt))
-													]))
-											])) : $elm$html$Html$text(''),
-										A2($author$project$View$Components$viewZusatzbedarfLeistungen, model, ergebnis),
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('schritt-fazit')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												viewFazitZeile,
-												'Differenz',
-												$author$project$Utils$Format$formatEuroRounded(differenzNachAnrechnung) + '\u00A0€'),
-												A2(
-												viewFazitZeile,
-												'Auszugleichender Betrag (1/2) von ' + ($author$project$Utils$Format$personToString(nichtAnspruchsberechtigtNachAnrechnung) + (' zu leisten an ' + $author$project$Utils$Format$personToString(anspruchsberechtigtNachAnrechnung))),
-												$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + '\u00A0€')
-											]))
-									])),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('schritt-abschnitt')
-									]),
-								_List_fromArray(
-									[
-										A2(viewSchrittKopf, '4', 'Kindergeldverrechnung'),
-										A2(
-										$elm$html$Html$table,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$thead,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(header, 'Bezeichnung', 'Betrag')
-													])),
-												A2(
-												$elm$html$Html$tbody,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(
-														row,
-														'Kindergeld',
-														$author$project$Utils$Format$formatEuroRounded(
-															$author$project$Constants$getKindergeld(model.jahr)) + '\u00A0€'),
-														A2(
-														row,
-														'Kindergeldempfänger',
-														$author$project$Utils$Format$personToString(model.kindergeldEmpfaenger)),
-														A2(
-														row,
-														'Betreuungsanteil Mutter',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.betreuungsanteil) + '\u00A0€'),
-														A2(
-														row,
-														'Baranteil Mutter',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.baranteilMutter) + '\u00A0€'),
-														A2(
-														row,
-														'Betreuungsanteil Vater',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.betreuungsanteil) + '\u00A0€'),
-														A2(
-														row,
-														'Baranteil Vater',
-														$author$project$Utils$Format$formatEuroRounded(ergebnis.baranteilVater) + '\u00A0€')
-													]))
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('mt-4')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. Verbleibend ist allein die Verrechnung des '),
-												A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Betreuungsanteils'),
-												$elm$html$Html$text(
-												' in Höhe von ' + ($author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteil) + ('\u00A0€ von ' + ($author$project$Utils$Format$personToString(model.kindergeldEmpfaenger) + (' an ' + ($author$project$Utils$Format$personToString(nichtKindergeldEmpfänger) + ': '))))))
-											])),
-										A2(
-										$elm$html$Html$table,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth mt-4')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$thead,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(header, 'Zwischenschritt', 'Betrag')
-													])),
-												A2(
-												$elm$html$Html$tbody,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(
-														row,
-														'Auszugleichender Betrag (1/2)',
-														$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + '\u00A0€'),
-														A2(
-														row,
-														'Betreuungsanteil Kindergeld von ' + ($author$project$Utils$Format$personToString(model.kindergeldEmpfaenger) + (' an ' + $author$project$Utils$Format$personToString(nichtKindergeldEmpfänger))),
-														ausgleichsanspruchRechenzeichen + (' ' + ($author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteil) + '\u00A0€'))),
-														A2(row, 'Rechnung Ausgleichsanspruch', ausgleichsanspruchZwischenschritt)
-													]))
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('mt-4 has-text-grey')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Der Ausgleichsanspruch ist auf volle Euro aufzurunden.')
-											])),
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('gesamtergebnis-box')
-											]),
-										_List_fromArray(
-											[
+												$elm$html$Html$text('Kürzel wie '),
 												A2(
 												$elm$html$Html$span,
 												_List_fromArray(
 													[
-														$elm$html$Html$Attributes$class('gesamtergebnis-box__label')
+														$elm$html$Html$Attributes$class('kuerzel')
 													]),
 												_List_fromArray(
 													[
-														$elm$html$Html$text(
-														'Daher insgesamt von ' + ($author$project$Utils$Format$personToString(zahler) + (' an ' + ($author$project$Utils$Format$personToString(empfaenger) + ' zu leistende Ausgleichszahlung'))))
+														$elm$html$Html$text('1b')
 													])),
-												A2(
-												$elm$html$Html$span,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('gesamtergebnis-box__betrag')
-													]),
-												_List_fromArray(
-													[
-														$elm$html$Html$text(
-														$author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€')
-													]))
-											]))
-									])),
-								A2(
-								$elm$html$Html$details,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('ergebnis-glossar')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$summary,
-										_List_Nil,
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Begriffe kurz erklärt')
+												$elm$html$Html$text(' zeigen, wo eine Zahl entsteht. Ein Klick auf ein Kürzel mit Pfeil springt dorthin.')
 											])),
+									_Utils_ap(
 										A2(
-										$elm$html$Html$dl,
-										_List_Nil,
+											$elm$core$List$map,
+											function (schritt) {
+												return A2(
+													$author$project$View$Rechenweg$viewSchritt,
+													individuellesFormular(schritt),
+													schritt);
+											},
+											rw.schritte),
 										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Ausgleichszahlung')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Betrag, den ein Elternteil dem anderen monatlich zahlt, damit die Kosten des Kindes fair verteilt sind.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Bedarf des Kindes')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Die monatlichen Kosten des Kindes.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'sockelbetrag', 'Selbstbehalt')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Betrag, der einem Elternteil für den eigenen Lebensunterhalt bleibt.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'bereinigtes-einkommen', 'Bereinigtes Einkommen')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Einkommen nach Abzügen.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Haftungsanteil')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Anteil an den Kosten des Kindes, den ein Elternteil nach seinem Einkommen trägt.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Betreuungsanteil / Baranteil')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Betreuungsanteil: der Anteil, den ein Elternteil durch Zeit mit dem Kind leistet. Baranteil: der Anteil, den er mit Geld leistet.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Kindergeldverrechnung')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Das Kindergeld wird zwischen den Eltern angerechnet, weil es nur an eine Person gezahlt wird.')
-													])),
-												A2(
-												$elm$html$Html$dt,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2($author$project$View$Components$skriptLink, 'haftungsanteile', 'Begrenzung')
-													])),
-												A2(
-												$elm$html$Html$dd,
-												_List_Nil,
-												_List_fromArray(
-													[
-														$elm$html$Html$text('Der Anteil wird auf einen Höchstbetrag beschränkt.')
-													]))
-											]))
-									]))
-							]))
-					])),
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('title is-5 mt-5')
-					]),
-				_List_fromArray(
-					[
-						$elm$html$Html$text('Erläuterungen und Anmerkungen:'),
-						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('is-size-6 mt-3'),
-								A2($elm$html$Html$Attributes$style, 'font-weight', 'normal'),
-								A2($elm$html$Html$Attributes$style, 'white-space', 'pre-wrap')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text(model.freitext)
-							]))
-					])),
-				A2(
-				$elm$html$Html$div,
-				_List_Nil,
-				model.customRegelbedarf ? _List_fromArray(
-					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('is-5 mt-5')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('** Individueller Regelbedarf wurde verwendet.')
-							]))
-					]) : _List_Nil)
-			]));
+											[$author$project$View$Components$viewGlossar])))))
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('title is-5 mt-5')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text('Erläuterungen und Anmerkungen:'),
+							A2(
+							$elm$html$Html$p,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$class('is-size-6 mt-3'),
+									A2($elm$html$Html$Attributes$style, 'font-weight', 'normal'),
+									A2($elm$html$Html$Attributes$style, 'white-space', 'pre-wrap')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(model.freitext)
+								]))
+						]))
+				]));
+	}
 };
 var $author$project$Types$ToggleUeberUns = {$: 'ToggleUeberUns'};
 var $elm$html$Html$header = _VirtualDom_node('header');
+var $elm$html$Html$li = _VirtualDom_node('li');
+var $elm$html$Html$ul = _VirtualDom_node('ul');
 var $author$project$View$Components$ueberUns = A2(
 	$elm$html$Html$div,
 	_List_fromArray(

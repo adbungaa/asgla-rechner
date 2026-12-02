@@ -167,7 +167,6 @@ calculateAusgleichsanspruch model =
             , verteilbarerBetragVater = 111 -- Dummy-Wert
             , verteilbarerBetragMutter = 111 -- Dummy-Wert
             , verteilbarerBetragGesamt = 0
-            , gesamtKindbedarf_ohneGetrageneZusatzbedarf = 0
             , gesamtKindbedarf_mitGetrageneZusatzbedarf = 0
             , haftungsbetragVaterVorBegrenzung = 0
             , haftungsbetragMutterVorBegrenzung = 0
@@ -175,8 +174,6 @@ calculateAusgleichsanspruch model =
             , haftungsbetragMutter = 0
             , anteilVaterGesamtbedarf = 0
             , anteilMutterGesamtbedarf = 0
-            , anteilVaterOhneZusatzbedarf = 0
-            , anteilMutterOhneZusatzbedarf = 0
             , differenzAnteil = 0
             , auszugleichenderBetrag = 0
             , abzufuehrendesKindergeld = 0
@@ -185,9 +182,6 @@ calculateAusgleichsanspruch model =
         Just rBedarf ->
             let
                 -- Gesamtbedarf des Kindes
-                gesamtKindbedarf_ohneGetrageneZusatzbedarf =
-                    calculateGesamtKindbedarf rBedarf model.kind.einkuenfte [] [] (toFloat kindergeld / 2) model.kind.alter
-
                 gesamtKindbedarf_mitGetrageneZusatzbedarf =
                     calculateGesamtKindbedarf rBedarf model.kind.einkuenfte model.kind.mehrbedarf model.kind.sonderbedarf (toFloat kindergeld / 2) model.kind.alter
 
@@ -222,14 +216,6 @@ calculateAusgleichsanspruch model =
 
                 anteil_vater_gesamtbedarf =
                     min verteilbarerBetragVater haftungsbetragVaterVorBegrenzung
-
-                anteil_vater_ohne_zusatzbedarf =
-                    anteilVater
-                        * gesamtKindbedarf_ohneGetrageneZusatzbedarf
-
-                anteil_mutter_ohne_zusatzbedarf =
-                    anteilMutter
-                        * gesamtKindbedarf_ohneGetrageneZusatzbedarf
 
                 bereitsGezahlterZusatzbedarfLeistungenVater =
                     calculateBereitsGezahlterZusatzbedarf Vater model.kind.mehrbedarf model.kind.sonderbedarf model.kind.erbrachteLeistungen
@@ -324,12 +310,9 @@ calculateAusgleichsanspruch model =
             , haftungsbetragMutterVorBegrenzung = haftungsbetragMutterVorBegrenzung
             , haftungsbetragVater = anteil_vater_gesamtbedarf
             , haftungsbetragMutter = anteil_mutter_gesamtbedarf
-            , gesamtKindbedarf_ohneGetrageneZusatzbedarf = gesamtKindbedarf_ohneGetrageneZusatzbedarf
             , gesamtKindbedarf_mitGetrageneZusatzbedarf = gesamtKindbedarf_mitGetrageneZusatzbedarf
             , anteilVaterGesamtbedarf = anteil_vater_nach_gezahltem_zusatzbedarf
             , anteilMutterGesamtbedarf = anteil_mutter_nach_gezahltem_zusatzbedarf
-            , anteilVaterOhneZusatzbedarf = anteil_vater_ohne_zusatzbedarf
-            , anteilMutterOhneZusatzbedarf = anteil_mutter_ohne_zusatzbedarf
             , differenzAnteil = differenzAnteil
             , auszugleichenderBetrag = auszugleichender_betrag
             , abzufuehrendesKindergeld = abzufuehrendesKindergeld
