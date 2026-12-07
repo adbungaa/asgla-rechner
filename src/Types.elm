@@ -96,9 +96,6 @@ type alias Ergebnis =
     , gesamtAbzugMutter : Float
     , haftungsanteilVater : Float
     , haftungsanteilMutter : Float
-    , baranteilVater : Float
-    , baranteilMutter : Float
-    , betreuungsanteil : Float
     , ausgleichsanspruch : Maybe Float
     , anspruchsberechtigt : Person
     , nichtanspruchsberechtigt : Person
@@ -110,7 +107,6 @@ type alias Ergebnis =
     , anteilMutterGesamtbedarf : Float
     , differenzAnteil : Float
     , auszugleichenderBetrag : Float
-    , abzufuehrendesKindergeld : Float
     , haftungsbetragVaterVorBegrenzung : Float
     , haftungsbetragMutterVorBegrenzung : Float
     , haftungsbetragVater : Float

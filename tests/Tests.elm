@@ -1,6 +1,7 @@
 module Tests exposing (..)
 
 import Calculation
+import Constants
 import Elternteil exposing (calculatePauschale)
 import Expect exposing (equal)
 import Json.Encode as Encode
@@ -124,37 +125,21 @@ calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf =
 
 {-| Erwartungswerte der Fall-Tests
 
-Die zehn Fälle prüfen `calculateAusgleichsanspruch` Ende-zu-Ende. Die
-Erwartungswerte sind Regression-Baselines der aktuellen Berechnung, keine
-rechtlich verifizierten Sollwerte. Fall 1 wurde zusätzlich von Hand gegen den
-dokumentierten Rechenweg geprüft (Regelbedarf 924 € bei 6.700 €
-Gesamteinkommen, Baranteil 125 €, hälftige Differenz → 10,30 €); die übrigen
-Fälle sichern ab, dass sich das Verhalten nicht unbemerkt verschiebt.
+Die zehn Fälle prüfen `calculateAusgleichsanspruch` Ende-zu-Ende, also den
+Betrag, den Ansicht und PDF zeigen (vor dem Aufrunden auf volle Euro; negativ
+heißt, die Zahlungsrichtung dreht sich). Wird die Berechnung bewusst geändert,
+sind die betroffenen Werte fachlich zu prüfen, nicht stillschweigend anzupassen.
 
-Historie: Die ursprünglich hinterlegten Werte stammten aus einer früheren
-Version der Berechnung und waren nicht mehr erreichbar. Am 29.11.2026 wurden
-sie beim Reparieren der Testdatei durch die tatsächlichen Ergebnisse der
-aktuellen Implementierung ersetzt:
+Historie: Am 29.11.2026 waren die Werte durch Ergebnisse einer Formel ersetzt
+worden, die den Baranteil des Kindergelds doppelt verrechnet hat. Seit sie
+entfernt ist, gelten für Fall 1 bis 9 wieder die ursprünglichen Beträge.
+Fall 9 stand ursprünglich mit Minuszeichen da; von Hand nachgerechnet zahlt
+der Vater (50,13 € Ausgleich + 63,75 € Betreuungsanteil), also positiv.
 
-| Fall | alt      | neu     |
-| ---- | -------- | ------- |
-| 1    | 109,49   | 10,30   |
-| 2    | 180,72   | 77,52   |
-| 3    | 173,37   | 71,15   |
-| 4    | 214,50   | 89,50   |
-| 5    | 149,20   | 210,47  |
-| 6    | 389,42   | 394,33  |
-| 7    | 127,50   | 191,25  |
-| 8    | 85,82    | 1,40    |
-| 9    | −113,88  | 180,40  |
-| 10   | 63,75    | 127,50  |
-
-Auffällig ist Fall 9: Das Vorzeichen dreht sich (−113,88 → 180,40, Differenz
-294,28 €). Die Abweichung lässt sich nicht aus den heutigen Rechenschritten
-erklären; die alten Werte stammen aus einer früheren Rechenversion. Vor einem
-produktiven Einsatz sollten die Baselines fachlich gegengeprüft werden. Wird
-die Berechnung künftig bewusst geändert, sind die betroffenen Werte zu prüfen
-und hier zu dokumentieren – nicht stillschweigend anzupassen.
+Fall 10 (beide nicht leistungsfähig) stand ursprünglich bei 63,75 € (nur
+Betreuungsanteil). Jetzt 127,50 € (halbes Kindergeld): Der BGH hält dann auch
+die hälftige Auskehrung des Baranteils für möglich („in Betracht kommen“),
+das bleibt eine Einzelfallfrage.
 
 Hinweis zu den Kindbedarf-Tests: Sie nutzen die aktuelle Signatur
 `regelbedarf einkuenfte mehrbedarf sonderbedarf hälftigesKindergeld alter`.
@@ -215,7 +200,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "10,30"
+                Expect.equal ausgleichsanspruch "109,49"
         , test "Fall 2 Einfacher Test mit mehreren Eingaben" <|
             \_ ->
                 let
@@ -263,7 +248,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "77,52"
+                Expect.equal ausgleichsanspruch "180,72"
         , test "Fall 3 Mehrere Abzugsposten" <|
             \_ ->
                 let
@@ -323,7 +308,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "71,15"
+                Expect.equal ausgleichsanspruch "173,37"
         , test "Fall 4 Einfacher Test nur Vater hat Einkommen" <|
             \_ ->
                 let
@@ -371,7 +356,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "89,50"
+                Expect.equal ausgleichsanspruch "214,50"
         , test "Fall 5 Komplexer Fall" <|
             \_ ->
                 let
@@ -419,7 +404,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "210,47"
+                Expect.equal ausgleichsanspruch "149,20"
         , test "Fall 6 Einfacher Standardfall" <|
             \_ ->
                 let
@@ -467,7 +452,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "394,33"
+                Expect.equal ausgleichsanspruch "389,42"
         , test "Fall 7 Beide Elternteile verdienen gleich viel" <|
             \_ ->
                 let
@@ -515,7 +500,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "191,25"
+                Expect.equal ausgleichsanspruch "127,50"
         , test "Fall 8 Hohe Mehrbedarfe" <|
             \_ ->
                 let
@@ -566,7 +551,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "1,40"
+                Expect.equal ausgleichsanspruch "85,82"
         , test "Fall 9 Mutter mit mehreren Einkommen" <|
             \_ ->
                 let
@@ -617,7 +602,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "180,40"
+                Expect.equal ausgleichsanspruch "113,88"
         , test "Fall 10 Beide Eltern mit sehr geringem Einkommen" <|
             \_ ->
                 let
@@ -819,6 +804,41 @@ rechenwegSuite =
                 Rechenweg.berechne (rechenwegModell 3600 2770 14)
                     |> Result.map (Rechenweg.encode >> Encode.encode 0 >> (\json -> ( String.contains "Ihre Eingabe" json, String.contains "\"s\":\"Abzug\"" json )))
                     |> Expect.equal (Ok ( False, True ))
+        , test "Einkommensgruppe: Centbeträge werden auf volle Euro aufgerundet" <|
+            \_ ->
+                [ 2499.99, 2500, 2500.0000001, 2500.5 ]
+                    |> List.map (\einkommen -> Constants.getEinkommensgruppe "2026" einkommen 10 |> Maybe.map Tuple.first)
+                    |> Expect.equal [ Just 2, Just 2, Just 2, Just 3 ]
+        , test "Individuelle Festsetzung: unveränderter Elternteil bleibt unberührt" <|
+            \_ ->
+                let
+                    model =
+                        rechenwegModell 4300 1950 10
+
+                    mutter =
+                        (Calculation.calculateAusgleichsanspruch model).haftungsbetragMutter
+                in
+                Main.update (ApplyHaftungsbetraege 500 mutter Individuell) model
+                    |> Tuple.first
+                    |> (\m -> ( m.haftungsbetragVaterUebernommen, m.haftungsbetragMutterUebernommen ))
+                    |> Expect.equal ( Just 500, Nothing )
+        , test "Cent-Rundung: Saldo 21,00 € bleibt 21 € und wird nicht zu 22 €" <|
+            \_ ->
+                let
+                    model =
+                        rechenwegModell 3600 2850 10
+
+                    ohneAbzuege elternteil =
+                        { elternteil | abzugsposten = [] }
+                in
+                Rechenweg.berechne { model | vater = ohneAbzuege model.vater, mutter = ohneAbzuege model.mutter }
+                    |> Result.map (\rw -> ( rw.zahler, rw.zahlbetrag ))
+                    |> Expect.equal (Ok ( Mutter, 21 ))
+        , test "Hinweis zum Baranteil nur, wenn beide nicht leistungsfähig sind" <|
+            \_ ->
+                [ rechenwegModell 1200 1000 4, rechenwegModell 3600 2770 14 ]
+                    |> List.map (Rechenweg.berechne >> Result.map (Rechenweg.encode >> Encode.encode 0 >> String.contains "Barunterhalt entfallende Hälfte"))
+                    |> Expect.equal [ Ok True, Ok False ]
         , describe "Status der Obergrenze (auf den Cent verglichen)"
             [ test "offen, wenn der Haftungsbetrag darüber liegt" <|
                 \_ ->

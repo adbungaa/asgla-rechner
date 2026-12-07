@@ -125,11 +125,29 @@ update msg model =
                     ( { model | haftungsbetragMutterInput = inputValue }, Cmd.none )
 
         ApplyHaftungsbetraege vater mutter quelle ->
-            ( { model
-                | haftungsbetragVaterUebernommen = Just vater
-                , haftungsbetragMutterUebernommen = Just mutter
-                , haftungsbetragQuelle = Just quelle
-              }
+            let
+                aktuell =
+                    calculateAusgleichsanspruch model
+
+                -- Wer den aktuellen Betrag behält, gilt nicht als neu festgesetzt (eine frühere Übernahme bleibt)
+                uebernehmen neu jetzt bisher =
+                    if round (neu * 100) == round (jetzt * 100) then
+                        bisher
+
+                    else
+                        Just neu
+
+                neuesModel =
+                    { model
+                        | haftungsbetragVaterUebernommen = uebernehmen vater aktuell.haftungsbetragVater model.haftungsbetragVaterUebernommen
+                        , haftungsbetragMutterUebernommen = uebernehmen mutter aktuell.haftungsbetragMutter model.haftungsbetragMutterUebernommen
+                    }
+            in
+            ( if neuesModel == model then
+                model
+
+              else
+                { neuesModel | haftungsbetragQuelle = Just quelle }
             , Cmd.none
             )
 

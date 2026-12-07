@@ -51,14 +51,6 @@ calculateAnteil verteilbarerBetrag verteilbarerBetragGesamt =
 
 
 
--- Haftungsanteile in %
-
-
-calculateBarAnteil : Float -> Float -> Float
-calculateBarAnteil baranteil anteil =
-    baranteil * anteil
-
-
 calculateBereitsGezahlterZusatzbedarf : Person -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> Float
 calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf erbrachteLeistungen =
     let
@@ -153,11 +145,8 @@ calculateAusgleichsanspruch model =
             , weitereEinkuenfteMutter = weitereEinkuenfteMutter
             , bereinigtesEinkommenVater = bereinigtesEinkommenVater
             , bereinigtesEinkommenMutter = bereinigtesEinkommenMutter
-            , baranteilVater = 0
-            , baranteilMutter = 0
             , gesamtAbzugVater = 0
             , gesamtAbzugMutter = 0
-            , betreuungsanteil = 0
             , haftungsanteilVater = 0
             , haftungsanteilMutter = 0
             , ausgleichsanspruch = Nothing
@@ -176,7 +165,6 @@ calculateAusgleichsanspruch model =
             , anteilMutterGesamtbedarf = 0
             , differenzAnteil = 0
             , auszugleichenderBetrag = 0
-            , abzufuehrendesKindergeld = 0
             }
 
         Just rBedarf ->
@@ -185,30 +173,19 @@ calculateAusgleichsanspruch model =
                 gesamtKindbedarf_mitGetrageneZusatzbedarf =
                     calculateGesamtKindbedarf rBedarf model.kind.einkuenfte model.kind.mehrbedarf model.kind.sonderbedarf (toFloat kindergeld / 2) model.kind.alter
 
-                -- Kindergeldverrechnung (hälftig)
-                -- Verteilung des Betreuungsanteils (gleichmäßig)
-                betreuungsanteil =
-                    (toFloat kindergeld / 2) / 2
+                -- Anteil der Eltern am Gesamtbedarf in Geldbetragshöhe:
+                -- Geldbeträge auf Cent runden, die Quote selbst bleibt ungerundet
+                aufCent betrag =
+                    toFloat (round (betrag * 100)) / 100
 
-                baranteil =
-                    toFloat kindergeld / 2
-
-                -- Verteilung des Baranteils (nach Haftungsanteil)
-                baranteilVater =
-                    calculateBarAnteil baranteil anteilVater
-
-                baranteilMutter =
-                    calculateBarAnteil baranteil anteilMutter
-
-                -- Anteil der Eltern am Gesamtbedarf in Geldbetragshöhe
                 haftungsbetragVaterVorBegrenzung =
                     Maybe.withDefault
-                        (anteilVater * gesamtKindbedarf_mitGetrageneZusatzbedarf)
+                        (aufCent (anteilVater * gesamtKindbedarf_mitGetrageneZusatzbedarf))
                         model.haftungsbetragVaterUebernommen
 
                 haftungsbetragMutterVorBegrenzung =
                     Maybe.withDefault
-                        (anteilMutter * gesamtKindbedarf_mitGetrageneZusatzbedarf)
+                        (aufCent (anteilMutter * gesamtKindbedarf_mitGetrageneZusatzbedarf))
                         model.haftungsbetragMutterUebernommen
 
                 anteil_mutter_gesamtbedarf =
@@ -241,9 +218,9 @@ calculateAusgleichsanspruch model =
                 differenzAnteil =
                     abs (anteil_mutter_nach_gezahltem_zusatzbedarf - anteil_vater_nach_gezahltem_zusatzbedarf)
 
+                -- auch die Hälfte ist ein Geldbetrag: auf Cent runden
                 auszugleichender_betrag =
-                    differenzAnteil
-                        / 2
+                    toFloat (round (toFloat (round (differenzAnteil * 100)) / 2)) / 100
 
                 anspruchsberechtigt =
                     if anteil_vater_nach_gezahltem_zusatzbedarf > anteil_mutter_nach_gezahltem_zusatzbedarf then
@@ -252,33 +229,18 @@ calculateAusgleichsanspruch model =
                     else
                         Vater
 
-                abzufuehrendesKindergeld =
-                    case model.kindergeldEmpfaenger of
-                        Mutter ->
-                            betreuungsanteil + baranteilVater
+                -- Nur noch der Betreuungsanteil (Kindergeld / 4): Der Baranteil ist durch den Abzug beim Bedarf
+                -- und die Zurechnung beim Empfänger schon verrechnet (public/skript.md, Kindergeldverrechnung)
+                betreuungsanteil =
+                    toFloat kindergeld / 4
 
-                        -- Wenn der Vater das Kindergeld kriegt und er abführen muss
-                        Vater ->
-                            betreuungsanteil
-                                + baranteilMutter
-
+                -- positiv: der nicht anspruchsberechtigte Elternteil zahlt, negativ: die Richtung dreht sich
                 ausgleichsanspruch =
-                    if anspruchsberechtigt == Mutter then
-                        -- Wenn die Mutter anspruchsberechtigt ist, und das Kindergeld geht an den Vater:
-                        if model.kindergeldEmpfaenger == Vater then
-                            -- Kindergeld wird oben draufgerechnet
-                            auszugleichender_betrag + abzufuehrendesKindergeld
-
-                        else
-                            -- Kindergeld wird abgezogen
-                            auszugleichender_betrag - abzufuehrendesKindergeld
-
-                    else if model.kindergeldEmpfaenger == Mutter then
-                        auszugleichender_betrag + abzufuehrendesKindergeld
+                    if anspruchsberechtigt /= model.kindergeldEmpfaenger then
+                        auszugleichender_betrag + betreuungsanteil
 
                     else
-                        auszugleichender_betrag
-                            - abzufuehrendesKindergeld
+                        auszugleichender_betrag - betreuungsanteil
             in
             { regelbedarf = Just rBedarf
             , einkommenVater = einkommenVater
@@ -289,9 +251,6 @@ calculateAusgleichsanspruch model =
             , bereinigtesEinkommenMutter = bereinigtesEinkommenMutter
             , gesamtAbzugVater = gesamtAbzugsVater
             , gesamtAbzugMutter = gesamtAbzugsMutter
-            , baranteilVater = baranteilVater
-            , baranteilMutter = baranteilMutter
-            , betreuungsanteil = betreuungsanteil
             , haftungsanteilVater = anteilVater
             , haftungsanteilMutter = anteilMutter
             , ausgleichsanspruch = Just ausgleichsanspruch
@@ -315,5 +274,4 @@ calculateAusgleichsanspruch model =
             , anteilMutterGesamtbedarf = anteil_mutter_nach_gezahltem_zusatzbedarf
             , differenzAnteil = differenzAnteil
             , auszugleichenderBetrag = auszugleichender_betrag
-            , abzufuehrendesKindergeld = abzufuehrendesKindergeld
             }

@@ -553,22 +553,18 @@ aufbauen model e regelbedarf =
         ungedeckt =
             max 0 (bedarf - vges)
 
-        -- Ausgleich wie in der bisherigen Ergebnisansicht
+        -- Gerechnet wird in Calculation.elm, hier wird nur erklärt
         berechtigt =
-            if v.offen > m.offen then
-                Mutter
-
-            else
-                Vater
+            e.anspruchsberechtigt
 
         verpflichtet =
-            anderer berechtigt
+            e.nichtanspruchsberechtigt
 
         differenz =
-            abs (v.offen - m.offen)
+            e.differenzAnteil
 
         haelfte =
-            differenz / 2
+            e.auszugleichenderBetrag
 
         kgViertel =
             kg / 4
@@ -580,11 +576,7 @@ aufbauen model e regelbedarf =
             anderer kgEmpf
 
         ausgleich =
-            if berechtigt /= kgEmpf then
-                haelfte + kgViertel
-
-            else
-                haelfte - kgViertel
+            Maybe.withDefault 0 e.ausgleichsanspruch
 
         zahler =
             if ausgleich < 0 then
@@ -597,7 +589,7 @@ aufbauen model e regelbedarf =
             anderer zahler
 
         zahlbetrag =
-            ceiling (abs ausgleich)
+            ceiling (toFloat (cent (abs ausgleich)) / 100)
 
         werte =
             { model = model
@@ -1264,10 +1256,17 @@ schritt4 a =
 
             else
                 [ Teil [ Text "Davon wird die Hälfte ausgeglichen ", Anker "4a" ]
-                    [ Satz Fliesstext [ Text "Im Wechselmodell zahlen beide im Alltag ungefähr gleich viel direkt für das Kind, etwa für Essen, Wohnen und Kleidung. Wer mehr tragen muss, gibt dem anderen deshalb die Hälfte des Unterschieds." ]
-                    , Satz Gleichung [ Text (eur a.differenz ++ " ÷ 2 = "), Fett (eur a.haelfte), Text (" von " ++ name hoch ++ " an " ++ name tief) ]
-                    , Satz Notiz [ Text ("Probe: " ++ eur (offen hoch) ++ " − " ++ eur a.haelfte ++ " = " ++ eur (offen hoch - a.haelfte) ++ " und " ++ eur (offen tief) ++ " + " ++ eur a.haelfte ++ " = " ++ eur (offen tief + a.haelfte) ++ ". Danach ist die Last gleich verteilt.") ]
-                    ]
+                    (Satz Fliesstext [ Text "Im Wechselmodell zahlen beide im Alltag ungefähr gleich viel direkt für das Kind, etwa für Essen, Wohnen und Kleidung. Wer mehr tragen muss, gibt dem anderen deshalb die Hälfte des Unterschieds." ]
+                        :: (if a.v.q == 0 && a.m.q == 0 then
+                                [ Satz Fliesstext [ Text "Weil beide Eltern nicht leistungsfähig sind, wird auch die auf den Barunterhalt entfallende Hälfte des Kindergelds je zur Hälfte geteilt." ] ]
+
+                            else
+                                []
+                           )
+                        ++ [ Satz Gleichung [ Text (eur a.differenz ++ " ÷ 2 = "), Fett (eur a.haelfte), Text (" von " ++ name hoch ++ " an " ++ name tief) ]
+                           , Satz Notiz [ Text ("Probe: " ++ eur (offen hoch) ++ " − " ++ eur a.haelfte ++ " = " ++ eur (offen hoch - a.haelfte) ++ " und " ++ eur (offen tief) ++ " + " ++ eur a.haelfte ++ " = " ++ eur (offen tief + a.haelfte) ++ ". Danach ist die Last gleich verteilt" ++ (if modBy 2 (cent a.differenz) == 1 then " (bis auf 1\u{00A0}Cent aus der Rundung)." else ".")) ]
+                           ]
+                    )
                 ]
 
         teil3 =
