@@ -3,9 +3,9 @@ module Tests exposing (..)
 import Calculation
 import Elternteil exposing (calculatePauschale)
 import Expect exposing (equal)
-import Kind exposing (calculateGesamtKindbedarf)
+import Kind exposing (calculateGesamtKindbedarf, leeresKind)
 import Test exposing (..)
-import Types exposing (Ergebnis, Model, Person(..), Selbstbehalt(..), StringFieldType, Tab(..), ZusatzbedarfTyp)
+import Types exposing (Model, Person(..), Selbstbehalt(..), StringFieldType, Tab(..), ZusatzbedarfTyp)
 import Utils.Format exposing (formatEuroRounded)
 
 
@@ -75,18 +75,22 @@ completeModel : OldModel -> Model
 completeModel alt =
     { monat = alt.monat
     , jahr = alt.jahr
-    , kind =
-        { alter = alt.kind.alter
-        , alterInput = String.fromInt alt.kind.alter
-        , mehrbedarf = alt.kind.mehrbedarf
-        , sonderbedarf = alt.kind.sonderbedarf
-        , erbrachteLeistungen = []
-        , einkuenfte = alt.kind.einkuenfte
-        , regelbedarf = alt.kind.regelbedarf
-        }
+    , kinder =
+        [ { leeresKind
+            | alter = alt.kind.alter
+            , alterInput = String.fromInt alt.kind.alter
+            , mehrbedarf = alt.kind.mehrbedarf
+            , sonderbedarf = alt.kind.sonderbedarf
+            , erbrachteLeistungen = []
+            , einkuenfte = alt.kind.einkuenfte
+            , regelbedarf = alt.kind.regelbedarf
+            , customRegelbedarf = alt.customRegelbedarf
+            , kindergeldEmpfaenger = alt.kindergeldEmpfaenger
+          }
+        ]
+    , aktivesKind = 0
     , vater = completeElternteil alt.vater
     , mutter = completeElternteil alt.mutter
-    , kindergeldEmpfaenger = alt.kindergeldEmpfaenger
     , freitext = alt.freitext
     , showErgebnis = alt.showErgebnis
     , error = alt.error
@@ -96,22 +100,19 @@ completeModel alt =
     , activeTab = alt.activeTab
     , showUeberUns = alt.showUeberUns
     , modalExportOpen = alt.modalExportOpen
-    , customRegelbedarf = alt.customRegelbedarf
     , durchschnittseinkommen = False
-    , vorschlagHft = False
-    , haftungsbetragQuelle = Nothing
-    , haftungsbetragVaterInput = ""
-    , haftungsbetragMutterInput = ""
-    , haftungsbetragVaterUebernommen = Nothing
-    , haftungsbetragMutterUebernommen = Nothing
-    , haftungsbetragVaterSpiegel = Nothing
-    , haftungsbetragMutterSpiegel = Nothing
     }
 
 
-calculateAusgleichsanspruch : OldModel -> Ergebnis
-calculateAusgleichsanspruch =
-    Calculation.calculateAusgleichsanspruch << completeModel
+{-| Die Fälle haben genau ein Kind; geprüft wird dessen Ausgleich.
+-}
+calculateAusgleichsanspruch : OldModel -> { ausgleichsanspruch : Maybe Float }
+calculateAusgleichsanspruch alt =
+    { ausgleichsanspruch =
+        (Calculation.calculateAusgleichsanspruch (completeModel alt)).kinder
+            |> List.head
+            |> Maybe.map .ausgleichsanspruch
+    }
 
 
 calculateBereitsGezahlterZusatzbedarf : Person -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> Float

@@ -1,9 +1,9 @@
-module Calculation exposing (calculateAusgleichsanspruch, calculateBereitsGezahlterZusatzbedarf, calculateVerteilbarerBetrag)
+module Calculation exposing (calculateAusgleichsanspruch, calculateBereitsGezahlterZusatzbedarf, calculateVerteilbarerBetrag, istNachrangig, verteileMangelfall)
 
-import Constants exposing (getKindergeld, getRegelbedarf)
+import Constants exposing (getKindergeld, getRegelbedarf, getSelbstbehalt)
 import Elternteil exposing (calculateEinkommen, calculateWeitereEinkuenfte, sumAbzugsposten)
 import Kind exposing (calculateGesamtKindbedarf)
-import Types exposing (Ergebnis, Model, Person(..), ZusatzbedarfTyp)
+import Types exposing (Ergebnis, Kind, KindErgebnis, Model, Person(..), Selbstbehalt(..), ZusatzbedarfTyp)
 import Utils.Format exposing (formatInputToFloat, renderSelbstbehaltBetrag)
 
 
@@ -15,25 +15,46 @@ import Utils.Format exposing (formatInputToFloat, renderSelbstbehaltBetrag)
 calculateVerteilbarerBetrag : Float -> Person -> Model -> Float
 calculateVerteilbarerBetrag bereinigtesEinkommen person model =
     let
-        selbstbehaltString =
-            case person of
-                Vater ->
-                    renderSelbstbehaltBetrag model.vater.selbstbehalt
-
-                Mutter ->
-                    renderSelbstbehaltBetrag model.mutter.selbstbehalt
-
         selbstbehalt =
-            selbstbehaltString
+            renderSelbstbehaltBetrag (selbstbehaltVon person model)
                 |> formatInputToFloat
                 |> Maybe.withDefault 0
     in
     -- Wenn das bereinigte Einkommen kleiner oder gleich dem Selbstbehalt ist, ist der verteilbare Betrag 0
-    if selbstbehalt >= bereinigtesEinkommen then
-        0
+    max 0 (bereinigtesEinkommen - selbstbehalt)
 
-    else
-        bereinigtesEinkommen - selbstbehalt
+
+selbstbehaltVon : Person -> Model -> Selbstbehalt
+selbstbehaltVon person model =
+    case person of
+        Vater ->
+            model.vater.selbstbehalt
+
+        Mutter ->
+            model.mutter.selbstbehalt
+
+
+{-| Gegenüber nicht privilegierten volljährigen Kindern gilt der angemessene Selbstbehalt,
+auch wenn für die übrigen Kinder der notwendige angesetzt ist.
+-}
+masseNachrang : Float -> Person -> Model -> Float
+masseNachrang bereinigtesEinkommen person model =
+    let
+        mitAngemessenem =
+            getSelbstbehalt model.jahr "Angemessen"
+                |> formatInputToFloat
+                |> Maybe.withDefault 0
+                |> (\selbstbehalt -> max 0 (bereinigtesEinkommen - selbstbehalt))
+    in
+    case selbstbehaltVon person model of
+        NotwendigErwerbstaetig _ ->
+            mitAngemessenem
+
+        NotwendigNichtErwerbstaetig _ ->
+            mitAngemessenem
+
+        _ ->
+            calculateVerteilbarerBetrag bereinigtesEinkommen person model
 
 
 
@@ -50,15 +71,6 @@ calculateAnteil verteilbarerBetrag verteilbarerBetragGesamt =
         verteilbarerBetrag / verteilbarerBetragGesamt
 
 
-
--- Haftungsanteile in %
-
-
-calculateBarAnteil : Float -> Float -> Float
-calculateBarAnteil baranteil anteil =
-    baranteil * anteil
-
-
 calculateBereitsGezahlterZusatzbedarf : Person -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> Float
 calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf erbrachteLeistungen =
     let
@@ -73,6 +85,49 @@ calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf erbrachteLe
         |> List.filter paidByPerson
         |> List.map kosten
         |> List.sum
+
+
+{-| Rang nach § 1609 BGB: Minderjährige und privilegierte Volljährige gehen den übrigen Kindern vor.
+-}
+istNachrangig : Kind -> Bool
+istNachrangig kind =
+    kind.alter >= 18 && not (kind.alter <= 20 && kind.privilegiert)
+
+
+{-| Mangelfall eines Elternteils. Je Kind wird (nachrangig, Einsatzbetrag) übergeben.
+Zuerst werden die vorrangigen Kinder bedient, die nachrangigen erhalten den Rest.
+Reicht das Geld innerhalb eines Rangs nicht, wird im Verhältnis der Einsatzbeträge gekürzt:
+Verteilungsmasse / Summe der Einsätze * Einsatz.
+-}
+verteileMangelfall : { vorrang : Float, nachrang : Float } -> List ( Bool, Float ) -> List Float
+verteileMangelfall masse einsaetze =
+    let
+        summe nachrangig =
+            einsaetze
+                |> List.filter (\( rang, _ ) -> rang == nachrangig)
+                |> List.map Tuple.second
+                |> List.sum
+
+        kuerzen verfuegbar gesamt einsatz =
+            -- halber Cent Toleranz gegen Float-Reste
+            if gesamt <= verfuegbar + 0.005 then
+                einsatz
+
+            else
+                einsatz * verfuegbar / gesamt
+
+        rest =
+            max 0 (masse.nachrang - min masse.vorrang (summe False))
+    in
+    List.map
+        (\( nachrangig, einsatz ) ->
+            if nachrangig then
+                kuerzen rest (summe True) einsatz
+
+            else
+                kuerzen masse.vorrang (summe False) einsatz
+        )
+        einsaetze
 
 
 anderer : Person -> Person
@@ -96,20 +151,14 @@ calculateAusgleichsanspruch : Model -> Ergebnis
 calculateAusgleichsanspruch model =
     let
         kindergeld =
-            getKindergeld (model.jahr |> String.trim)
+            toFloat (getKindergeld (model.jahr |> String.trim))
 
         -- Bereinigung der Einkommen
         einkommenVater =
             calculateEinkommen model.vater
 
-        weitereEinkuenfteVater =
-            calculateWeitereEinkuenfte model.vater.weitereEinkuenfte
-
         einkommenMutter =
             calculateEinkommen model.mutter
-
-        weitereEinkuenfteMutter =
-            calculateWeitereEinkuenfte model.mutter.weitereEinkuenfte
 
         gesamtAbzugsVater =
             sumAbzugsposten model.vater.abzugsposten
@@ -153,194 +202,184 @@ calculateAusgleichsanspruch model =
                 bereinigtesEinkommenVater
                     + bereinigtesEinkommenMutter
 
-        -- find regelbedarf for the given year, age, and ( ) gesamt Einkommen
-        regelbedarf =
-            if model.customRegelbedarf then
-                formatInputToFloat model.kind.regelbedarf
+        -- 1. Bedarf und Einsatzbeträge jedes Kindes
+        bedarf kind =
+            let
+                -- find regelbedarf for the given year, age, and ( ) gesamt Einkommen
+                regelbedarf =
+                    if kind.customRegelbedarf then
+                        formatInputToFloat kind.regelbedarf
+
+                    else
+                        getRegelbedarf model.jahr gesamtEinkommen kind.alter
+
+                gesamtbedarf =
+                    case regelbedarf of
+                        Just betrag ->
+                            calculateGesamtKindbedarf betrag kind.einkuenfte kind.mehrbedarf kind.sonderbedarf (kindergeld / 2) kind.alter
+
+                        Nothing ->
+                            0
+            in
+            { kind = kind
+            , regelbedarf = regelbedarf
+            , gesamtbedarf = gesamtbedarf
+            , einsatzVater = Maybe.withDefault (anteilVater * gesamtbedarf) kind.haftung.vaterUebernommen
+            , einsatzMutter = Maybe.withDefault (anteilMutter * gesamtbedarf) kind.haftung.mutterUebernommen
+            }
+
+        bedarfe =
+            List.map bedarf model.kinder
+
+        -- 2. Mangelfall je Elternteil über alle Kinder
+        haftungsbetraege person bereinigt einsatz =
+            verteileMangelfall
+                { vorrang = calculateVerteilbarerBetrag bereinigt person model
+                , nachrang = masseNachrang bereinigt person model
+                }
+                (List.map (\b -> ( istNachrangig b.kind, einsatz b )) bedarfe)
+
+        -- 3. Ausgleich je Kind
+        kindErgebnisse =
+            List.map3 (ausgleichFuerKind kindergeld anteilVater anteilMutter)
+                bedarfe
+                (haftungsbetraege Vater bereinigtesEinkommenVater .einsatzVater)
+                (haftungsbetraege Mutter bereinigtesEinkommenMutter .einsatzMutter)
+
+        -- 4. Saldierung der je Kind aufgerundeten Beträge (positiv: Vater zahlt)
+        saldo =
+            kindErgebnisse
+                |> List.map
+                    (\k ->
+                        if k.zahler == Vater then
+                            k.zahlbetrag
+
+                        else
+                            -k.zahlbetrag
+                    )
+                |> List.sum
+
+        zahler =
+            if saldo > 0 then
+                Vater
+
+            else if saldo < 0 then
+                Mutter
 
             else
-                getRegelbedarf model.jahr gesamtEinkommen model.kind.alter
+                List.head kindErgebnisse
+                    |> Maybe.map .zahler
+                    |> Maybe.withDefault Mutter
     in
-    case regelbedarf of
-        Nothing ->
-            { regelbedarf = Nothing
-            , einkommenVater = einkommenVater
-            , weitereEinkuenfteVater = weitereEinkuenfteVater
-            , einkommenMutter = einkommenMutter
-            , weitereEinkuenfteMutter = weitereEinkuenfteMutter
-            , bereinigtesEinkommenVater = bereinigtesEinkommenVater
-            , bereinigtesEinkommenMutter = bereinigtesEinkommenMutter
-            , baranteilVater = 0
-            , baranteilMutter = 0
-            , gesamtAbzugVater = 0
-            , gesamtAbzugMutter = 0
-            , betreuungsanteil = 0
-            , haftungsanteilVater = 0
-            , haftungsanteilMutter = 0
-            , ausgleichsanspruch = Nothing
-            , anspruchsberechtigt = Vater
-            , nichtanspruchsberechtigt = Mutter
-            , gesamtEinkommen = gesamtEinkommen
-            , verteilbarerBetragVater = 111 -- Dummy-Wert
-            , verteilbarerBetragMutter = 111 -- Dummy-Wert
-            , verteilbarerBetragGesamt = 0
-            , gesamtKindbedarf_ohneGetrageneZusatzbedarf = 0
-            , gesamtKindbedarf_mitGetrageneZusatzbedarf = 0
-            , haftungsbetragVaterVorBegrenzung = 0
-            , haftungsbetragMutterVorBegrenzung = 0
-            , haftungsbetragVater = 0
-            , haftungsbetragMutter = 0
-            , anteilVaterGesamtbedarf = 0
-            , anteilMutterGesamtbedarf = 0
-            , anteilVaterOhneZusatzbedarf = 0
-            , anteilMutterOhneZusatzbedarf = 0
-            , differenzAnteil = 0
-            , auszugleichenderBetrag = 0
-            , zahler = Mutter
-            , empfaenger = Vater
-            , zahlbetrag = 0
-            }
+    { einkommenVater = einkommenVater
+    , weitereEinkuenfteVater = calculateWeitereEinkuenfte model.vater.weitereEinkuenfte
+    , einkommenMutter = einkommenMutter
+    , weitereEinkuenfteMutter = calculateWeitereEinkuenfte model.mutter.weitereEinkuenfte
+    , bereinigtesEinkommenVater = bereinigtesEinkommenVater
+    , bereinigtesEinkommenMutter = bereinigtesEinkommenMutter
+    , gesamtEinkommen = gesamtEinkommen
+    , gesamtAbzugVater = gesamtAbzugsVater
+    , gesamtAbzugMutter = gesamtAbzugsMutter
+    , haftungsanteilVater = anteilVater
+    , haftungsanteilMutter = anteilMutter
+    , verteilbarerBetragVater = verteilbarerBetragVater
+    , verteilbarerBetragMutter = verteilbarerBetragMutter
+    , verteilbarerBetragGesamt = verteilbarerBetragGesamt
+    , kinder = kindErgebnisse
+    , zahler = zahler
+    , empfaenger = anderer zahler
+    , zahlbetrag = abs saldo
+    }
 
-        Just rBedarf ->
-            let
-                -- Gesamtbedarf des Kindes
-                gesamtKindbedarf_ohneGetrageneZusatzbedarf =
-                    calculateGesamtKindbedarf rBedarf model.kind.einkuenfte [] [] (toFloat kindergeld / 2) model.kind.alter
 
-                gesamtKindbedarf_mitGetrageneZusatzbedarf =
-                    calculateGesamtKindbedarf rBedarf model.kind.einkuenfte model.kind.mehrbedarf model.kind.sonderbedarf (toFloat kindergeld / 2) model.kind.alter
+ausgleichFuerKind :
+    Float
+    -> Float
+    -> Float
+    -> { kind : Kind, regelbedarf : Maybe Float, gesamtbedarf : Float, einsatzVater : Float, einsatzMutter : Float }
+    -> Float
+    -> Float
+    -> KindErgebnis
+ausgleichFuerKind kindergeld anteilVater anteilMutter b haftungsbetragVater haftungsbetragMutter =
+    let
+        kind =
+            b.kind
 
-                -- Kindergeldverrechnung (hälftig)
-                -- Verteilung des Betreuungsanteils (gleichmäßig)
-                betreuungsanteil =
-                    (toFloat kindergeld / 2) / 2
+        -- Verteilung des Betreuungsanteils (gleichmäßig) und des Baranteils (nach Haftungsanteil)
+        betreuungsanteil =
+            kindergeld / 4
 
-                baranteil =
-                    toFloat kindergeld / 2
+        nachAnrechnung person haftungsbetrag =
+            haftungsbetrag
+                - calculateBereitsGezahlterZusatzbedarf person kind.mehrbedarf kind.sonderbedarf kind.erbrachteLeistungen
+                + (if kind.kindergeldEmpfaenger == person then
+                    kindergeld / 2
 
-                -- Verteilung des Baranteils (nach Haftungsanteil)
-                baranteilVater =
-                    calculateBarAnteil baranteil anteilVater
+                   else
+                    0
+                  )
 
-                baranteilMutter =
-                    calculateBarAnteil baranteil anteilMutter
+        anteilVaterNach =
+            nachAnrechnung Vater haftungsbetragVater
 
-                -- Anteil der Eltern am Gesamtbedarf in Geldbetragshöhe
-                haftungsbetragVaterVorBegrenzung =
-                    Maybe.withDefault
-                        (anteilVater * gesamtKindbedarf_mitGetrageneZusatzbedarf)
-                        model.haftungsbetragVaterUebernommen
+        anteilMutterNach =
+            nachAnrechnung Mutter haftungsbetragMutter
 
-                haftungsbetragMutterVorBegrenzung =
-                    Maybe.withDefault
-                        (anteilMutter * gesamtKindbedarf_mitGetrageneZusatzbedarf)
-                        model.haftungsbetragMutterUebernommen
+        -- Berechnung der Differenz der Anteile als absolute Differenz
+        differenzAnteil =
+            abs (anteilMutterNach - anteilVaterNach)
 
-                anteil_mutter_gesamtbedarf =
-                    min verteilbarerBetragMutter haftungsbetragMutterVorBegrenzung
+        auszugleichenderBetrag =
+            differenzAnteil / 2
 
-                anteil_vater_gesamtbedarf =
-                    min verteilbarerBetragVater haftungsbetragVaterVorBegrenzung
+        anspruchsberechtigt =
+            if anteilVaterNach > anteilMutterNach then
+                Mutter
 
-                anteil_vater_ohne_zusatzbedarf =
-                    anteilVater
-                        * gesamtKindbedarf_ohneGetrageneZusatzbedarf
+            else
+                Vater
 
-                anteil_mutter_ohne_zusatzbedarf =
-                    anteilMutter
-                        * gesamtKindbedarf_ohneGetrageneZusatzbedarf
+        -- Nur der Betreuungsanteil (Kindergeld / 4) wird noch verrechnet: Der Baranteil ist durch
+        -- den Abzug beim Bedarf und die Zurechnung beim Empfänger bereits abgegolten.
+        -- Positiv: der nicht Anspruchsberechtigte zahlt, negativ: die Richtung dreht sich.
+        ausgleichsanspruch =
+            if b.regelbedarf == Nothing then
+                0
 
-                bereitsGezahlterZusatzbedarfLeistungenVater =
-                    calculateBereitsGezahlterZusatzbedarf Vater model.kind.mehrbedarf model.kind.sonderbedarf model.kind.erbrachteLeistungen
+            else
+                aufCent
+                    (if anspruchsberechtigt /= kind.kindergeldEmpfaenger then
+                        auszugleichenderBetrag + betreuungsanteil
 
-                bereitsGezahlterZusatzbedarfLeistungenMutter =
-                    calculateBereitsGezahlterZusatzbedarf Mutter model.kind.mehrbedarf model.kind.sonderbedarf model.kind.erbrachteLeistungen
+                     else
+                        auszugleichenderBetrag - betreuungsanteil
+                    )
 
-                anteil_vater_nach_gezahltem_zusatzbedarf =
-                    if model.kindergeldEmpfaenger == Vater then
-                        anteil_vater_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenVater + toFloat kindergeld / 2
+        zahler =
+            if ausgleichsanspruch < 0 then
+                anspruchsberechtigt
 
-                    else
-                        anteil_vater_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenVater
-
-                anteil_mutter_nach_gezahltem_zusatzbedarf =
-                    if model.kindergeldEmpfaenger == Mutter then
-                        anteil_mutter_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenMutter + toFloat kindergeld / 2
-
-                    else
-                        anteil_mutter_gesamtbedarf - bereitsGezahlterZusatzbedarfLeistungenMutter
-
-                -- Berechnung der Differenz der Anteile als absolute Differenz
-                differenzAnteil =
-                    abs (anteil_mutter_nach_gezahltem_zusatzbedarf - anteil_vater_nach_gezahltem_zusatzbedarf)
-
-                auszugleichender_betrag =
-                    differenzAnteil
-                        / 2
-
-                anspruchsberechtigt =
-                    if anteil_vater_nach_gezahltem_zusatzbedarf > anteil_mutter_nach_gezahltem_zusatzbedarf then
-                        Mutter
-
-                    else
-                        Vater
-
-                nichtanspruchsberechtigt =
-                    anderer anspruchsberechtigt
-
-                -- Nur der Betreuungsanteil (Kindergeld / 4) wird noch verrechnet: Der Baranteil ist durch
-                -- den Abzug beim Bedarf und die Zurechnung beim Empfänger bereits abgegolten.
-                -- Positiv: der nicht Anspruchsberechtigte zahlt, negativ: die Richtung dreht sich.
-                ausgleichsanspruch =
-                    aufCent
-                        (if anspruchsberechtigt /= model.kindergeldEmpfaenger then
-                            auszugleichender_betrag + betreuungsanteil
-
-                         else
-                            auszugleichender_betrag - betreuungsanteil
-                        )
-
-                ( zahler, empfaenger ) =
-                    if ausgleichsanspruch < 0 then
-                        ( anspruchsberechtigt, nichtanspruchsberechtigt )
-
-                    else
-                        ( nichtanspruchsberechtigt, anspruchsberechtigt )
-            in
-            { regelbedarf = Just rBedarf
-            , einkommenVater = einkommenVater
-            , weitereEinkuenfteVater = weitereEinkuenfteVater
-            , einkommenMutter = einkommenMutter
-            , weitereEinkuenfteMutter = weitereEinkuenfteMutter
-            , bereinigtesEinkommenVater = bereinigtesEinkommenVater
-            , bereinigtesEinkommenMutter = bereinigtesEinkommenMutter
-            , gesamtAbzugVater = gesamtAbzugsVater
-            , gesamtAbzugMutter = gesamtAbzugsMutter
-            , baranteilVater = baranteilVater
-            , baranteilMutter = baranteilMutter
-            , betreuungsanteil = betreuungsanteil
-            , haftungsanteilVater = anteilVater
-            , haftungsanteilMutter = anteilMutter
-            , ausgleichsanspruch = Just ausgleichsanspruch
-            , anspruchsberechtigt = anspruchsberechtigt
-            , nichtanspruchsberechtigt = nichtanspruchsberechtigt
-            , zahler = zahler
-            , empfaenger = empfaenger
-            , zahlbetrag = toFloat (ceiling (abs ausgleichsanspruch))
-            , gesamtEinkommen = gesamtEinkommen
-            , verteilbarerBetragVater = verteilbarerBetragVater
-            , verteilbarerBetragMutter = verteilbarerBetragMutter
-            , verteilbarerBetragGesamt = verteilbarerBetragGesamt
-            , haftungsbetragVaterVorBegrenzung = haftungsbetragVaterVorBegrenzung
-            , haftungsbetragMutterVorBegrenzung = haftungsbetragMutterVorBegrenzung
-            , haftungsbetragVater = anteil_vater_gesamtbedarf
-            , haftungsbetragMutter = anteil_mutter_gesamtbedarf
-            , gesamtKindbedarf_ohneGetrageneZusatzbedarf = gesamtKindbedarf_ohneGetrageneZusatzbedarf
-            , gesamtKindbedarf_mitGetrageneZusatzbedarf = gesamtKindbedarf_mitGetrageneZusatzbedarf
-            , anteilVaterGesamtbedarf = anteil_vater_nach_gezahltem_zusatzbedarf
-            , anteilMutterGesamtbedarf = anteil_mutter_nach_gezahltem_zusatzbedarf
-            , anteilVaterOhneZusatzbedarf = anteil_vater_ohne_zusatzbedarf
-            , anteilMutterOhneZusatzbedarf = anteil_mutter_ohne_zusatzbedarf
-            , differenzAnteil = differenzAnteil
-            , auszugleichenderBetrag = auszugleichender_betrag
-            }
+            else
+                anderer anspruchsberechtigt
+    in
+    { regelbedarf = b.regelbedarf
+    , gesamtbedarf = b.gesamtbedarf
+    , nachrangig = istNachrangig kind
+    , betreuungsanteil = betreuungsanteil
+    , baranteilVater = kindergeld / 2 * anteilVater
+    , baranteilMutter = kindergeld / 2 * anteilMutter
+    , haftungsbetragVaterVorBegrenzung = b.einsatzVater
+    , haftungsbetragMutterVorBegrenzung = b.einsatzMutter
+    , haftungsbetragVater = haftungsbetragVater
+    , haftungsbetragMutter = haftungsbetragMutter
+    , anteilVaterGesamtbedarf = anteilVaterNach
+    , anteilMutterGesamtbedarf = anteilMutterNach
+    , differenzAnteil = differenzAnteil
+    , auszugleichenderBetrag = auszugleichenderBetrag
+    , ausgleichsanspruch = ausgleichsanspruch
+    , anspruchsberechtigt = anspruchsberechtigt
+    , nichtanspruchsberechtigt = anderer anspruchsberechtigt
+    , zahler = zahler
+    , empfaenger = anderer zahler
+    , zahlbetrag = toFloat (ceiling (abs ausgleichsanspruch))
+    }

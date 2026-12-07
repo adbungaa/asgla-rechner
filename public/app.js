@@ -812,6 +812,55 @@ app.ports.generatePdf.subscribe(async (data) => {
     }
 
 
+    const mehrere = data.kinder.length > 1;
+
+    const drawUngedeckterBedarf = () => {
+        const ungedeckt = parseEuro(data.gesamtbedarfAllerKinder) - parseEuro(data.verteilbarerBetragGesamt);
+        if (ungedeckt <= 0) return;
+
+        const bedarf = mehrere ? "Bedarf der Kinder" : "Bedarf des Kindes";
+        const erklaerung = data.vater.selbstbehalt.typ === "Angemessen"
+            ? "Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen Selbstbehalts den notwendigen Selbstbehalt anzusetzen."
+            : `Da der ${bedarf} nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob ergänzende finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch sozialrechtliche Leistungen.`;
+
+        drawFullWidthHinweis(
+            `Ungedeckter Kindsbedarf: ${formatEuroNumber(ungedeckt)} €\n`
+            + `Hinweis: Der ${bedarf} ist höher als der verteilbare Betrag. ${erklaerung}`
+        );
+    };
+
+    const drawErgebnisBox = (text) => {
+        const boxX = 50;
+        const boxWidth = A4_WIDTH - 100;
+        const padding = 10;
+        const boxHeight = 20 + padding * 2;
+
+        checkSpace(Math.ceil(boxHeight / 18) + 1);
+        page.drawRectangle({
+            x: boxX,
+            y: y - boxHeight,
+            width: boxWidth,
+            height: boxHeight,
+            borderColor: rgb(0, 0, 0),
+            borderWidth: 2,
+            color: rgb(0.95, 0.95, 0.95),
+        });
+
+        // Lange Texte verkleinern, damit sie in der Box bleiben
+        const size = Math.min(fontSize, fontSize * (boxWidth - 2 * padding) / boldFont.widthOfTextAtSize(text, fontSize));
+        page.drawText(text, {
+            x: boxX + (boxWidth - boldFont.widthOfTextAtSize(text, size)) / 2,
+            y: y - boxHeight + padding + 5,
+            size,
+            font: boldFont,
+            color: rgb(0, 0, 0),
+        });
+        y -= boxHeight + 10;
+    };
+
+    // Angaben und Rechenschritte eines Kindes. `data` enthält die Elternwerte und die Werte dieses Kindes.
+    // lean-ctx: Rumpf nicht eingerückt, damit der Diff lesbar bleibt; beim nächsten Umbau des PDFs einrücken
+    const zeichneKind = (data, index) => {
     // Kind Daten
     const kindRows = [];
 
@@ -875,10 +924,10 @@ app.ports.generatePdf.subscribe(async (data) => {
     const kindergeldRows = [
         ["Kindergeld", `${data.kindergeld || 0} €`],
         ["Kindergeld Empfänger", data.kindergeldEmpfaenger || ""],
-        ["Betreuungsanteil Mutter", `${data.mutter.betreuungsanteil || 0} €`],
-        ["Baranteil Mutter", `${data.mutter.baranteil || 0} €`],
-        ["Betreuungsanteil Vater", `${data.vater.betreuungsanteil || 0} €`],
-        ["Baranteil Vater", `${data.vater.baranteil || 0} €`]
+        ["Betreuungsanteil Mutter", `${data.betreuungsanteil || 0} €`],
+        ["Baranteil Mutter", `${data.baranteilMutter || 0} €`],
+        ["Betreuungsanteil Vater", `${data.betreuungsanteil || 0} €`],
+        ["Baranteil Vater", `${data.baranteilVater || 0} €`]
     ];
 
 
@@ -887,7 +936,7 @@ app.ports.generatePdf.subscribe(async (data) => {
         + "Verbleibend ist allein die Verrechnung des Betreuungsanteils in Höhe von "
         + `${data.kindergeldBetreuungsanteilAusgleich || "0,00"}€ von ${data.kindergeldEmpfaenger || ""} an ${nichtKindergeldEmpfaenger}:`;
 
-    const kindTitle = "Angaben zum Kind (Alter: " + data.kindsalter + " Jahre)";
+    const kindTitle = (mehrere ? `Kind ${index + 1}` : "Angaben zum Kind") + " (Alter: " + data.kindsalter + " Jahre)";
     drawSideBySideTables(kindTitle, kindRows, "Kindergeldverrechnung", kindergeldRows,
         "",
         ""
@@ -963,10 +1012,16 @@ app.ports.generatePdf.subscribe(async (data) => {
         const hinweisFontSize = 10;
         const hinweisLineHeight = 13;
         const textWidth = boxWidth - 2 * boxPadding;
-        const buildBegrenzungText = (elternteilGenitiv, urspruenglicherBetrag, verteilbarerBetrag) =>
-            `¹ Der ursprünglich berechnete Haftungsbetrag ${elternteilGenitiv} von `
-            + `${urspruenglicherBetrag || "0,00"} € übersteigt den verteilbaren Betrag von `
-            + `${verteilbarerBetrag || "0,00"} €. Der Haftungsbetrag wurde entsprechend begrenzt.`;
+        const buildBegrenzungText = (elternteilGenitiv, urspruenglicherBetrag, verteilbarerBetrag) => {
+            const grund = data.nachrangig
+                ? "kann nicht vollständig angesetzt werden. Dieses volljährige Kind ist nachrangig: Es erhält nur, was nach den vorrangigen Kindern und dem angemessenen Selbstbehalt bleibt."
+                : mehrere
+                    ? `lässt sich nicht voll aufbringen, weil die Beträge für alle Kinder zusammen den verteilbaren Betrag von ${verteilbarerBetrag || "0,00"} € übersteigen (Mangelfall).`
+                    : `übersteigt den verteilbaren Betrag von ${verteilbarerBetrag || "0,00"} €.`;
+
+            return `¹ Der ursprünglich berechnete Haftungsbetrag ${elternteilGenitiv} von `
+                + `${urspruenglicherBetrag || "0,00"} € ${grund} Der Haftungsbetrag wurde entsprechend begrenzt.`;
+        };
         const vaterHinweisZeilen = vaterBegrenzt
             ? wrapText(
                 buildBegrenzungText("Vaters", data.haftungsbetragVaterVorBegrenzung, data.vater.verteilbarerBetrag),
@@ -1020,13 +1075,11 @@ app.ports.generatePdf.subscribe(async (data) => {
     let hinweisAnteilVater = "";
     let hinweisAnteilMutter = "";
     // Vorgeschlagenen Haftungsanteil übernehmen
-    if (data.hftInput === "Vorschlag") {
-        if (parseEuro(data.haftungsbetragVaterSpiegel) > parseEuro(data.haftungsbetragVater)) {
-            hinweisAnteilVater = "Der Haftungsbetrag von Kindsvater " + (data.haftungsbetragVaterSpiegel || "0,00") + " ist höher als der Zahlungsbetrag, der im Residenzmodell zu leisten wäre. Daher wird der Haftungsanteil auf diesen Zahlungsbetrag gedeckelt. Daher der Haftungsanteil von Kindsvater: " + (data.haftungsbetragVater || "0,00") + " €";
-        }
-        if (parseEuro(data.haftungsbetragMutterSpiegel) > parseEuro(data.haftungsbetragMutter)) {
-            hinweisAnteilMutter = "Der Haftungsbetrag von Kindsmutter " + (data.haftungsbetragMutterSpiegel || "0,00") + " ist höher als der Zahlungsbetrag, der im Residenzmodell zu leisten wäre. Daher wird der Haftungsanteil auf diesen Zahlungsbetrag gedeckelt. Daher der Haftungsanteil von Kindsmutter: " + (data.haftungsbetragMutter || "0,00") + " €";
-        }
+    if (data.vorschlagVater) {
+        hinweisAnteilVater = "Der Haftungsbetrag von Kindsvater " + (data.haftungsbetragVaterSpiegel || "0,00") + " ist höher als der Zahlungsbetrag, der im Residenzmodell zu leisten wäre. Daher wird der Haftungsanteil auf diesen Zahlungsbetrag gedeckelt. Daher der Haftungsanteil von Kindsvater: " + (data.haftungsbetragVater || "0,00") + " €";
+    }
+    if (data.vorschlagMutter) {
+        hinweisAnteilMutter = "Der Haftungsbetrag von Kindsmutter " + (data.haftungsbetragMutterSpiegel || "0,00") + " ist höher als der Zahlungsbetrag, der im Residenzmodell zu leisten wäre. Daher wird der Haftungsanteil auf diesen Zahlungsbetrag gedeckelt. Daher der Haftungsanteil von Kindsmutter: " + (data.haftungsbetragMutter || "0,00") + " €";
     }
 
     if (hinweisAnteilVater || hinweisAnteilMutter) {
@@ -1076,18 +1129,7 @@ app.ports.generatePdf.subscribe(async (data) => {
         y -= boxHeight + 15;
     }
 
-    const ungedeckterKindsbedarf = parseEuro(data.gesamtbedarf_mitGetrageneZusatzbedarf)
-        - parseEuro(data.verteilbarerBetragGesamt);
-    if (ungedeckterKindsbedarf > 0) {
-        const ungedeckterBedarfErklaerung = data.vater.selbstbehalt.typ === "Angemessen"
-            ? "Es sollte gegebenenfalls in Erwägung gezogen werden, statt des angemessenen Selbstbehalts den notwendigen Selbstbehalt anzusetzen."
-            : "Da der Bedarf des Kindes nicht durch die Eltern gedeckt werden kann, sollte geprüft werden, ob ergänzende finanzielle Unterstützungsmöglichkeiten in Anspruch genommen werden können, z. B. durch sozialrechtliche Leistungen.";
-
-        drawFullWidthHinweis(
-            `Ungedeckter Kindsbedarf: ${formatEuroNumber(ungedeckterKindsbedarf)} €\n`
-            + `Hinweis: Der Bedarf des Kindes ist höher als der verteilbare Betrag. ${ungedeckterBedarfErklaerung}`
-        );
-    }
+    if (!mehrere) drawUngedeckterBedarf();
 
     const typedZusatzbedarfItems = [
         ...(data.mehrbedarf || []).map(item => ({ ...item, typ: "Mehrbedarf" })),
@@ -1182,7 +1224,6 @@ app.ports.generatePdf.subscribe(async (data) => {
     y -= 20;
     const kindergeldWirdAddiert = data.anspruchsberechtigtNachAnrechnung === nichtKindergeldEmpfaenger;
     const ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? "+" : "-";
-    const ausgleichsanspruch = parseEuro(data.ausgleichsanspruchNachAnrechnung);
     const zwischenschritteRows = [
         ["Auszugleichender Betrag (1/2)", `${data.auszugleichenderBetragNachAnrechnung || "0,00"} €`],
         [
@@ -1270,46 +1311,40 @@ app.ports.generatePdf.subscribe(async (data) => {
     });
     y -= 30;
 
-    const ausgleichsText =
-        ausgleichsanspruch < 0
-            ? `Von ${data.anspruchsberechtigtNachAnrechnung || ""} an ${data.nichtAnspruchsberechtigtNachAnrechnung || ""} zu leistende Ausgleichszahlung: ${formatEuroNumber(Math.ceil(Math.abs(ausgleichsanspruch)))} €`
-            : `Von ${data.nichtAnspruchsberechtigtNachAnrechnung || ""} an ${data.anspruchsberechtigtNachAnrechnung || ""} zu leistende Ausgleichszahlung: ${formatEuroNumber(Math.ceil(ausgleichsanspruch))} €`;
+    const praefix = mehrere ? `Kind ${index + 1}: Von` : "Von";
+    drawErgebnisBox(
+        `${praefix} ${data.zahler} an ${data.empfaenger} zu leistende Ausgleichszahlung: ${formatEuroNumber(parseEuro(data.zahlbetrag))} €`
+    );
+    };
 
-    // Calculate text dimensions for the box
-    const textHeight = 20;
-    const padding = 10;
-    const boxWidth = A4_WIDTH - 100; // Full width with 50pt margins on each side
-    const boxHeight = textHeight + (padding * 2);
-
-    // Start at left margin
-    const boxX = 50;
-
-    // Draw the main box (full width)
-    page.drawRectangle({
-        x: boxX,
-        y: y - boxHeight,
-        width: boxWidth,
-        height: boxHeight,
-        borderColor: rgb(0, 0, 0),
-        borderWidth: 2,
-        color: rgb(0.95, 0.95, 0.95), // Light gray background
+    data.kinder.forEach((kind, index) => {
+        // Jedes weitere Kind beginnt auf einer neuen Seite
+        if (index > 0) newPage();
+        zeichneKind({ ...data, ...kind }, index);
     });
 
-    // Calculate text position to center it in the full-width box
-    const textWidth = boldFont.widthOfTextAtSize(ausgleichsText, 12);
-    const textX = boxX + (boxWidth - textWidth) / 2; // Center the text horizontally
+    if (mehrere) {
+        newPage();
+        page.drawText("Verrechnung aller Kinder", { x: margin, y, size: 14, font: boldFont, color: rgb(0, 0, 0) });
+        y -= 24;
+        data.kinder.forEach((kind, index) => {
+            page.drawText(
+                `Kind ${index + 1} (${kind.kindsalter} Jahre): ${kind.zahler} an ${kind.empfaenger} ${formatEuroNumber(parseEuro(kind.zahlbetrag))} €`,
+                { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0) }
+            );
+            y -= 18;
+        });
+        y -= 6;
+        page.drawText("Die Beträge sind je Kind auf volle Euro aufgerundet und miteinander verrechnet.", { x: margin, y, size: 10, font, color: rgb(0, 0, 0) });
+        y -= 20;
+        drawUngedeckterBedarf();
+        drawErgebnisBox(
+            `Insgesamt von ${data.zahler} an ${data.empfaenger} zu leistende Ausgleichszahlung: ${formatEuroNumber(parseEuro(data.zahlbetrag))} €`
+        );
+    }
 
-    // Draw the text inside the box (centered)
-    page.drawText(ausgleichsText, {
-        x: textX,
-        y: y - boxHeight + padding + 5,
-        size: fontSize,
-        font: boldFont,
-        color: rgb(0, 0, 0),
-    });
-
-    y -= boxHeight + 10; // Move y position down past the box
     y -= 30;
+    checkSpace(4);
     page.drawText(`Erläuterungen und Anmerkungen`, {
         x: 50,
         y,
@@ -1317,7 +1352,7 @@ app.ports.generatePdf.subscribe(async (data) => {
         font: boldFont,
         color: rgb(0, 0, 0),
     });
-    if (data.customRegelbedarf) {
+    if (data.kinder.some(kind => kind.customRegelbedarf)) {
         y -= 16;
         page.drawText(`** Individueller Regelbedarf wurde verwendet.` || "", {
             x: 50,

@@ -55,35 +55,26 @@ areInputsValid model =
                     else
                         []
                    )
-                ++ (model.kind.einkuenfte
-                        |> List.map .kosten
-                        |> List.filter (not << String.isEmpty)
-                   )
-                ++ (model.kind.mehrbedarf
-                        |> List.map .kosten
-                        |> List.filter (not << String.isEmpty)
-                   )
-                ++ (model.kind.sonderbedarf
-                        |> List.map .kosten
-                        |> List.filter (not << String.isEmpty)
-                   )
-                ++ (model.kind.erbrachteLeistungen
-                        |> List.map .kosten
+                ++ (model.kinder
+                        |> List.concatMap
+                            (\kind ->
+                                List.map .kosten kind.einkuenfte
+                                    ++ List.map .kosten (kind.mehrbedarf ++ kind.sonderbedarf ++ kind.erbrachteLeistungen)
+                            )
                         |> List.filter (not << String.isEmpty)
                    )
 
-        customRegelbedarfValid =
-            not model.customRegelbedarf
-                || validateRequiredMoney model.kind.regelbedarf
-                == Nothing
-
-        ageValid =
-            validateAgeOrBirthday model.kind.alterInput == Nothing
+        kinderValid =
+            List.all
+                (\kind ->
+                    (validateAgeOrBirthday kind.alterInput == Nothing)
+                        && (not kind.customRegelbedarf || validateRequiredMoney kind.regelbedarf == Nothing)
+                )
+                model.kinder
     in
     (totalSum > 0)
         && List.all isValidNumber allStrings
-        && customRegelbedarfValid
-        && ageValid
+        && kinderValid
 
 
 

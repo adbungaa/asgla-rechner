@@ -12,8 +12,10 @@ module Types exposing
     , Einkommensgruppe
     , Elternteil
     , Ergebnis
+    , KindErgebnis
     , FileType(..)
     , HaftungsbetragQuelle(..)
+    , Haftungswahl
     , Jahrgangstabelle
     , Kind
     , Model
@@ -34,10 +36,10 @@ import File exposing (File)
 type alias Model =
     { monat : String
     , jahr : String
-    , kind : Kind
+    , kinder : List Kind
+    , aktivesKind : Int
     , vater : Elternteil
     , mutter : Elternteil
-    , kindergeldEmpfaenger : Person
     , freitext : String
     , showErgebnis : Bool
     , error : Maybe String
@@ -47,18 +49,7 @@ type alias Model =
     , activeTab : Tab
     , showUeberUns : Bool
     , modalExportOpen : Bool
-    , customRegelbedarf : Bool
     , durchschnittseinkommen : Bool
-    , vorschlagHft : Bool
-
-    -- Vorschlag oder manuelle (individuelle) Eingabe der Haftungsbeträge
-    , haftungsbetragQuelle : Maybe HaftungsbetragQuelle
-    , haftungsbetragVaterInput : String
-    , haftungsbetragMutterInput : String
-    , haftungsbetragVaterUebernommen : Maybe Float
-    , haftungsbetragMutterUebernommen : Maybe Float
-    , haftungsbetragVaterSpiegel : Maybe Float
-    , haftungsbetragMutterSpiegel : Maybe Float
     }
 
 
@@ -80,12 +71,31 @@ type alias Kind =
     , erbrachteLeistungen : List ZusatzbedarfTyp
     , einkuenfte : List StringFieldType
     , regelbedarf : String
+    , customRegelbedarf : Bool
+    , kindergeldEmpfaenger : Person
+
+    -- Nur bei 18 bis 20 Jahren von Bedeutung (§ 1603 Abs. 2 Satz 2 BGB)
+    , privilegiert : Bool
+    , haftung : Haftungswahl
+    }
+
+
+{-| Vorschlag oder manuelle (individuelle) Eingabe der Haftungsbeträge eines Kindes.
+-}
+type alias Haftungswahl =
+    { quelle : Maybe HaftungsbetragQuelle
+    , vaterInput : String
+    , mutterInput : String
+    , vaterUebernommen : Maybe Float
+    , mutterUebernommen : Maybe Float
+    , vaterSpiegel : Maybe Float
+    , mutterSpiegel : Maybe Float
+    , formularOffen : Bool
     }
 
 
 type alias Ergebnis =
-    { regelbedarf : Maybe Float
-    , einkommenVater : Float
+    { einkommenVater : Float
     , weitereEinkuenfteVater : Float
     , einkommenMutter : Float
     , weitereEinkuenfteMutter : Float
@@ -96,30 +106,39 @@ type alias Ergebnis =
     , gesamtAbzugMutter : Float
     , haftungsanteilVater : Float
     , haftungsanteilMutter : Float
-    , baranteilVater : Float
-    , baranteilMutter : Float
-    , betreuungsanteil : Float
-    , ausgleichsanspruch : Maybe Float
-    , anspruchsberechtigt : Person
-    , nichtanspruchsberechtigt : Person
     , verteilbarerBetragVater : Float
     , verteilbarerBetragMutter : Float
     , verteilbarerBetragGesamt : Float
-    , gesamtKindbedarf_mitGetrageneZusatzbedarf : Float
-    , gesamtKindbedarf_ohneGetrageneZusatzbedarf : Float
-    , anteilVaterGesamtbedarf : Float
-    , anteilMutterGesamtbedarf : Float
-    , differenzAnteil : Float
-    , auszugleichenderBetrag : Float
+    , kinder : List KindErgebnis
+
+    -- Saldo über alle Kinder
     , zahler : Person
     , empfaenger : Person
     , zahlbetrag : Float
-    , anteilVaterOhneZusatzbedarf : Float
-    , anteilMutterOhneZusatzbedarf : Float
+    }
+
+
+type alias KindErgebnis =
+    { regelbedarf : Maybe Float
+    , gesamtbedarf : Float
+    , nachrangig : Bool
+    , betreuungsanteil : Float
+    , baranteilVater : Float
+    , baranteilMutter : Float
     , haftungsbetragVaterVorBegrenzung : Float
     , haftungsbetragMutterVorBegrenzung : Float
     , haftungsbetragVater : Float
     , haftungsbetragMutter : Float
+    , anteilVaterGesamtbedarf : Float
+    , anteilMutterGesamtbedarf : Float
+    , differenzAnteil : Float
+    , auszugleichenderBetrag : Float
+    , ausgleichsanspruch : Float
+    , anspruchsberechtigt : Person
+    , nichtanspruchsberechtigt : Person
+    , zahler : Person
+    , empfaenger : Person
+    , zahlbetrag : Float
     }
 
 
@@ -205,6 +224,9 @@ type AktionUpdateKind
     | UpdateEinkuenfte Int StringFieldType
     | ChangeBedarf AktionBedarf
     | UpdateRegelbedarf String
+    | UpdateKindergeldEmpfaenger Person
+    | ToggleCustomRegelbedarf
+    | TogglePrivilegiert
 
 
 type AktionBedarf
@@ -257,22 +279,19 @@ type AktionToggleViewComponent
     | ToggleUeberUns
     | ToggleSaveModal
     | Select Tab
-    | ToggleCustomRegelbedarf
     | ToggleDurchschnittseinkommen
-    | ToggleVorschlagHft
 
 
 type AktionUpdate
     = UpdateMonat String
     | UpdateJahr String
     | UpdateFreitext String
-    | UpdateKindergeldEmpfaenger Person
     | GetMonthYear MonthYear
 
 
 type Msg
     = Update AktionUpdate
-    | UpdateKindDaten AktionUpdateKind
+    | UpdateKindDaten Int AktionUpdateKind
     | UpdateElternDaten Person AktionUpdateElternDaten
     | ImportFile AktionImportFile
     | CameraScanner AktionCameraScanner
@@ -280,6 +299,10 @@ type Msg
     | Export AktionExport
     | OpenSkriptPdf
     | EditSelbstbehalt Person
-    | UpdateHaftungsbetragInput Person String
-    | ApplyHaftungsbetraege Float Float HaftungsbetragQuelle
-    | ApplyHaftungsbetrag Person Float HaftungsbetragQuelle
+    | UpdateHaftungsbetragInput Int Person String
+    | ApplyHaftungsbetraege Int (Maybe Float) (Maybe Float)
+    | ApplyHaftungsbetrag Int Person Float
+    | ToggleVorschlagHft Int
+    | AddKind
+    | RemoveKind Int
+    | SelectKind Int

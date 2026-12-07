@@ -1,21 +1,21 @@
 module View.Kind exposing (viewKind)
 
 import Html exposing (Html, button, div, input, label, option, p, select, span, text)
-import Html.Attributes exposing (attribute, checked, class, classList, for, id, name, placeholder, selected, style, type_, value)
+import Html.Attributes exposing (attribute, checked, class, classList, disabled, for, id, name, placeholder, selected, style, type_, value)
 import Html.Events exposing (onClick, onInput)
 import Types
     exposing
         ( AktionBedarf(..)
-        , AktionToggleViewComponent(..)
-        , AktionUpdate(..)
         , AktionUpdateKind(..)
         , BedarfsTyp(..)
+        , Kind
         , Model
         , Msg(..)
         , Person(..)
         , StringFieldType
         , ZusatzbedarfTyp
         )
+import Kind exposing (leeresKind, maxKinder)
 import Utils.Format exposing (personToString, stringToPerson)
 import Utils.Validation exposing (validateAgeOrBirthday, validateMoney, validateRequiredMoney)
 import View.Components exposing (moneyHelp, showTooltip, skriptLink, viewEntryActionButtons)
@@ -28,17 +28,26 @@ import View.Components exposing (moneyHelp, showTooltip, skriptLink, viewEntryAc
 viewKind : Model -> Html Msg
 viewKind model =
     let
+        nr =
+            model.aktivesKind
+
+        kind =
+            List.drop nr model.kinder
+                |> List.head
+                |> Maybe.withDefault leeresKind
+
         -- Ein leeres Feld wird erst nach einem fehlgeschlagenen Berechnen als Fehler markiert;
         -- vorher zeigt nur der Platzhalter den Hinweis.
         altersFehler =
-            if String.trim model.kind.alterInput == "" && model.error == Nothing then
+            if String.trim kind.alterInput == "" && model.error == Nothing then
                 Nothing
 
             else
-                validateAgeOrBirthday model.kind.alterInput
+                validateAgeOrBirthday kind.alterInput
     in
     div [ class "content" ]
-        [ div []
+        [ viewKinderAuswahl model nr
+        , div []
             [ div [ class "field", style "margin-top" "1.5rem" ]
                 [ label [ class "label" ]
                     [ text "Alter oder Geburtsdatum des Kindes"
@@ -56,8 +65,8 @@ viewKind model =
                             ]
                         , type_ "text"
                         , placeholder "z.B. 5 oder 12.12.2000"
-                        , value model.kind.alterInput
-                        , onInput (\val -> UpdateKindDaten (UpdateAlter val))
+                        , value kind.alterInput
+                        , onInput (\val -> UpdateKindDaten nr (UpdateAlter val))
                         ]
                         []
                     , case altersFehler of
@@ -68,6 +77,7 @@ viewKind model =
                             text ""
                     ]
                 ]
+            , viewPrivilegiert nr kind
             ]
         , div [ class "field", style "margin-top" "1.5rem" ]
             [ label [ class "label" ]
@@ -77,12 +87,12 @@ viewKind model =
             , div [ class "control half-width-control" ]
                 [ div [ class "select is-fullwidth" ]
                     [ select
-                        [ onInput (\val -> Update (UpdateKindergeldEmpfaenger (stringToPerson val))) ]
+                        [ onInput (\val -> UpdateKindDaten nr (UpdateKindergeldEmpfaenger (stringToPerson val))) ]
                         (List.map
                             (\person ->
                                 option
                                     [ value (personToString person)
-                                    , selected (person == model.kindergeldEmpfaenger)
+                                    , selected (person == kind.kindergeldEmpfaenger)
                                     ]
                                     [ text (personToString person) ]
                             )
@@ -100,7 +110,7 @@ viewKind model =
             , p [ class "asgla-help asgla-help-top" ]
                 [ text "Zum Beispiel Ausbildungsvergütung oder BAföG. Taschengeld aus einem Schülerjob wird in der Regel nicht angesetzt." ]
             , div [ class "control" ]
-                (List.indexedMap (viewKindEinkuenfte model) model.kind.einkuenfte)
+                (List.indexedMap (viewKindEinkuenfte nr kind) kind.einkuenfte)
             ]
         , div
             [ class "field asgla-subcard", style "margin-top" "1.5rem" ]
@@ -110,9 +120,9 @@ viewKind model =
                 , showTooltip "Mehrbedarf: zusätzliche Kosten des Kindes, die regelmäßig pro Monat anfallen, z. B. Nachhilfe oder Zahnspange."
                 ]
             , p [ class "asgla-help asgla-help-top" ]
-                [ text "Regelmäßige zusätzliche Kosten pro Monat (", skriptLink "mehrbedarf" "Mehrbedarf", text "), z. B. für Nachhilfe oder medizinische Behandlungen." ]
+                [ text "Regelmäßige zusätzliche Kosten pro Monat (", skriptLink "mehrbedarf" "Mehrbedarf", text "), z. B. für Nachhilfe, medizinische Behandlungen oder Mehrkosten durch das Wechselmodell (Wohnen, Fahrten)." ]
             , div [ class "control" ]
-                (List.indexedMap (viewBedarf Mehrbedarf model) model.kind.mehrbedarf)
+                (List.indexedMap (viewBedarf Mehrbedarf nr kind) kind.mehrbedarf)
             ]
         , div [ class "field asgla-subcard" ]
             [ label [ class "label" ]
@@ -123,7 +133,7 @@ viewKind model =
             , p [ class "asgla-help asgla-help-top" ]
                 [ text "Einmalige Kosten (", skriptLink "sonderbedarf" "Sonderbedarf", text "), z. B. für eine größere Anschaffung." ]
             , div [ class "control" ]
-                (List.indexedMap (viewBedarf Sonderbedarf model) model.kind.sonderbedarf)
+                (List.indexedMap (viewBedarf Sonderbedarf nr kind) kind.sonderbedarf)
             ]
         , div [ class "field asgla-subcard" ]
             [ label [ class "label" ]
@@ -134,25 +144,95 @@ viewKind model =
             , p [ class "asgla-help asgla-help-top" ]
                 [ text "Was Sie bereits bezahlt haben, z. B. Kleidung oder Essensgeld in Kita oder Schule." ]
             , div [ class "control" ]
-                (List.indexedMap (viewBedarf ErbrachteLeistungen model) model.kind.erbrachteLeistungen)
+                (List.indexedMap (viewBedarf ErbrachteLeistungen nr kind) kind.erbrachteLeistungen)
             ]
         , label [ class "checkbox label asgla-checkbox-kind" ]
             [ input
                 [ type_ "checkbox"
-                , checked model.customRegelbedarf
-                , onClick (ToggleView ToggleCustomRegelbedarf)
+                , checked kind.customRegelbedarf
+                , onClick (UpdateKindDaten nr ToggleCustomRegelbedarf)
                 , style "margin-right" "0.5rem"
                 ]
                 []
             , span [] [ text " Stattdessen einen individuellen Regelbedarf festsetzen" ]
             , showTooltip "Der Regelbedarf ist der übliche monatliche Betrag, den ein Kind laut Düsseldorfer Tabelle braucht. Der Rechner setzt ihn automatisch an. Die Tabelle endet bei einem Nettoeinkommen von 11.200 EUR. Bei höherem Einkommen können Sie hier einen eigenen Betrag festlegen."
             ]
-        , if model.customRegelbedarf then
-            viewIndividuelleRegelbedarf model
+        , if kind.customRegelbedarf then
+            viewIndividuelleRegelbedarf nr kind
 
           else
             text ""
         ]
+
+
+{-| Auswahl, für welches Kind die Felder darunter gelten.
+-}
+viewKinderAuswahl : Model -> Int -> Html Msg
+viewKinderAuswahl model nr =
+    let
+        anzahl =
+            List.length model.kinder
+
+        auswahlKnopf index _ =
+            button
+                [ type_ "button"
+                , classList [ ( "button is-small", True ), ( "is-primary", index == nr ) ]
+                , attribute "aria-pressed"
+                    (if index == nr then
+                        "true"
+
+                     else
+                        "false"
+                    )
+                , onClick (SelectKind index)
+                ]
+                [ text ("Kind " ++ String.fromInt (index + 1)) ]
+    in
+    div [ class "buttons", style "margin-top" "0.5rem" ]
+        (List.indexedMap auswahlKnopf model.kinder
+            ++ [ button
+                    [ type_ "button"
+                    , class "button is-small is-primary is-outlined"
+                    , disabled (anzahl >= maxKinder)
+                    , onClick AddKind
+                    ]
+                    [ text "+ Kind hinzufügen" ]
+               , if anzahl > 1 then
+                    button
+                        [ type_ "button"
+                        , class "button is-small is-light"
+                        , onClick (RemoveKind nr)
+                        ]
+                        [ text ("Kind " ++ String.fromInt (nr + 1) ++ " entfernen") ]
+
+                 else
+                    text ""
+               ]
+        )
+
+
+{-| Privilegiert volljährige Kinder stehen im Rang den Minderjährigen gleich.
+-}
+viewPrivilegiert : Int -> Kind -> Html Msg
+viewPrivilegiert nr kind =
+    if String.trim kind.alterInput /= "" && kind.alter >= 18 && kind.alter <= 20 then
+        div [ class "field" ]
+            [ label [ class "checkbox label asgla-checkbox-kind" ]
+                [ input
+                    [ type_ "checkbox"
+                    , checked kind.privilegiert
+                    , onClick (UpdateKindDaten nr TogglePrivilegiert)
+                    , style "margin-right" "0.5rem"
+                    ]
+                    []
+                , span [] [ text " Privilegiert volljährig" ]
+                ]
+            , p [ class "asgla-help" ]
+                [ text "Unverheiratet, lebt im Haushalt der Eltern oder eines Elternteils und ist in der allgemeinen Schulausbildung. Dann steht das Kind im Rang den Minderjährigen gleich. Das wirkt sich aus, wenn das Geld nicht für alle Kinder reicht." ]
+            ]
+
+    else
+        text ""
 
 
 requiredMoneyHelp : String -> Html Msg
@@ -173,11 +253,11 @@ requiredMoneyHelp value =
 -- Zusatzbedarf (Sonderbedarf und Mehrbedarf) mit Typ ZusatzbedarfTyp (Kosten, Bezeichnung, BezahltVon) Eingabefelder
 
 
-viewBedarf : BedarfsTyp -> Model -> Int -> ZusatzbedarfTyp -> Html Msg
-viewBedarf bedarfsTyp model index eingabe =
+viewBedarf : BedarfsTyp -> Int -> Kind -> Int -> ZusatzbedarfTyp -> Html Msg
+viewBedarf bedarfsTyp nr kind index eingabe =
     let
         modelPerson =
-            model.kind
+            kind
 
         typeList =
             case bedarfsTyp of
@@ -221,7 +301,7 @@ viewBedarf bedarfsTyp model index eingabe =
                     , type_ "text"
                     , placeholder "z. B. 120"
                     , value eingabe.kosten
-                    , onInput (\newKosten -> UpdateKindDaten (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | kosten = newKosten })))
+                    , onInput (\newKosten -> UpdateKindDaten nr (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | kosten = newKosten })))
                     ]
                     []
                 ]
@@ -233,7 +313,7 @@ viewBedarf bedarfsTyp model index eingabe =
                     , type_ "text"
                     , placeholder "z. B. Musikschule"
                     , value eingabe.bezeichnung
-                    , onInput (\newBezeichnung -> UpdateKindDaten (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezeichnung = newBezeichnung })))
+                    , onInput (\newBezeichnung -> UpdateKindDaten nr (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezeichnung = newBezeichnung })))
                     ]
                     []
                 ]
@@ -241,8 +321,8 @@ viewBedarf bedarfsTyp model index eingabe =
                 ++ viewEntryActionButtons
                     { isRemovable = List.length typeList > 1
                     , isAtLimit = List.length typeList >= 5
-                    , onRemove = UpdateKindDaten (ChangeBedarf (RemoveBedarf bedarfsTyp index))
-                    , onAdd = UpdateKindDaten (ChangeBedarf (AddBedarf bedarfsTyp))
+                    , onRemove = UpdateKindDaten nr (ChangeBedarf (RemoveBedarf bedarfsTyp index))
+                    , onAdd = UpdateKindDaten nr (ChangeBedarf (AddBedarf bedarfsTyp))
                     }
             )
         , if String.trim eingabe.kosten == "" then
@@ -274,7 +354,7 @@ viewBedarf bedarfsTyp model index eingabe =
                                          else
                                             "3px solid transparent"
                                         )
-                                    , onClick (UpdateKindDaten (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Just Vater })))
+                                    , onClick (UpdateKindDaten nr (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Just Vater })))
                                     ]
                                     [ input
                                         [ type_ "radio"
@@ -301,7 +381,7 @@ viewBedarf bedarfsTyp model index eingabe =
                                          else
                                             "3px solid transparent"
                                         )
-                                    , onClick (UpdateKindDaten (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Just Mutter })))
+                                    , onClick (UpdateKindDaten nr (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Just Mutter })))
                                     ]
                                     [ input
                                         [ type_ "radio"
@@ -328,7 +408,7 @@ viewBedarf bedarfsTyp model index eingabe =
                                          else
                                             "3px solid transparent"
                                         )
-                                    , onClick (UpdateKindDaten (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Maybe.Nothing })))
+                                    , onClick (UpdateKindDaten nr (ChangeBedarf (UpdateBedarf bedarfsTyp index { eingabe | bezahltVon = Maybe.Nothing })))
                                     ]
                                     [ input
                                         [ type_ "radio"
@@ -351,11 +431,11 @@ viewBedarf bedarfsTyp model index eingabe =
         ]
 
 
-viewKindEinkuenfte : Model -> Int -> StringFieldType -> Html Msg
-viewKindEinkuenfte model index eingabe =
+viewKindEinkuenfte : Int -> Kind -> Int -> StringFieldType -> Html Msg
+viewKindEinkuenfte nr kind index eingabe =
     let
         modelPerson =
-            model.kind
+            kind
 
         typeList =
             modelPerson.einkuenfte
@@ -380,7 +460,7 @@ viewKindEinkuenfte model index eingabe =
                     , type_ "text"
                     , placeholder "z. B. 120"
                     , value eingabe.kosten
-                    , onInput (\newKosten -> UpdateKindDaten (UpdateEinkuenfte index { eingabe | kosten = newKosten }))
+                    , onInput (\newKosten -> UpdateKindDaten nr (UpdateEinkuenfte index { eingabe | kosten = newKosten }))
                     ]
                     []
                 ]
@@ -392,7 +472,7 @@ viewKindEinkuenfte model index eingabe =
                     , type_ "text"
                     , placeholder "Bezeichnung"
                     , value eingabe.bezeichnung
-                    , onInput (\newBezeichnung -> UpdateKindDaten (UpdateEinkuenfte index { kosten = eingabe.kosten, bezeichnung = newBezeichnung }))
+                    , onInput (\newBezeichnung -> UpdateKindDaten nr (UpdateEinkuenfte index { kosten = eingabe.kosten, bezeichnung = newBezeichnung }))
                     ]
                     []
                 ]
@@ -400,8 +480,8 @@ viewKindEinkuenfte model index eingabe =
                 ++ viewEntryActionButtons
                     { isRemovable = List.length typeList > 1
                     , isAtLimit = List.length typeList >= 5
-                    , onRemove = UpdateKindDaten (RemoveEinkuenfte index)
-                    , onAdd = UpdateKindDaten AddEinkuenfte
+                    , onRemove = UpdateKindDaten nr (RemoveEinkuenfte index)
+                    , onAdd = UpdateKindDaten nr AddEinkuenfte
                     }
             )
         , div [ style "flex-basis" "100%" ]
@@ -409,8 +489,8 @@ viewKindEinkuenfte model index eingabe =
         ]
 
 
-viewIndividuelleRegelbedarf : Model -> Html Msg
-viewIndividuelleRegelbedarf model =
+viewIndividuelleRegelbedarf : Int -> Kind -> Html Msg
+viewIndividuelleRegelbedarf nr kind =
     div [ class "field", style "margin-top" "1.5rem" ]
         [ label [ class "label" ]
             [ text "Individueller Regelbedarf für das Kind (€) "
@@ -421,16 +501,16 @@ viewIndividuelleRegelbedarf model =
                     [ classList
                         [ ( "input", True )
                         , ( "is-fullwidth", True )
-                        , ( "is-danger", validateMoney model.kind.regelbedarf /= Nothing )
+                        , ( "is-danger", validateMoney kind.regelbedarf /= Nothing )
                         ]
                     , type_ "text"
                     , placeholder "z. B. 900"
-                    , value model.kind.regelbedarf
-                    , onInput (\val -> UpdateKindDaten (UpdateRegelbedarf val))
+                    , value kind.regelbedarf
+                    , onInput (\val -> UpdateKindDaten nr (UpdateRegelbedarf val))
                     ]
                     []
                 ]
-            , requiredMoneyHelp model.kind.regelbedarf
+            , requiredMoneyHelp kind.regelbedarf
             ]
         , div [ style "color" "red", style "margin-top" "0.5rem" ]
             [ text "Bitte nutzen Sie diese Funktion nur, wenn bei Ihnen ein Sonderfall vorliegt." ]

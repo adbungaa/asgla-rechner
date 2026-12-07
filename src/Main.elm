@@ -2,8 +2,7 @@ port module Main exposing (..)
 
 import Browser
 import Calculation exposing (calculateAusgleichsanspruch)
-import Constants exposing (getRegelbedarf)
-import Elternteil exposing (addAbzugsVorlage, addPosten, calculateDurchschnittseinkommen, calculateGesamtEinkommen, removePosten, toggleSelbstbehaltOption, updatePauschaleInAbzuege, updatePosten, updateSelbstbehalt)
+import Elternteil exposing (addAbzugsVorlage, addPosten, calculateDurchschnittseinkommen, removePosten, toggleSelbstbehaltOption, updatePauschaleInAbzuege, updatePosten, updateSelbstbehalt)
 import File
 import File.Select as Select
 import Html exposing (a, div, i, section, text)
@@ -11,7 +10,7 @@ import Html.Attributes exposing (class, style, value)
 import ImportExport exposing (decodeQRCodeData, encodeErgebnis, encodeModeltoQRCode, getQRCodeUrl)
 import Json.Decode as Decode
 import Json.Encode as Encode
-import Kind exposing (addBedarf, removeAt, removeBedarf, updateBedarf)
+import Kind exposing (addBedarf, keineHaftungswahl, leeresKind, maxKinder, removeAt, removeBedarf, updateAt, updateBedarf, updateKind)
 import Task
 import Types
     exposing
@@ -26,7 +25,10 @@ import Types
         , AktionUpdateKind(..)
         , Elternteil
         , FileType(..)
+        , HaftungsbetragQuelle(..)
+        , Haftungswahl
         , Kind
+        , KindErgebnis
         , Model
         , MonthYear
         , Msg(..)
@@ -36,7 +38,7 @@ import Types
         , Tab(..)
         , ZusatzbedarfTyp
         )
-import Utils.Format exposing (formatEuroRounded, formatInputToFloat, stringToPerson)
+import Utils.Format exposing (formatEuroRounded)
 import Utils.Validation exposing (areInputsValid, inputAgeOrBirthdayToAge)
 import View.Components exposing (cameraScanner, importFileSection, showErgebnis, ueberUnsSection)
 import View.Layout exposing (viewFooter, viewForm, viewHeader)
@@ -46,15 +48,8 @@ init : () -> ( Model, Cmd msg )
 init _ =
     ( { monat = "Januar" -- FALLBACK
       , jahr = "2026" -- FALLBACK
-      , kind =
-            { alter = 0
-            , alterInput = ""
-            , mehrbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
-            , sonderbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
-            , einkuenfte = [ { kosten = "", bezeichnung = "" } ]
-            , regelbedarf = ""
-            , erbrachteLeistungen = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
-            }
+      , kinder = [ leeresKind ]
+      , aktivesKind = 0
       , vater =
             { haupttaetigkeit = ""
             , weitereEinkuenfte = [ { kosten = "", bezeichnung = " " } ]
@@ -73,7 +68,6 @@ init _ =
             , showSelbstbehaltOptions = False
             , einkommenZumDurchschnittsberechnung = [ { kosten = "", bezeichnung = "" } ]
             }
-      , kindergeldEmpfaenger = Mutter
       , freitext = ""
       , error = Nothing
       , showErgebnis = False
@@ -83,16 +77,7 @@ init _ =
       , activeTab = Left
       , showUeberUns = False
       , modalExportOpen = False
-      , customRegelbedarf = False
       , durchschnittseinkommen = False
-      , vorschlagHft = False
-      , haftungsbetragQuelle = Nothing
-      , haftungsbetragVaterInput = ""
-      , haftungsbetragMutterInput = ""
-      , haftungsbetragVaterUebernommen = Nothing
-      , haftungsbetragMutterUebernommen = Nothing
-      , haftungsbetragVaterSpiegel = Nothing
-      , haftungsbetragMutterSpiegel = Nothing
       }
     , getMonthandYear ()
       -- Auto-update current month and year to model
@@ -101,60 +86,92 @@ init _ =
 
 resetHaftungswerte : Model -> Model
 resetHaftungswerte model =
-    { model
-        | haftungsbetragQuelle = Nothing
-        , haftungsbetragVaterInput = ""
-        , haftungsbetragMutterInput = ""
-        , haftungsbetragVaterUebernommen = Nothing
-        , haftungsbetragMutterUebernommen = Nothing
-        , haftungsbetragVaterSpiegel = Nothing
-        , haftungsbetragMutterSpiegel = Nothing
-        , vorschlagHft = False
-    }
+    { model | kinder = List.map (\kind -> { kind | haftung = keineHaftungswahl }) model.kinder }
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        UpdateHaftungsbetragInput person inputValue ->
-            case person of
-                Vater ->
-                    ( { model | haftungsbetragVaterInput = inputValue }, Cmd.none )
+        UpdateHaftungsbetragInput index person inputValue ->
+            ( mitHaftung index
+                (\h ->
+                    case person of
+                        Vater ->
+                            { h | vaterInput = inputValue }
 
-                Mutter ->
-                    ( { model | haftungsbetragMutterInput = inputValue }, Cmd.none )
-
-        ApplyHaftungsbetraege vater mutter quelle ->
-            ( { model
-                | haftungsbetragVaterUebernommen = Just vater
-                , haftungsbetragMutterUebernommen = Just mutter
-                , haftungsbetragQuelle = Just quelle
-              }
+                        Mutter ->
+                            { h | mutterInput = inputValue }
+                )
+                model
             , Cmd.none
             )
 
-        ApplyHaftungsbetrag person wert quelle ->
-            case person of
-                Vater ->
-                    ( { model
-                        | haftungsbetragVaterUebernommen = Just wert
-                        , haftungsbetragQuelle = Just quelle
-                      }
-                    , Cmd.none
-                    )
+        ApplyHaftungsbetraege index vater mutter ->
+            ( mitHaftung index
+                (\h -> { h | vaterUebernommen = vater, mutterUebernommen = mutter, quelle = Just Individuell })
+                model
+            , Cmd.none
+            )
 
-                Mutter ->
-                    ( { model
-                        | haftungsbetragMutterUebernommen = Just wert
-                        , haftungsbetragQuelle = Just quelle
-                      }
-                    , Cmd.none
-                    )
+        ApplyHaftungsbetrag index person wert ->
+            ( mitHaftung index
+                (\h ->
+                    case person of
+                        Vater ->
+                            { h | vaterUebernommen = Just wert, quelle = Just Vorschlag }
 
+                        Mutter ->
+                            { h | mutterUebernommen = Just wert, quelle = Just Vorschlag }
+                )
+                model
+            , Cmd.none
+            )
+
+        ToggleVorschlagHft index ->
+            ( mitHaftung index (\h -> { h | formularOffen = not h.formularOffen }) model, Cmd.none )
+
+        AddKind ->
+            if List.length model.kinder < maxKinder then
+                let
+                    -- Das Kindergeld geht meist für alle Kinder an denselben Elternteil
+                    empfaenger =
+                        List.reverse model.kinder
+                            |> List.head
+                            |> Maybe.map .kindergeldEmpfaenger
+                            |> Maybe.withDefault Mutter
+                in
+                ( { model
+                    | kinder = model.kinder ++ [ { leeresKind | kindergeldEmpfaenger = empfaenger } ]
+                    , aktivesKind = List.length model.kinder
+                    , showErgebnis = False
+                    , error = Nothing
+                  }
+                , Cmd.none
+                )
+
+            else
+                ( model, Cmd.none )
+
+        RemoveKind index ->
+            if List.length model.kinder > 1 then
+                ( { model
+                    | kinder = removeAt index model.kinder
+                    , aktivesKind = max 0 (index - 1)
+                    , showErgebnis = False
+                    , error = Nothing
+                  }
+                , Cmd.none
+                )
+
+            else
+                ( model, Cmd.none )
+
+        SelectKind index ->
+            ( { model | aktivesKind = index }, Cmd.none )
         Update a ->
             case a of
                 UpdateMonat val ->
-                    ( { model | showErgebnis = False, monat = val, kind = recalculateKindAlter val model.jahr model.kind }, Cmd.none )
+                    ( { model | showErgebnis = False, monat = val, kinder = List.map (recalculateKindAlter val model.jahr) model.kinder }, Cmd.none )
 
                 UpdateJahr val ->
                     let
@@ -173,13 +190,10 @@ update msg model =
                         showTabelle =
                             False
                     in
-                    ( { model | jahr = val, vater = updatedVater, mutter = updatedMutter, kind = recalculateKindAlter model.monat val model.kind, showErgebnis = showTabelle }, Cmd.none )
+                    ( { model | jahr = val, vater = updatedVater, mutter = updatedMutter, kinder = List.map (recalculateKindAlter model.monat val) model.kinder, showErgebnis = showTabelle }, Cmd.none )
 
                 UpdateFreitext val ->
                     ( { model | showErgebnis = False, freitext = val }, Cmd.none )
-
-                UpdateKindergeldEmpfaenger person ->
-                    ( { model | showErgebnis = False, kindergeldEmpfaenger = person }, Cmd.none )
 
                 GetMonthYear val ->
                     let
@@ -223,91 +237,64 @@ update msg model =
                         , jahr = neuesJahr
                         , vater = { vater | selbstbehalt = updateSelbstbehalt vater.selbstbehalt neuesJahr }
                         , mutter = { mutter | selbstbehalt = updateSelbstbehalt mutter.selbstbehalt neuesJahr }
-                        , kind = recalculateKindAlter neuerMonat neuesJahr model.kind
+                        , kinder = List.map (recalculateKindAlter neuerMonat neuesJahr) model.kinder
                       }
                     , Cmd.none
                     )
 
-        UpdateKindDaten a ->
+        UpdateKindDaten index a ->
             let
-                modelKind =
-                    model.kind
+                -- Änderung am Kind, die das angezeigte Ergebnis ungültig macht
+                neu aendern =
+                    ( updateKind index aendern { model | showErgebnis = False }, Cmd.none )
             in
             case a of
                 UpdateAlter alterInput ->
-                    let
-                        alter =
-                            inputAgeOrBirthdayToAge model.monat model.jahr alterInput
-                                |> Maybe.withDefault model.kind.alter
-
-                        updatedKind =
-                            updateKindDaten alter alterInput model.kind.mehrbedarf model.kind.sonderbedarf model.kind.regelbedarf model.kind
-                    in
-                    ( { model | showErgebnis = False, kind = updatedKind }, Cmd.none )
+                    neu (\kind -> recalculateKindAlter model.monat model.jahr { kind | alterInput = alterInput })
 
                 AddEinkuenfte ->
-                    if List.length model.kind.einkuenfte < 5 then
-                        let
-                            newList =
-                                [ { kosten = "", bezeichnung = "" } ]
+                    neu
+                        (\kind ->
+                            if List.length kind.einkuenfte < 5 then
+                                { kind | einkuenfte = kind.einkuenfte ++ [ leererPosten ] }
 
-                            updatedKind =
-                                { modelKind | einkuenfte = model.kind.einkuenfte ++ newList }
-                        in
-                        ( { model | showErgebnis = False, kind = updatedKind, error = Nothing }, Cmd.none )
+                            else
+                                kind
+                        )
 
-                    else
-                        ( { model | showErgebnis = False, error = Just "Zu viele Posten (Max. 5)" }, Cmd.none )
+                RemoveEinkuenfte posten ->
+                    neu (\kind -> { kind | einkuenfte = removeAt posten kind.einkuenfte })
 
-                RemoveEinkuenfte index ->
-                    let
-                        newList =
-                            removeAt index model.kind.einkuenfte
-
-                        updatedKind =
-                            { modelKind | einkuenfte = newList }
-                    in
-                    ( { model | showErgebnis = False, kind = updatedKind, error = Nothing }, Cmd.none )
-
-                UpdateEinkuenfte index field ->
-                    let
-                        updatedEinkuenfte =
-                            List.indexedMap
-                                (\i item ->
-                                    if i == index then
-                                        { item
-                                            | kosten = field.kosten
-                                            , bezeichnung = field.bezeichnung
-                                        }
-
-                                    else
-                                        item
-                                )
-                                model.kind.einkuenfte
-
-                        updatedKind =
-                            { modelKind | einkuenfte = updatedEinkuenfte }
-                    in
-                    ( { model | showErgebnis = False, kind = updatedKind }, Cmd.none )
+                UpdateEinkuenfte posten field ->
+                    neu (\kind -> { kind | einkuenfte = updateAt posten (always field) kind.einkuenfte })
 
                 ChangeBedarf action ->
-                    case action of
-                        AddBedarf typ ->
-                            ( addBedarf typ model, Cmd.none )
+                    ( updateKind index
+                        (case action of
+                            AddBedarf typ ->
+                                addBedarf typ
 
-                        RemoveBedarf typ index ->
-                            ( removeBedarf typ index model, Cmd.none )
+                            RemoveBedarf typ posten ->
+                                removeBedarf typ posten
 
-                        UpdateBedarf typ index field ->
-                            ( updateBedarf typ index field model, Cmd.none )
+                            UpdateBedarf typ posten field ->
+                                updateBedarf typ posten field
+                        )
+                        model
+                    , Cmd.none
+                    )
 
                 UpdateRegelbedarf val ->
-                    let
-                        updatedKind =
-                            updateKindDaten model.kind.alter model.kind.alterInput model.kind.mehrbedarf model.kind.sonderbedarf val model.kind
-                    in
-                    ( { model | showErgebnis = False, kind = updatedKind }, Cmd.none )
+                    neu (\kind -> { kind | regelbedarf = val })
 
+                UpdateKindergeldEmpfaenger person ->
+                    neu (\kind -> { kind | kindergeldEmpfaenger = person })
+
+                ToggleCustomRegelbedarf ->
+                    neu (\kind -> { kind | customRegelbedarf = not kind.customRegelbedarf })
+
+                TogglePrivilegiert ->
+                    neu (\kind -> { kind | privilegiert = not kind.privilegiert })
         UpdateElternDaten person aktion ->
             case ( person, aktion ) of
                 ( Vater, UpdateHaupttaetigkeit haupttaetigkeit ) ->
@@ -421,14 +408,13 @@ update msg model =
                                 , error = Nothing
                                 , monat = decodedData.monat
                                 , jahr = decodedData.jahr
-                                , kind = aktualisiereKind decodedData.kind
+                                , kinder = List.map aktualisiereKind decodedData.kinder
+                                , aktivesKind = 0
                                 , vater = aktualisierePauschale decodedData.vater
                                 , mutter = aktualisierePauschale decodedData.mutter
-                                , kindergeldEmpfaenger = stringToPerson decodedData.kindergeldEmpfaenger
                                 , freitext = decodedData.freitext
                                 , showCameraScanner = False
                                 , showErgebnis = False
-                                , customRegelbedarf = decodedData.customRegelbedarf
                                 , durchschnittseinkommen = False
                               }
                             , stopCameraScanner ()
@@ -476,52 +462,45 @@ update msg model =
                     let
                         neuesBerechnungsModel =
                             resetHaftungswerte model
+
+                        ergebnis =
+                            calculateAusgleichsanspruch neuesBerechnungsModel
+
+                        -- Erstes Kind, für das die Tabelle keinen Regelbedarf kennt
+                        ohneRegelbedarf =
+                            ergebnis.kinder
+                                |> List.indexedMap Tuple.pair
+                                |> List.filter (\( _, kind ) -> kind.regelbedarf == Nothing)
+                                |> List.head
+                                |> Maybe.map Tuple.first
                     in
                     if not (areInputsValid neuesBerechnungsModel) then
                         ( { neuesBerechnungsModel
-                            | error = Just "Bitte tragen Sie im Reiter „Vater“ oder „Mutter“ mindestens ein Einkommen ein und füllen Sie im Reiter „Kind“ das Alter aus. Falls Felder rot markiert sind, korrigieren Sie bitte diese."
+                            | error = Just "Bitte tragen Sie im Reiter „Vater“ oder „Mutter“ mindestens ein Einkommen ein und füllen Sie im Reiter „Kind“ für jedes Kind das Alter aus. Falls Felder rot markiert sind, korrigieren Sie bitte diese."
                             , showErgebnis = False
                           }
                         , Cmd.none
                         )
 
-                    else if neuesBerechnungsModel.customRegelbedarf then
-                        let
-                            ergebnisVorAenderung =
-                                calculateAusgleichsanspruch neuesBerechnungsModel
-                        in
-                        ( { neuesBerechnungsModel
-                            | haftungsbetragVaterSpiegel = Just ergebnisVorAenderung.haftungsbetragVater
-                            , haftungsbetragMutterSpiegel = Just ergebnisVorAenderung.haftungsbetragMutter
-                            , error = Nothing
-                            , showErgebnis = True
-                          }
-                        , Cmd.none
-                        )
-
                     else
-                        let
-                            regelbedarf =
-                                getRegelbedarf neuesBerechnungsModel.jahr (calculateGesamtEinkommen neuesBerechnungsModel) neuesBerechnungsModel.kind.alter
-                        in
-                        case regelbedarf of
-                            Nothing ->
-                                ( { neuesBerechnungsModel | error = Just "Das Einkommen ist höher als die Werte, die der Rechner kennt. Bitte öffnen Sie den Reiter „Kind“ und tragen Sie dort unter „Stattdessen einen individuellen Regelbedarf festsetzen“ einen Betrag ein.", showErgebnis = False }, Cmd.none )
-
-                            Just _ ->
-                                let
-                                    ergebnisVorAenderung =
-                                        calculateAusgleichsanspruch neuesBerechnungsModel
-                                in
+                        case ohneRegelbedarf of
+                            Just index ->
                                 ( { neuesBerechnungsModel
-                                    | haftungsbetragVaterSpiegel = Just ergebnisVorAenderung.haftungsbetragVater
-                                    , haftungsbetragMutterSpiegel = Just ergebnisVorAenderung.haftungsbetragMutter
+                                    | error = Just ("Das Einkommen ist höher als die Werte, die der Rechner kennt. Bitte öffnen Sie den Reiter „Kind“ und tragen Sie bei Kind " ++ String.fromInt (index + 1) ++ " unter „Stattdessen einen individuellen Regelbedarf festsetzen“ einen Betrag ein.")
+                                    , aktivesKind = index
+                                    , showErgebnis = False
+                                  }
+                                , Cmd.none
+                                )
+
+                            Nothing ->
+                                ( { neuesBerechnungsModel
+                                    | kinder = List.map2 merkeSpiegel neuesBerechnungsModel.kinder ergebnis.kinder
                                     , error = Nothing
                                     , showErgebnis = True
                                   }
                                 , Cmd.none
                                 )
-
                 ToggleSelbstbehaltOptions person ->
                     case person of
                         Vater ->
@@ -547,9 +526,6 @@ update msg model =
 
                 Select tab ->
                     ( { model | activeTab = tab }, Cmd.none )
-
-                ToggleCustomRegelbedarf ->
-                    ( { model | customRegelbedarf = not model.customRegelbedarf, showErgebnis = False }, Cmd.none )
 
                 ToggleDurchschnittseinkommen ->
                     let
@@ -590,9 +566,6 @@ update msg model =
                     , Cmd.none
                     )
 
-                ToggleVorschlagHft ->
-                    ( { model | vorschlagHft = not model.vorschlagHft }, Cmd.none )
-
         Export a ->
             case a of
                 ExportPdf ->
@@ -609,20 +582,19 @@ update msg model =
                     ( model, downloadFile { name = "Ausgleichsanspruch.json", content = encodeModeltoQRCode model, mimeType = "application/json" } )
 
                 DownloadQrCode ->
-                    let
-                        pngData =
-                            getQRCodeUrl (encodeModeltoQRCode model)
+                    -- base64-encoded PNG string
+                    case getQRCodeUrl (encodeModeltoQRCode model) of
+                        Just pngData ->
+                            ( model
+                            , downloadFile
+                                { name = "Ausgleichsanspruch.png"
+                                , content = pngData
+                                , mimeType = "image/png"
+                                }
+                            )
 
-                        -- base64-encoded PNG string
-                    in
-                    ( model
-                    , downloadFile
-                        { name = "Ausgleichsanspruch.png"
-                        , content = Maybe.withDefault "" pngData
-                        , mimeType = "image/png"
-                        }
-                    )
-
+                        Nothing ->
+                            ( { model | error = Just "Die Eingaben sind für einen QR-Code zu groß. Bitte nutzen Sie „Als Datei speichern“." }, Cmd.none )
         OpenSkriptPdf ->
             ( model, openPdfBlob "Skript_ASGLA.pdf" )
 
@@ -746,17 +718,6 @@ updateElternDaten model haupttaetigkeit weitereEinkuenfte abzugsposten selbstbeh
     }
 
 
-updateKindDaten : Int -> String -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> String -> Kind -> Kind
-updateKindDaten alter alterInput mehrbedarf sonderbedarf regelbedarf kind =
-    { kind
-        | alter = alter
-        , alterInput = alterInput
-        , mehrbedarf = mehrbedarf
-        , sonderbedarf = sonderbedarf
-        , regelbedarf = regelbedarf
-    }
-
-
 recalculateKindAlter : String -> String -> Kind -> Kind
 recalculateKindAlter monat jahr kind =
     { kind
@@ -764,6 +725,28 @@ recalculateKindAlter monat jahr kind =
             inputAgeOrBirthdayToAge monat jahr kind.alterInput
                 |> Maybe.withDefault kind.alter
     }
+
+
+{-| Merkt sich die zuerst berechneten Haftungsbeträge für den Begrenzungs-Vorschlag.
+-}
+merkeSpiegel : Kind -> KindErgebnis -> Kind
+merkeSpiegel kind ergebnis =
+    let
+        haftung =
+            kind.haftung
+    in
+    { kind
+        | haftung =
+            { haftung
+                | vaterSpiegel = Just ergebnis.haftungsbetragVater
+                , mutterSpiegel = Just ergebnis.haftungsbetragMutter
+            }
+    }
+
+
+mitHaftung : Int -> (Haftungswahl -> Haftungswahl) -> Model -> Model
+mitHaftung index aendern =
+    updateKind index (\kind -> { kind | haftung = aendern kind.haftung })
 
 
 monthYearDecoder : Decode.Decoder MonthYear

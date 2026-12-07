@@ -64,7 +64,7 @@ viewForm model =
             text ""
         , if model.durchschnittseinkommen && hasStufensprungAlterAmJahresende model then
             div [ class "notification is-warning is-light asgla-stufensprung" ]
-                [ text "Hinweis: Das Kind ist zum 31.12. des zu berechnenden Jahres 6, 12 oder 18 Jahre alt. Dies bedeutet, im laufenden Jahr liegt ein Stufensprung beim Bedarf des Kindes vor. Aufgrund dessen sind 2 Berechnungen vorzunehmen!" ]
+                [ text "Hinweis: Mindestens ein Kind ist zum 31.12. des zu berechnenden Jahres 6, 12 oder 18 Jahre alt. Dies bedeutet, im laufenden Jahr liegt ein Stufensprung beim Bedarf dieses Kindes vor. Aufgrund dessen sind 2 Berechnungen vorzunehmen!" ]
 
           else
             text ""
@@ -112,12 +112,12 @@ viewFortschritt model =
                 |> List.any (\v -> v > 0)
 
         hatAlter =
-            validateAgeOrBirthday model.kind.alterInput == Nothing
+            List.all (\kind -> validateAgeOrBirthday kind.alterInput == Nothing) model.kinder
 
         punkte =
             [ ( True, "Zeitraum gewählt", "" )
             , ( hatEinkommen, "Einkommen eingetragen", "Einkommen von Vater oder Mutter eintragen (Reiter „Vater“ oder „Mutter“)" )
-            , ( hatAlter, "Alter des Kindes eingetragen", "Alter des Kindes eintragen (Reiter „Kind“)" )
+            , ( hatAlter, "Alter aller Kinder eingetragen", "Alter jedes Kindes eintragen (Reiter „Kind“)" )
             ]
 
         fehlend =
@@ -154,8 +154,8 @@ viewSchrittFuerTab model =
     case model.activeTab of
         Right ->
             viewSchritt "3"
-                "Bedarf des Kindes eintragen"
-                "Tragen Sie das Alter des Kindes ein. Zusätzliche Kosten sind optional."
+                "Bedarf der Kinder eintragen"
+                "Tragen Sie für jedes Kind das Alter ein. Zusätzliche Kosten sind optional."
                 [ viewTabs model ]
 
         _ ->
@@ -183,9 +183,13 @@ viewSchritt nummer titel hilfe inhalt =
 
 hasStufensprungAlterAmJahresende : Model -> Bool
 hasStufensprungAlterAmJahresende model =
-    inputAgeOrBirthdayToAge "Dezember" model.jahr model.kind.alterInput
-        |> Maybe.map (\alter -> List.member alter [ 6, 12, 18 ])
-        |> Maybe.withDefault False
+    List.any
+        (\kind ->
+            inputAgeOrBirthdayToAge "Dezember" model.jahr kind.alterInput
+                |> Maybe.map (\alter -> List.member alter [ 6, 12, 18 ])
+                |> Maybe.withDefault False
+        )
+        model.kinder
 
 
 
@@ -263,7 +267,7 @@ viewHeader =
             , ol [ class "asgla-steps" ]
                 [ viewSchrittLeiste "1" "fa-calendar-days" "Zeitraum wählen"
                 , viewSchrittLeiste "2" "fa-euro-sign" "Einkünfte der Eltern"
-                , viewSchrittLeiste "3" "fa-child" "Bedarf des Kindes"
+                , viewSchrittLeiste "3" "fa-child" "Bedarf der Kinder"
                 , viewSchrittLeiste "" "fa-calculator" "Berechnen"
                 ]
             ]
@@ -352,7 +356,7 @@ viewTabs model =
     div []
         [ p [ class "asgla-tabs-hint" ]
             [ i [ class "fas fa-circle-info", attribute "aria-hidden" "true" ] []
-            , text " Tragen Sie bei Vater und Mutter das Einkommen ein (Schritt 2) und beim Kind das Alter (Schritt 3). Hat ein Elternteil kein Einkommen, lassen Sie das Feld leer."
+            , text " Tragen Sie bei Vater und Mutter das Einkommen ein (Schritt 2) und beim Kind das Alter (Schritt 3). Weitere Kinder fügen Sie dort hinzu. Hat ein Elternteil kein Einkommen, lassen Sie das Feld leer."
             ]
         , div
             [ class "asgla-tabs"
@@ -361,7 +365,16 @@ viewTabs model =
             ]
             [ tabButton Left "Einkünfte " "Vater" "fa-user" model.activeTab
             , tabButton Middle "Einkünfte " "Mutter" "fa-user" model.activeTab
-            , tabButton Right "Bedarf " "Kind" "fa-child" model.activeTab
+            , tabButton Right
+                "Bedarf "
+                (if List.length model.kinder > 1 then
+                    "Kinder"
+
+                 else
+                    "Kind"
+                )
+                "fa-child"
+                model.activeTab
             ]
         , tabContent model.activeTab model
         ]

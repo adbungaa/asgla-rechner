@@ -3,7 +3,6 @@ module Elternteil exposing
     , addPosten
     , calculateDurchschnittseinkommen
     , calculateEinkommen
-    , calculateGesamtEinkommen
     , calculatePauschale
     , calculateWeitereEinkuenfte
     , getAkusativElternTitle
@@ -97,30 +96,6 @@ calculateEinkommen elternteil =
             calculateWeitereEinkuenfte elternteil.weitereEinkuenfte
     in
     haupttaetigkeit + weitereEinkuenfte
-
-
-calculateGesamtEinkommen : Model -> Float
-calculateGesamtEinkommen model =
-    let
-        einkommenVater =
-            calculateEinkommen model.vater
-
-        einkommenMutter =
-            calculateEinkommen model.mutter
-
-        gesamtAbzugsVater =
-            sumAbzugsposten model.vater.abzugsposten
-
-        gesamtAbzugsMutter =
-            sumAbzugsposten model.mutter.abzugsposten
-
-        bereinigtesEinkommenVater =
-            einkommenVater - gesamtAbzugsVater
-
-        bereinigtesEinkommenMutter =
-            einkommenMutter - gesamtAbzugsMutter
-    in
-    bereinigtesEinkommenVater + bereinigtesEinkommenMutter
 
 
 

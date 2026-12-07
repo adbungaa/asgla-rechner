@@ -1,6 +1,6 @@
 module Kind exposing (..)
 
-import Types exposing (BedarfsTyp(..), Model, Person(..), StringFieldType, ZusatzbedarfTyp)
+import Types exposing (BedarfsTyp(..), Haftungswahl, Kind, Model, Person(..), StringFieldType, ZusatzbedarfTyp)
 import Utils.Format exposing (formatInputToFloat)
 
 
@@ -29,123 +29,94 @@ calculateGesamtKindbedarf regelbedarf einkuenfte mehrbedarf sonderbedarf haelfti
 -- Hilfsfunktionen zur Verwaltung von Zusatzbedarf (Mehr- und Sonderbedarf)
 
 
-addBedarf : BedarfsTyp -> Model -> Model
-addBedarf bedarfsTyp model =
-    let
-        currentList =
-            case bedarfsTyp of
-                Mehrbedarf ->
-                    model.kind.mehrbedarf
+addBedarf : BedarfsTyp -> Kind -> Kind
+addBedarf bedarfsTyp =
+    mitBedarfsliste bedarfsTyp
+        (\liste ->
+            if List.length liste < 5 then
+                liste ++ [ { bezeichnung = "", kosten = "", bezahltVon = Nothing } ]
 
-                Sonderbedarf ->
-                    model.kind.sonderbedarf
-
-                ErbrachteLeistungen ->
-                    model.kind.erbrachteLeistungen
-    in
-    if List.length currentList < 5 then
-        let
-            modelPerson =
-                model.kind
-
-            newList =
-                [ { bezeichnung = "", kosten = "", bezahltVon = Nothing } ]
-
-            updatedData =
-                case bedarfsTyp of
-                    Mehrbedarf ->
-                        { modelPerson | mehrbedarf = model.kind.mehrbedarf ++ newList }
-
-                    Sonderbedarf ->
-                        { modelPerson | sonderbedarf = model.kind.sonderbedarf ++ newList }
-
-                    ErbrachteLeistungen ->
-                        { modelPerson | erbrachteLeistungen = model.kind.erbrachteLeistungen ++ newList }
-        in
-        { model | kind = updatedData }
-
-    else
-        { model | error = Just "Zu viele Posten (Max. 5)" }
+            else
+                liste
+        )
 
 
-removeBedarf : BedarfsTyp -> Int -> Model -> Model
-removeBedarf bedarfsTyp index model =
-    let
-        modelPerson =
-            model.kind
-
-        currentList =
-            case bedarfsTyp of
-                Mehrbedarf ->
-                    model.kind.mehrbedarf
-
-                Sonderbedarf ->
-                    model.kind.sonderbedarf
-
-                ErbrachteLeistungen ->
-                    model.kind.erbrachteLeistungen
-
-        newList =
-            removeAt index currentList
-
-        updatedData =
-            case bedarfsTyp of
-                Mehrbedarf ->
-                    { modelPerson | mehrbedarf = newList }
-
-                Sonderbedarf ->
-                    { modelPerson | sonderbedarf = newList }
-
-                ErbrachteLeistungen ->
-                    { modelPerson | erbrachteLeistungen = newList }
-    in
-    { model | kind = updatedData, error = Nothing }
+removeBedarf : BedarfsTyp -> Int -> Kind -> Kind
+removeBedarf bedarfsTyp index =
+    mitBedarfsliste bedarfsTyp (removeAt index)
 
 
-updateBedarf : BedarfsTyp -> Int -> ZusatzbedarfTyp -> Model -> Model
-updateBedarf bedarfsTyp index field model =
-    let
-        modelPerson =
-            model.kind
+updateBedarf : BedarfsTyp -> Int -> ZusatzbedarfTyp -> Kind -> Kind
+updateBedarf bedarfsTyp index field =
+    mitBedarfsliste bedarfsTyp (updateAt index (always field))
 
-        currentList =
-            case bedarfsTyp of
-                Mehrbedarf ->
-                    model.kind.mehrbedarf
 
-                Sonderbedarf ->
-                    model.kind.sonderbedarf
+mitBedarfsliste : BedarfsTyp -> (List ZusatzbedarfTyp -> List ZusatzbedarfTyp) -> Kind -> Kind
+mitBedarfsliste bedarfsTyp aendern kind =
+    case bedarfsTyp of
+        Mehrbedarf ->
+            { kind | mehrbedarf = aendern kind.mehrbedarf }
 
-                ErbrachteLeistungen ->
-                    model.kind.erbrachteLeistungen
+        Sonderbedarf ->
+            { kind | sonderbedarf = aendern kind.sonderbedarf }
 
-        updatedPosten =
-            List.indexedMap
-                (\i item ->
-                    if i == index then
-                        { item
-                            | kosten = field.kosten
-                            , bezeichnung = field.bezeichnung
-                            , bezahltVon = field.bezahltVon
-                        }
+        ErbrachteLeistungen ->
+            { kind | erbrachteLeistungen = aendern kind.erbrachteLeistungen }
 
-                    else
-                        item
-                )
-                currentList
 
-        updatedData =
-            case bedarfsTyp of
-                Mehrbedarf ->
-                    { modelPerson | mehrbedarf = updatedPosten }
 
-                Sonderbedarf ->
-                    { modelPerson | sonderbedarf = updatedPosten }
+-- Verwaltung mehrerer Kinder
 
-                ErbrachteLeistungen ->
-                    { modelPerson | erbrachteLeistungen = updatedPosten }
-    in
-    { model | kind = updatedData }
+
+maxKinder : Int
+maxKinder =
+    6
+
+
+keineHaftungswahl : Haftungswahl
+keineHaftungswahl =
+    { quelle = Nothing
+    , vaterInput = ""
+    , mutterInput = ""
+    , vaterUebernommen = Nothing
+    , mutterUebernommen = Nothing
+    , vaterSpiegel = Nothing
+    , mutterSpiegel = Nothing
+    , formularOffen = False
+    }
+
+
+leeresKind : Kind
+leeresKind =
+    { alter = 0
+    , alterInput = ""
+    , mehrbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
+    , sonderbedarf = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
+    , erbrachteLeistungen = [ { kosten = "", bezeichnung = "", bezahltVon = Nothing } ]
+    , einkuenfte = [ { kosten = "", bezeichnung = "" } ]
+    , regelbedarf = ""
+    , customRegelbedarf = False
+    , kindergeldEmpfaenger = Mutter
+    , privilegiert = False
+    , haftung = keineHaftungswahl
+    }
+
+
+updateKind : Int -> (Kind -> Kind) -> Model -> Model
+updateKind index aendern model =
+    { model | kinder = updateAt index aendern model.kinder }
+
+
+updateAt : Int -> (a -> a) -> List a -> List a
+updateAt index aendern =
+    List.indexedMap
+        (\i item ->
+            if i == index then
+                aendern item
+
+            else
+                item
+        )
 
 
 removeAt : Int -> List a -> List a
