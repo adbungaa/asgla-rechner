@@ -669,44 +669,6 @@ showErgebnis model =
                 ]
                 :: List.map text kindEinkuenftePositionZeilen
 
-        differenzNachAnrechnung =
-            abs (ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf)
-
-        auszugleichenderBetragNachAnrechnung =
-            differenzNachAnrechnung / 2
-
-        ausgleichsanspruchNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Mutter then
-                -- Wenn die Mutter anspruchsberechtigt ist, und das Kindergeld geht an den Vater:
-                if model.kindergeldEmpfaenger == Vater then
-                    -- Kindergeld wird oben draufgerechnet
-                    auszugleichenderBetragNachAnrechnung + (toFloat (getKindergeld model.jahr) / 4)
-
-                else
-                    -- Kindergeld wird abgezogen
-                    auszugleichenderBetragNachAnrechnung - (toFloat (getKindergeld model.jahr) / 4)
-
-            else if model.kindergeldEmpfaenger == Mutter then
-                auszugleichenderBetragNachAnrechnung + (toFloat (getKindergeld model.jahr) / 4)
-
-            else
-                auszugleichenderBetragNachAnrechnung
-                    - (toFloat (getKindergeld model.jahr) / 4)
-
-        anspruchsberechtigtNachAnrechnung =
-            if ergebnis.anteilVaterGesamtbedarf > ergebnis.anteilMutterGesamtbedarf then
-                Mutter
-
-            else
-                Vater
-
-        nichtAnspruchsberechtigtNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Vater then
-                Mutter
-
-            else
-                Vater
-
         hoechstbetragFallback =
             Maybe.withDefault 0 ergebnis.regelbedarf
                 - (if model.kind.alter < 18 then
@@ -738,7 +700,7 @@ showErgebnis model =
             toFloat (getKindergeld model.jahr) / 4
 
         kindergeldWirdAddiert =
-            anspruchsberechtigtNachAnrechnung == nichtKindergeldEmpfänger
+            ergebnis.anspruchsberechtigt == nichtKindergeldEmpfänger
 
         ausgleichsanspruchRechenzeichen =
             if kindergeldWirdAddiert then
@@ -748,35 +710,14 @@ showErgebnis model =
                 "-"
 
         ausgleichsanspruchZwischenschritt =
-            formatEuroRounded auszugleichenderBetragNachAnrechnung
+            formatEuroRounded ergebnis.auszugleichenderBetrag
                 ++ "\u{00A0}€ "
                 ++ ausgleichsanspruchRechenzeichen
                 ++ " "
                 ++ formatEuroRounded kindergeldBetreuungsanteil
                 ++ "\u{00A0}€ = "
-                ++ formatEuroRounded ausgleichsanspruchNachAnrechnung
+                ++ formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 ++ "\u{00A0}€"
-
-        zahler =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                anspruchsberechtigtNachAnrechnung
-
-            else
-                nichtAnspruchsberechtigtNachAnrechnung
-
-        empfaenger =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                nichtAnspruchsberechtigtNachAnrechnung
-
-            else
-                anspruchsberechtigtNachAnrechnung
-
-        zahlbetrag =
-            if ausgleichsanspruchNachAnrechnung < 0 then
-                toFloat (ceiling (abs ausgleichsanspruchNachAnrechnung))
-
-            else
-                toFloat (ceiling ausgleichsanspruchNachAnrechnung)
 
         deckelungOffen =
             (zeigeHaftungsbetragHinweisVater && model.haftungsbetragVaterUebernommen == Nothing)
@@ -919,20 +860,20 @@ showErgebnis model =
         [ div [ class "ergebnis-karte" ]
             [ Html.h2 [ class "title is-4 ergebnis-titel" ] [ text "Wer zahlt an wen?" ]
             , div [ class "ergebnis-flow" ]
-                [ viewErgebnisPerson "Zahlt" zahler
+                [ viewErgebnisPerson "Zahlt" ergebnis.zahler
                 , div [ class "ergebnis-mitte" ]
                     [ div [ class "chevron-wave", attribute "aria-hidden" "true" ]
                         [ i [ class "fas fa-chevron-right" ] []
                         , i [ class "fas fa-chevron-right" ] []
                         , i [ class "fas fa-chevron-right" ] []
                         ]
-                    , p [ class "ergebnis-betrag" ] [ text (formatEuroRounded zahlbetrag ++ "\u{00A0}€") ]
+                    , p [ class "ergebnis-betrag" ] [ text (formatEuroRounded ergebnis.zahlbetrag ++ "\u{00A0}€") ]
                     , p [ class "ergebnis-betrag-label" ] [ text "Ausgleichszahlung pro Monat" ]
                     ]
-                , viewErgebnisPerson "Erhält" empfaenger
+                , viewErgebnisPerson "Erhält" ergebnis.empfaenger
                 ]
             , p [ class "ergebnis-satz" ]
-                [ text (nominativMitArtikel zahler ++ " zahlt " ++ dativMitArtikel empfaenger ++ " " ++ formatEuroRounded zahlbetrag ++ "\u{00A0}€ pro Monat.") ]
+                [ text (nominativMitArtikel ergebnis.zahler ++ " zahlt " ++ dativMitArtikel ergebnis.empfaenger ++ " " ++ formatEuroRounded ergebnis.zahlbetrag ++ "\u{00A0}€ pro Monat.") ]
             , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
             , if hinweisNoetig then
                 div [ class "notification is-warning is-light ergebnis-hinweis" ]
@@ -1142,8 +1083,8 @@ showErgebnis model =
                         text ""
                     , viewZusatzbedarfLeistungen model ergebnis
                     , div [ class "schritt-fazit" ]
-                        [ viewFazitZeile "Differenz" (formatEuroRounded differenzNachAnrechnung ++ "\u{00A0}€")
-                        , viewFazitZeile ("Auszugleichender Betrag (1/2) von " ++ personToString nichtAnspruchsberechtigtNachAnrechnung ++ " zu leisten an " ++ personToString anspruchsberechtigtNachAnrechnung) (formatEuroRounded auszugleichenderBetragNachAnrechnung ++ "\u{00A0}€")
+                        [ viewFazitZeile "Differenz" (formatEuroRounded ergebnis.differenzAnteil ++ "\u{00A0}€")
+                        , viewFazitZeile ("Auszugleichender Betrag (1/2) von " ++ personToString ergebnis.nichtanspruchsberechtigt ++ " zu leisten an " ++ personToString ergebnis.anspruchsberechtigt) (formatEuroRounded ergebnis.auszugleichenderBetrag ++ "\u{00A0}€")
                         ]
                     ]
                 , div [ class "schritt-abschnitt" ]
@@ -1167,7 +1108,7 @@ showErgebnis model =
                             [ header "Zwischenschritt" "Betrag"
                             ]
                         , tbody []
-                            [ row "Auszugleichender Betrag (1/2)" (formatEuroRounded auszugleichenderBetragNachAnrechnung ++ "\u{00A0}€")
+                            [ row "Auszugleichender Betrag (1/2)" (formatEuroRounded ergebnis.auszugleichenderBetrag ++ "\u{00A0}€")
                             , row ("Betreuungsanteil Kindergeld von " ++ personToString model.kindergeldEmpfaenger ++ " an " ++ personToString nichtKindergeldEmpfänger) (ausgleichsanspruchRechenzeichen ++ " " ++ formatEuroRounded kindergeldBetreuungsanteil ++ "\u{00A0}€")
                             , row "Rechnung Ausgleichsanspruch" ausgleichsanspruchZwischenschritt
                             ]
@@ -1175,9 +1116,9 @@ showErgebnis model =
                     , p [ class "mt-4 has-text-grey" ] [ text "Der Ausgleichsanspruch ist auf volle Euro aufzurunden." ]
                     , div [ class "gesamtergebnis-box" ]
                         [ span [ class "gesamtergebnis-box__label" ]
-                            [ text ("Daher insgesamt von " ++ personToString zahler ++ " an " ++ personToString empfaenger ++ " zu leistende Ausgleichszahlung") ]
+                            [ text ("Daher insgesamt von " ++ personToString ergebnis.zahler ++ " an " ++ personToString ergebnis.empfaenger ++ " zu leistende Ausgleichszahlung") ]
                         , span [ class "gesamtergebnis-box__betrag" ]
-                            [ text (formatEuroRounded zahlbetrag ++ "\u{00A0}€") ]
+                            [ text (formatEuroRounded ergebnis.zahlbetrag ++ "\u{00A0}€") ]
                         ]
                     ]
                 , details [ class "ergebnis-glossar" ]

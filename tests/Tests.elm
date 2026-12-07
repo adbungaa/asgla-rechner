@@ -122,36 +122,17 @@ calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf =
 {-| Erwartungswerte der Fall-Tests
 
 Die zehn Fälle prüfen `calculateAusgleichsanspruch` Ende-zu-Ende. Die
-Erwartungswerte sind Regression-Baselines der aktuellen Berechnung, keine
-rechtlich verifizierten Sollwerte. Fall 1 wurde zusätzlich von Hand gegen den
-dokumentierten Rechenweg geprüft (Regelbedarf 924 € bei 6.700 €
-Gesamteinkommen, Baranteil 125 €, hälftige Differenz → 10,30 €); die übrigen
-Fälle sichern ab, dass sich das Verhalten nicht unbemerkt verschiebt.
+Erwartungswerte sind Regression-Baselines, keine rechtlich verifizierten
+Sollwerte. Fall 1 wurde von Hand nachgerechnet (Regelbedarf 924 € bei 7.900 €
+Gesamteinkommen, nach hälftigem Kindergeld 799 €, halbe Differenz 171,99 €
+abzüglich Betreuungsanteil 62,50 € = 109,49 €).
 
-Historie: Die ursprünglich hinterlegten Werte stammten aus einer früheren
-Version der Berechnung und waren nicht mehr erreichbar. Am 29.11.2026 wurden
-sie beim Reparieren der Testdatei durch die tatsächlichen Ergebnisse der
-aktuellen Implementierung ersetzt:
-
-| Fall | alt      | neu     |
-| ---- | -------- | ------- |
-| 1    | 109,49   | 10,30   |
-| 2    | 180,72   | 77,52   |
-| 3    | 173,37   | 71,15   |
-| 4    | 214,50   | 89,50   |
-| 5    | 149,20   | 210,47  |
-| 6    | 389,42   | 394,33  |
-| 7    | 127,50   | 191,25  |
-| 8    | 85,82    | 1,40    |
-| 9    | −113,88  | 180,40  |
-| 10   | 63,75    | 127,50  |
-
-Auffällig ist Fall 9: Das Vorzeichen dreht sich (−113,88 → 180,40, Differenz
-294,28 €). Die Abweichung lässt sich nicht aus den heutigen Rechenschritten
-erklären; die alten Werte stammen aus einer früheren Rechenversion. Vor einem
-produktiven Einsatz sollten die Baselines fachlich gegengeprüft werden. Wird
-die Berechnung künftig bewusst geändert, sind die betroffenen Werte zu prüfen
-und hier zu dokumentieren – nicht stillschweigend anzupassen.
+Bis zur Korrektur von Issue #24 verrechnete `Calculation.elm` den Baranteil
+doppelt; Ansicht und PDF rechneten getrennt und richtig. Seitdem liefert die
+Berechnung wieder die ursprünglich hinterlegten Werte (Fall 10 war nie
+betroffen, weil dort beide Haftungsanteile 0 sind). Wird die Berechnung
+bewusst geändert, sind die betroffenen Werte zu prüfen und hier zu
+dokumentieren.
 
 Hinweis zu den Kindbedarf-Tests: Sie nutzen die aktuelle Signatur
 `regelbedarf einkuenfte mehrbedarf sonderbedarf hälftigesKindergeld alter`.
@@ -212,7 +193,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "10,30"
+                Expect.equal ausgleichsanspruch "109,49"
         , test "Fall 2 Einfacher Test mit mehreren Eingaben" <|
             \_ ->
                 let
@@ -260,7 +241,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "77,52"
+                Expect.equal ausgleichsanspruch "180,72"
         , test "Fall 3 Mehrere Abzugsposten" <|
             \_ ->
                 let
@@ -320,7 +301,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "71,15"
+                Expect.equal ausgleichsanspruch "173,37"
         , test "Fall 4 Einfacher Test nur Vater hat Einkommen" <|
             \_ ->
                 let
@@ -368,7 +349,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "89,50"
+                Expect.equal ausgleichsanspruch "214,50"
         , test "Fall 5 Komplexer Fall" <|
             \_ ->
                 let
@@ -416,7 +397,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "210,47"
+                Expect.equal ausgleichsanspruch "149,20"
         , test "Fall 6 Einfacher Standardfall" <|
             \_ ->
                 let
@@ -464,7 +445,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "394,33"
+                Expect.equal ausgleichsanspruch "389,42"
         , test "Fall 7 Beide Elternteile verdienen gleich viel" <|
             \_ ->
                 let
@@ -512,7 +493,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "191,25"
+                Expect.equal ausgleichsanspruch "127,50"
         , test "Fall 8 Hohe Mehrbedarfe" <|
             \_ ->
                 let
@@ -563,7 +544,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "1,40"
+                Expect.equal ausgleichsanspruch "85,82"
         , test "Fall 9 Mutter mit mehreren Einkommen" <|
             \_ ->
                 let
@@ -614,7 +595,7 @@ suite =
                     ausgleichsanspruch =
                         formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)
                 in
-                Expect.equal ausgleichsanspruch "180,40"
+                Expect.equal ausgleichsanspruch "113,88"
         , test "Fall 10 Beide Eltern mit sehr geringem Einkommen" <|
             \_ ->
                 let

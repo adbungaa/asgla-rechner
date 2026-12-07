@@ -2,7 +2,7 @@ module ImportExport exposing (createQRCodeImage, decodeQRCodeData, encodeErgebni
 
 import Calculation exposing (calculateAusgleichsanspruch, calculateVerteilbarerBetrag)
 import Constants exposing (getKindergeld)
-import Elternteil exposing (calculateEinkommen, calculateWeitereEinkuenfte, getAkusativElternTitle, getDativElternTitle, sumAbzugsposten)
+import Elternteil exposing (calculateEinkommen, calculateWeitereEinkuenfte, sumAbzugsposten)
 import Html exposing (Html)
 import Html.Attributes
 import Image
@@ -86,42 +86,8 @@ encodeErgebnis model =
                 |> List.map (\item -> (formatInputToFloat item.kosten |> Maybe.withDefault 0) * ergebnis.haftungsanteilMutter)
                 |> List.sum
 
-        differenzNachAnrechnung =
-            abs (ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf)
-
-        auszugleichenderBetragNachAnrechnung =
-            differenzNachAnrechnung / 2
-
-        anspruchsberechtigtNachAnrechnung =
-            if ergebnis.anteilVaterGesamtbedarf > ergebnis.anteilMutterGesamtbedarf then
-                Mutter
-
-            else
-                Vater
-
-        nichtAnspruchsberechtigtNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Vater then
-                Mutter
-
-            else
-                Vater
-
         kindergeldBetreuungsanteilAusgleich =
             toFloat (getKindergeld model.jahr) / 4
-
-        ausgleichsanspruchNachAnrechnung =
-            if anspruchsberechtigtNachAnrechnung == Mutter then
-                if model.kindergeldEmpfaenger == Vater then
-                    auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich
-
-                else
-                    auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich
-
-            else if model.kindergeldEmpfaenger == Mutter then
-                auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich
-
-            else
-                auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich
 
         encodeElternteil person =
             let
@@ -246,10 +212,10 @@ encodeErgebnis model =
         , ( "nichtAnspruchsberechtigtOhneZusatzbedarf", Encode.string (personToString nichtAnspruchsberechtigtOhneZusatzbedarf) )
         , ( "zusatzbedarfVonVaterAnMutter", Encode.string (formatEuroRounded zusatzbedarfVonVaterAnMutter) )
         , ( "zusatzbedarfVonMutterAnVater", Encode.string (formatEuroRounded zusatzbedarfVonMutterAnVater) )
-        , ( "differenzNachAnrechnung", Encode.string (formatEuroRounded differenzNachAnrechnung) )
-        , ( "auszugleichenderBetragNachAnrechnung", Encode.string (formatEuroRounded auszugleichenderBetragNachAnrechnung) )
-        , ( "anspruchsberechtigtNachAnrechnung", Encode.string (personToString anspruchsberechtigtNachAnrechnung) )
-        , ( "nichtAnspruchsberechtigtNachAnrechnung", Encode.string (personToString nichtAnspruchsberechtigtNachAnrechnung) )
+        , ( "differenzNachAnrechnung", Encode.string (formatEuroRounded ergebnis.differenzAnteil) )
+        , ( "auszugleichenderBetragNachAnrechnung", Encode.string (formatEuroRounded ergebnis.auszugleichenderBetrag) )
+        , ( "anspruchsberechtigtNachAnrechnung", Encode.string (personToString ergebnis.anspruchsberechtigt) )
+        , ( "nichtAnspruchsberechtigtNachAnrechnung", Encode.string (personToString ergebnis.nichtanspruchsberechtigt) )
         , ( "haftungsbetragVaterInput"
           , Encode.string model.haftungsbetragVaterInput
           )
@@ -270,10 +236,7 @@ encodeErgebnis model =
                 )
           )
         , ( "kindergeldBetreuungsanteilAusgleich", Encode.string (formatEuroRounded kindergeldBetreuungsanteilAusgleich) )
-        , ( "ausgleichsanspruchNachAnrechnung", Encode.string (formatEuroRounded ausgleichsanspruchNachAnrechnung) )
-        , ( "abzufuehrendesKindergeld", Encode.string (formatEuroRounded ergebnis.abzufuehrendesKindergeld) )
-        , ( "abzVon", Encode.string (getDativElternTitle ergebnis.anspruchsberechtigt) )
-        , ( "abzAn", Encode.string (getAkusativElternTitle ergebnis.nichtanspruchsberechtigt) )
+        , ( "ausgleichsanspruchNachAnrechnung", Encode.string (formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)) )
         , ( "auszugleichenderBetrag", Encode.string (formatEuroRounded ergebnis.auszugleichenderBetrag) )
         , ( "haelftigesKindergeld", Encode.string (formatEuroRounded (toFloat (getKindergeld model.jahr) / 2)) )
         , ( "ausgleichsanspruch", Encode.string (formatEuroRounded (Maybe.withDefault 0 ergebnis.ausgleichsanspruch)) )

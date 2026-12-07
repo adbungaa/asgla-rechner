@@ -111,7 +111,9 @@ type alias Ergebnis =
     , anteilMutterGesamtbedarf : Float
     , differenzAnteil : Float
     , auszugleichenderBetrag : Float
-    , abzufuehrendesKindergeld : Float
+    , zahler : Person
+    , empfaenger : Person
+    , zahlbetrag : Float
     , anteilVaterOhneZusatzbedarf : Float
     , anteilMutterOhneZusatzbedarf : Float
     , haftungsbetragVaterVorBegrenzung : Float

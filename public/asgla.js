@@ -6638,6 +6638,16 @@ var $author$project$Utils$Validation$areInputsValid = function (model) {
 var $elm$core$Basics$abs = function (n) {
 	return (n < 0) ? (-n) : n;
 };
+var $author$project$Calculation$anderer = function (person) {
+	if (person.$ === 'Vater') {
+		return $author$project$Types$Mutter;
+	} else {
+		return $author$project$Types$Vater;
+	}
+};
+var $author$project$Calculation$aufCent = function (betrag) {
+	return $elm$core$Basics$round(betrag * 100) / 100;
+};
 var $author$project$Calculation$calculateAnteil = F2(
 	function (verteilbarerBetrag, verteilbarerBetragGesamt) {
 		return (!verteilbarerBetragGesamt) ? 0 : (verteilbarerBetrag / verteilbarerBetragGesamt);
@@ -7348,7 +7358,7 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 	var gesamtEinkommen = ((!anteilVater) && (!anteilMutter)) ? 0 : ((!anteilVater) ? bereinigtesEinkommenMutter : ((!anteilMutter) ? bereinigtesEinkommenVater : (bereinigtesEinkommenVater + bereinigtesEinkommenMutter)));
 	var regelbedarf = model.customRegelbedarf ? $author$project$Utils$Format$formatInputToFloat(model.kind.regelbedarf) : A3($author$project$Constants$getRegelbedarf, model.jahr, gesamtEinkommen, model.kind.alter);
 	if (regelbedarf.$ === 'Nothing') {
-		return {abzufuehrendesKindergeld: 0, anspruchsberechtigt: $author$project$Types$Vater, anteilMutterGesamtbedarf: 0, anteilMutterOhneZusatzbedarf: 0, anteilVaterGesamtbedarf: 0, anteilVaterOhneZusatzbedarf: 0, ausgleichsanspruch: $elm$core$Maybe$Nothing, auszugleichenderBetrag: 0, baranteilMutter: 0, baranteilVater: 0, bereinigtesEinkommenMutter: bereinigtesEinkommenMutter, bereinigtesEinkommenVater: bereinigtesEinkommenVater, betreuungsanteil: 0, differenzAnteil: 0, einkommenMutter: einkommenMutter, einkommenVater: einkommenVater, gesamtAbzugMutter: 0, gesamtAbzugVater: 0, gesamtEinkommen: gesamtEinkommen, gesamtKindbedarf_mitGetrageneZusatzbedarf: 0, gesamtKindbedarf_ohneGetrageneZusatzbedarf: 0, haftungsanteilMutter: 0, haftungsanteilVater: 0, haftungsbetragMutter: 0, haftungsbetragMutterVorBegrenzung: 0, haftungsbetragVater: 0, haftungsbetragVaterVorBegrenzung: 0, nichtanspruchsberechtigt: $author$project$Types$Mutter, regelbedarf: $elm$core$Maybe$Nothing, verteilbarerBetragGesamt: 0, verteilbarerBetragMutter: 111, verteilbarerBetragVater: 111, weitereEinkuenfteMutter: weitereEinkuenfteMutter, weitereEinkuenfteVater: weitereEinkuenfteVater};
+		return {anspruchsberechtigt: $author$project$Types$Vater, anteilMutterGesamtbedarf: 0, anteilMutterOhneZusatzbedarf: 0, anteilVaterGesamtbedarf: 0, anteilVaterOhneZusatzbedarf: 0, ausgleichsanspruch: $elm$core$Maybe$Nothing, auszugleichenderBetrag: 0, baranteilMutter: 0, baranteilVater: 0, bereinigtesEinkommenMutter: bereinigtesEinkommenMutter, bereinigtesEinkommenVater: bereinigtesEinkommenVater, betreuungsanteil: 0, differenzAnteil: 0, einkommenMutter: einkommenMutter, einkommenVater: einkommenVater, empfaenger: $author$project$Types$Vater, gesamtAbzugMutter: 0, gesamtAbzugVater: 0, gesamtEinkommen: gesamtEinkommen, gesamtKindbedarf_mitGetrageneZusatzbedarf: 0, gesamtKindbedarf_ohneGetrageneZusatzbedarf: 0, haftungsanteilMutter: 0, haftungsanteilVater: 0, haftungsbetragMutter: 0, haftungsbetragMutterVorBegrenzung: 0, haftungsbetragVater: 0, haftungsbetragVaterVorBegrenzung: 0, nichtanspruchsberechtigt: $author$project$Types$Mutter, regelbedarf: $elm$core$Maybe$Nothing, verteilbarerBetragGesamt: 0, verteilbarerBetragMutter: 111, verteilbarerBetragVater: 111, weitereEinkuenfteMutter: weitereEinkuenfteMutter, weitereEinkuenfteVater: weitereEinkuenfteVater, zahlbetrag: 0, zahler: $author$project$Types$Mutter};
 	} else {
 		var rBedarf = regelbedarf.a;
 		var gesamtKindbedarf_ohneGetrageneZusatzbedarf = A6($author$project$Kind$calculateGesamtKindbedarf, rBedarf, model.kind.einkuenfte, _List_Nil, _List_Nil, kindergeld / 2, model.kind.alter);
@@ -7370,17 +7380,13 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 		var differenzAnteil = $elm$core$Basics$abs(anteil_mutter_nach_gezahltem_zusatzbedarf - anteil_vater_nach_gezahltem_zusatzbedarf);
 		var auszugleichender_betrag = differenzAnteil / 2;
 		var anspruchsberechtigt = (_Utils_cmp(anteil_vater_nach_gezahltem_zusatzbedarf, anteil_mutter_nach_gezahltem_zusatzbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-		var abzufuehrendesKindergeld = function () {
-			var _v1 = model.kindergeldEmpfaenger;
-			if (_v1.$ === 'Mutter') {
-				return betreuungsanteil + baranteilVater;
-			} else {
-				return betreuungsanteil + baranteilMutter;
-			}
-		}();
-		var ausgleichsanspruch = _Utils_eq(anspruchsberechtigt, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichender_betrag + abzufuehrendesKindergeld) : (auszugleichender_betrag - abzufuehrendesKindergeld)) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichender_betrag + abzufuehrendesKindergeld) : (auszugleichender_betrag - abzufuehrendesKindergeld));
+		var ausgleichsanspruch = $author$project$Calculation$aufCent(
+			(!_Utils_eq(anspruchsberechtigt, model.kindergeldEmpfaenger)) ? (auszugleichender_betrag + betreuungsanteil) : (auszugleichender_betrag - betreuungsanteil));
+		var nichtanspruchsberechtigt = $author$project$Calculation$anderer(anspruchsberechtigt);
+		var _v1 = (ausgleichsanspruch < 0) ? _Utils_Tuple2(anspruchsberechtigt, nichtanspruchsberechtigt) : _Utils_Tuple2(nichtanspruchsberechtigt, anspruchsberechtigt);
+		var zahler = _v1.a;
+		var empfaenger = _v1.b;
 		return {
-			abzufuehrendesKindergeld: abzufuehrendesKindergeld,
 			anspruchsberechtigt: anspruchsberechtigt,
 			anteilMutterGesamtbedarf: anteil_mutter_nach_gezahltem_zusatzbedarf,
 			anteilMutterOhneZusatzbedarf: anteil_mutter_ohne_zusatzbedarf,
@@ -7396,6 +7402,7 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 			differenzAnteil: differenzAnteil,
 			einkommenMutter: einkommenMutter,
 			einkommenVater: einkommenVater,
+			empfaenger: empfaenger,
 			gesamtAbzugMutter: gesamtAbzugsMutter,
 			gesamtAbzugVater: gesamtAbzugsVater,
 			gesamtEinkommen: gesamtEinkommen,
@@ -7407,13 +7414,16 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 			haftungsbetragMutterVorBegrenzung: haftungsbetragMutterVorBegrenzung,
 			haftungsbetragVater: anteil_vater_gesamtbedarf,
 			haftungsbetragVaterVorBegrenzung: haftungsbetragVaterVorBegrenzung,
-			nichtanspruchsberechtigt: _Utils_eq(anspruchsberechtigt, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater,
+			nichtanspruchsberechtigt: nichtanspruchsberechtigt,
 			regelbedarf: $elm$core$Maybe$Just(rBedarf),
 			verteilbarerBetragGesamt: verteilbarerBetragGesamt,
 			verteilbarerBetragMutter: verteilbarerBetragMutter,
 			verteilbarerBetragVater: verteilbarerBetragVater,
 			weitereEinkuenfteMutter: weitereEinkuenfteMutter,
-			weitereEinkuenfteVater: weitereEinkuenfteVater
+			weitereEinkuenfteVater: weitereEinkuenfteVater,
+			zahlbetrag: $elm$core$Basics$ceiling(
+				$elm$core$Basics$abs(ausgleichsanspruch)),
+			zahler: zahler
 		};
 	}
 };
@@ -7881,20 +7891,6 @@ var $author$project$ImportExport$encodeModeltoQRCode = function (model) {
 				$elm$json$Json$Encode$bool(model.customRegelbedarf))
 			]));
 	return A2($elm$json$Json$Encode$encode, 0, qrData);
-};
-var $author$project$Elternteil$getAkusativElternTitle = function (person) {
-	if (person.$ === 'Vater') {
-		return 'den Kindsvater';
-	} else {
-		return 'die Kindsmutter';
-	}
-};
-var $author$project$Elternteil$getDativElternTitle = function (person) {
-	if (person.$ === 'Vater') {
-		return 'dem Kindsvater';
-	} else {
-		return 'der Kindsmutter';
-	}
 };
 var $pablohirafuji$elm_qrcode$QRCode$Quartile = {$: 'Quartile'};
 var $pablohirafuji$elm_qrcode$QRCode$QRCode = function (a) {
@@ -15710,18 +15706,13 @@ var $author$project$ImportExport$encodeErgebnis = function (model) {
 						$author$project$Utils$Format$formatEuroRounded(verteilbarerBetrag)))
 				]));
 	};
-	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
 	var bedarfOhneZusatzbedarf = A2($elm$core$Basics$max, 0, regelbedarfValue - kindEinkuenfteSum);
-	var auszugleichenderBetragNachAnrechnung = differenzNachAnrechnung / 2;
 	var anteilVaterOhneZusatzbedarf = ergebnis.haftungsanteilVater * bedarfOhneZusatzbedarf;
 	var anteilMutterOhneZusatzbedarf = ergebnis.haftungsanteilMutter * bedarfOhneZusatzbedarf;
 	var differenzOhneZusatzbedarf = $elm$core$Basics$abs(anteilVaterOhneZusatzbedarf - anteilMutterOhneZusatzbedarf);
 	var auszugleichenderBetragOhneZusatzbedarf = differenzOhneZusatzbedarf / 2;
 	var anspruchsberechtigtOhneZusatzbedarf = (_Utils_cmp(anteilVaterOhneZusatzbedarf, anteilMutterOhneZusatzbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
 	var nichtAnspruchsberechtigtOhneZusatzbedarf = _Utils_eq(anspruchsberechtigtOhneZusatzbedarf, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var anspruchsberechtigtNachAnrechnung = (_Utils_cmp(ergebnis.anteilVaterGesamtbedarf, ergebnis.anteilMutterGesamtbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var ausgleichsanspruchNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich) : (auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich)) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichenderBetragNachAnrechnung + kindergeldBetreuungsanteilAusgleich) : (auszugleichenderBetragNachAnrechnung - kindergeldBetreuungsanteilAusgleich));
-	var nichtAnspruchsberechtigtNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
@@ -15927,19 +15918,19 @@ var $author$project$ImportExport$encodeErgebnis = function (model) {
 				_Utils_Tuple2(
 				'differenzNachAnrechnung',
 				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(differenzNachAnrechnung))),
+					$author$project$Utils$Format$formatEuroRounded(ergebnis.differenzAnteil))),
 				_Utils_Tuple2(
 				'auszugleichenderBetragNachAnrechnung',
 				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung))),
+					$author$project$Utils$Format$formatEuroRounded(ergebnis.auszugleichenderBetrag))),
 				_Utils_Tuple2(
 				'anspruchsberechtigtNachAnrechnung',
 				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(anspruchsberechtigtNachAnrechnung))),
+					$author$project$Utils$Format$personToString(ergebnis.anspruchsberechtigt))),
 				_Utils_Tuple2(
 				'nichtAnspruchsberechtigtNachAnrechnung',
 				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$personToString(nichtAnspruchsberechtigtNachAnrechnung))),
+					$author$project$Utils$Format$personToString(ergebnis.nichtanspruchsberechtigt))),
 				_Utils_Tuple2(
 				'haftungsbetragVaterInput',
 				$elm$json$Json$Encode$string(model.haftungsbetragVaterInput)),
@@ -15970,19 +15961,8 @@ var $author$project$ImportExport$encodeErgebnis = function (model) {
 				_Utils_Tuple2(
 				'ausgleichsanspruchNachAnrechnung',
 				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ausgleichsanspruchNachAnrechnung))),
-				_Utils_Tuple2(
-				'abzufuehrendesKindergeld',
-				$elm$json$Json$Encode$string(
-					$author$project$Utils$Format$formatEuroRounded(ergebnis.abzufuehrendesKindergeld))),
-				_Utils_Tuple2(
-				'abzVon',
-				$elm$json$Json$Encode$string(
-					$author$project$Elternteil$getDativElternTitle(ergebnis.anspruchsberechtigt))),
-				_Utils_Tuple2(
-				'abzAn',
-				$elm$json$Json$Encode$string(
-					$author$project$Elternteil$getAkusativElternTitle(ergebnis.nichtanspruchsberechtigt))),
+					$author$project$Utils$Format$formatEuroRounded(
+						A2($elm$core$Maybe$withDefault, 0, ergebnis.ausgleichsanspruch)))),
 				_Utils_Tuple2(
 				'auszugleichenderBetrag',
 				$elm$json$Json$Encode$string(
@@ -19282,6 +19262,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 	var zeigeHaftungsbetragHinweisVater = _Utils_cmp(
 		A2($elm$core$Maybe$withDefault, 0, model.haftungsbetragVaterSpiegel),
 		hoechstbetragVater) > 0;
+	var kindergeldWirdAddiert = _Utils_eq(ergebnis.anspruchsberechtigt, nichtKindergeldEmpfänger);
 	var renderPersonSection = F2(
 		function (title, person) {
 			var weitereEinkuenfte = function () {
@@ -19531,28 +19512,19 @@ var $author$project$View$Components$showErgebnis = function (model) {
 				selbstbehaltIstAngemessen(model.vater.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Vater) : $elm$core$Maybe$Nothing,
 				selbstbehaltIstAngemessen(model.mutter.selbstbehalt) ? $elm$core$Maybe$Just($author$project$Types$Mutter) : $elm$core$Maybe$Nothing
 			]));
-	var differenzNachAnrechnung = $elm$core$Basics$abs(ergebnis.anteilVaterGesamtbedarf - ergebnis.anteilMutterGesamtbedarf);
 	var deckelungOffen = (zeigeHaftungsbetragHinweisVater && _Utils_eq(model.haftungsbetragVaterUebernommen, $elm$core$Maybe$Nothing)) || (zeigeHaftungsbetragHinweisMutter && _Utils_eq(model.haftungsbetragMutterUebernommen, $elm$core$Maybe$Nothing));
 	var hinweisNoetig = ((ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf - ergebnis.verteilbarerBetragGesamt) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragVaterVorBegrenzung, ergebnis.haftungsbetragVater) > 0) || ((_Utils_cmp(ergebnis.haftungsbetragMutterVorBegrenzung, ergebnis.haftungsbetragMutter) > 0) || deckelungOffen));
 	var detailsOffen = hinweisNoetig || (!_Utils_eq(model.haftungsbetragQuelle, $elm$core$Maybe$Nothing));
 	var berechneterHaftungsbetragVater = ergebnis.haftungsanteilVater * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
 	var berechneterHaftungsbetragMutter = ergebnis.haftungsanteilMutter * ergebnis.gesamtKindbedarf_mitGetrageneZusatzbedarf;
-	var auszugleichenderBetragNachAnrechnung = differenzNachAnrechnung / 2;
+	var ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? '+' : '-';
+	var ausgleichsanspruchZwischenschritt = $author$project$Utils$Format$formatEuroRounded(ergebnis.auszugleichenderBetrag) + ('\u00A0€ ' + (ausgleichsanspruchRechenzeichen + (' ' + ($author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteil) + ('\u00A0€ = ' + ($author$project$Utils$Format$formatEuroRounded(
+		A2($elm$core$Maybe$withDefault, 0, ergebnis.ausgleichsanspruch)) + '\u00A0€'))))));
 	var anzurechnendeKindEinkuenfte = (model.kind.alter < 18) ? (kindEinkuenfteSum / 2) : kindEinkuenfteSum;
 	var zwischensummeVorKindergeld = A2(
 		$elm$core$Basics$max,
 		0,
 		(A2($elm$core$Maybe$withDefault, 0, ergebnis.regelbedarf) + zusatzbedarfGesamt) - anzurechnendeKindEinkuenfte);
-	var anspruchsberechtigtNachAnrechnung = (_Utils_cmp(ergebnis.anteilVaterGesamtbedarf, ergebnis.anteilMutterGesamtbedarf) > 0) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var ausgleichsanspruchNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Mutter) ? (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Vater) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4))) : (_Utils_eq(model.kindergeldEmpfaenger, $author$project$Types$Mutter) ? (auszugleichenderBetragNachAnrechnung + ($author$project$Constants$getKindergeld(model.jahr) / 4)) : (auszugleichenderBetragNachAnrechnung - ($author$project$Constants$getKindergeld(model.jahr) / 4)));
-	var zahlbetrag = (ausgleichsanspruchNachAnrechnung < 0) ? $elm$core$Basics$ceiling(
-		$elm$core$Basics$abs(ausgleichsanspruchNachAnrechnung)) : $elm$core$Basics$ceiling(ausgleichsanspruchNachAnrechnung);
-	var kindergeldWirdAddiert = _Utils_eq(anspruchsberechtigtNachAnrechnung, nichtKindergeldEmpfänger);
-	var ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? '+' : '-';
-	var ausgleichsanspruchZwischenschritt = $author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + ('\u00A0€ ' + (ausgleichsanspruchRechenzeichen + (' ' + ($author$project$Utils$Format$formatEuroRounded(kindergeldBetreuungsanteil) + ('\u00A0€ = ' + ($author$project$Utils$Format$formatEuroRounded(ausgleichsanspruchNachAnrechnung) + '\u00A0€'))))));
-	var nichtAnspruchsberechtigtNachAnrechnung = _Utils_eq(anspruchsberechtigtNachAnrechnung, $author$project$Types$Vater) ? $author$project$Types$Mutter : $author$project$Types$Vater;
-	var empfaenger = (ausgleichsanspruchNachAnrechnung < 0) ? nichtAnspruchsberechtigtNachAnrechnung : anspruchsberechtigtNachAnrechnung;
-	var zahler = (ausgleichsanspruchNachAnrechnung < 0) ? anspruchsberechtigtNachAnrechnung : nichtAnspruchsberechtigtNachAnrechnung;
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -19588,7 +19560,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]),
 						_List_fromArray(
 							[
-								A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', zahler),
+								A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', ergebnis.zahler),
 								A2(
 								$elm$html$Html$div,
 								_List_fromArray(
@@ -19637,7 +19609,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 										_List_fromArray(
 											[
 												$elm$html$Html$text(
-												$author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€')
+												$author$project$Utils$Format$formatEuroRounded(ergebnis.zahlbetrag) + '\u00A0€')
 											])),
 										A2(
 										$elm$html$Html$p,
@@ -19650,7 +19622,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												$elm$html$Html$text('Ausgleichszahlung pro Monat')
 											]))
 									])),
-								A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', empfaenger)
+								A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', ergebnis.empfaenger)
 							])),
 						A2(
 						$elm$html$Html$p,
@@ -19661,7 +19633,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$View$Components$nominativMitArtikel(zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(empfaenger) + (' ' + ($author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€ pro Monat.')))))
+								$author$project$View$Components$nominativMitArtikel(ergebnis.zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(ergebnis.empfaenger) + (' ' + ($author$project$Utils$Format$formatEuroRounded(ergebnis.zahlbetrag) + '\u00A0€ pro Monat.')))))
 							])),
 						A2(
 						$elm$html$Html$p,
@@ -20373,11 +20345,11 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												A2(
 												viewFazitZeile,
 												'Differenz',
-												$author$project$Utils$Format$formatEuroRounded(differenzNachAnrechnung) + '\u00A0€'),
+												$author$project$Utils$Format$formatEuroRounded(ergebnis.differenzAnteil) + '\u00A0€'),
 												A2(
 												viewFazitZeile,
-												'Auszugleichender Betrag (1/2) von ' + ($author$project$Utils$Format$personToString(nichtAnspruchsberechtigtNachAnrechnung) + (' zu leisten an ' + $author$project$Utils$Format$personToString(anspruchsberechtigtNachAnrechnung))),
-												$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + '\u00A0€')
+												'Auszugleichender Betrag (1/2) von ' + ($author$project$Utils$Format$personToString(ergebnis.nichtanspruchsberechtigt) + (' zu leisten an ' + $author$project$Utils$Format$personToString(ergebnis.anspruchsberechtigt))),
+												$author$project$Utils$Format$formatEuroRounded(ergebnis.auszugleichenderBetrag) + '\u00A0€')
 											]))
 									])),
 								A2(
@@ -20472,7 +20444,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 														A2(
 														row,
 														'Auszugleichender Betrag (1/2)',
-														$author$project$Utils$Format$formatEuroRounded(auszugleichenderBetragNachAnrechnung) + '\u00A0€'),
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.auszugleichenderBetrag) + '\u00A0€'),
 														A2(
 														row,
 														'Betreuungsanteil Kindergeld von ' + ($author$project$Utils$Format$personToString(model.kindergeldEmpfaenger) + (' an ' + $author$project$Utils$Format$personToString(nichtKindergeldEmpfänger))),
@@ -20507,7 +20479,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												_List_fromArray(
 													[
 														$elm$html$Html$text(
-														'Daher insgesamt von ' + ($author$project$Utils$Format$personToString(zahler) + (' an ' + ($author$project$Utils$Format$personToString(empfaenger) + ' zu leistende Ausgleichszahlung'))))
+														'Daher insgesamt von ' + ($author$project$Utils$Format$personToString(ergebnis.zahler) + (' an ' + ($author$project$Utils$Format$personToString(ergebnis.empfaenger) + ' zu leistende Ausgleichszahlung'))))
 													])),
 												A2(
 												$elm$html$Html$span,
@@ -20518,7 +20490,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 												_List_fromArray(
 													[
 														$elm$html$Html$text(
-														$author$project$Utils$Format$formatEuroRounded(zahlbetrag) + '\u00A0€')
+														$author$project$Utils$Format$formatEuroRounded(ergebnis.zahlbetrag) + '\u00A0€')
 													]))
 											]))
 									])),

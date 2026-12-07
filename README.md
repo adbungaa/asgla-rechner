@@ -74,15 +74,13 @@ Signaturen geändert haben. Angepasst wurde:
    `regelbedarf einkuenfte mehrbedarf sonderbedarf hälftigesKindergeld alter`.
    Erwartungswerte: 585,00 (statt 550,00), 437,50 (statt 375,00) und 0,00
    (Eingabe auf 300 € Einkünfte erhöht, damit die Deckelung greift).
-4. **Erwartungswerte der zehn Ausgleichs-Fälle** wurden durch die tatsächlichen
-   Ergebnisse der aktuellen Berechnung ersetzt (alte Werte waren aus einer
-   früheren Rechenversion nicht mehr erreichbar). Fall 1 ist zusätzlich von
-   Hand gegen den dokumentierten Rechenweg geprüft. Die vollständige
-   Alt/Neu-Tabelle steht als Kommentar über `suite` in `tests/Tests.elm`.
+4. **Erwartungswerte der zehn Ausgleichs-Fälle** wurden damals an eine
+   fehlerhafte Berechnung angeglichen (Baranteil doppelt, Issue #24). Seit der
+   Korrektur gelten wieder die ursprünglichen Werte. Details stehen im Kommentar
+   über `suite` in `tests/Tests.elm`.
 5. **Neu:** `pauschaleSuite` prüft, dass Elterngeld nicht in die
    5-%-Pauschale einfließt, aktive Zusatzeinkünfte dagegen schon.
 
 Die Erwartungswerte sind Regression-Baselines. Wer die Berechnung fachlich
-ändert, prüft die betroffenen Fälle und aktualisiert Tabelle und Kommentar
-gemeinsam.
+ändert, prüft die betroffenen Fälle und aktualisiert den Kommentar mit.
 
