@@ -54,7 +54,8 @@ elm-test tests/Tests.elm
 ```
 
 Getestet werden der Ausgleichsanspruch (zehn Fall-Szenarien), der Kindbedarf,
-die Zusatzbedarfs-Verrechnung und die 5-%-Pauschale.
+die Zusatzbedarfs-Verrechnung, die 5-%-Pauschale sowie mehrere Kinder
+(Mangelfall, Rangfolge, Verrechnung, Speichern und Laden).
 
 **Was am 29.11.2026 an den Tests geändert wurde**
 

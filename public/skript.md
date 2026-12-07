@@ -237,7 +237,11 @@ Das ergibt sich aus § [1612a Abs. 3](https://gesetze.co/DE/BGB/1612a) BGB: „D
 
 ### Es gibt im betroffenen Wechselmodell aber noch weitere Kinder!
 
-Für diesen Fall nehmen Sie die Berechnungen bitte jeweils einzeln vor. Die Mangelfall-Prüfung kann durch den Rechner aktuell noch nicht durchgeführt werden, sondern muss im Anschluss händisch durch Sie erfolgen.
+Fügen Sie im Reiter „Kind“ über „+ Kind hinzufügen“ weitere Kinder hinzu (höchstens sechs). Bedarf und Ausgleich werden für jedes Kind gesondert berechnet, je Kind auf volle Euro aufgerundet und anschließend miteinander verrechnet.
+
+Reicht der verteilbare Betrag eines Elternteils nicht für alle Kinder (Mangelfall), werden zuerst die minderjährigen und die privilegiert volljährigen Kinder bedient (§ [1609](https://gesetze.co/DE/BGB/1609) BGB). Gleichrangige Kinder werden im selben Verhältnis gekürzt: Verteilungsmasse geteilt durch die Summe der Einsätze, mal dem jeweiligen Einsatz. Übrige volljährige Kinder erhalten nur den Rest; ihnen gegenüber gilt der angemessene Selbstbehalt.
+
+Weitere Unterhaltsberechtigte außerhalb dieser Kinder sowie eine Herabstufung auf den Mindestunterhalt berücksichtigt der Rechner nicht.
 
 ### Ich habe eine Steuererstattung erhalten!
 
