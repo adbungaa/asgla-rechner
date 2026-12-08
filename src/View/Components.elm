@@ -1152,8 +1152,15 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
                             else
                                 []
                            )
-                        ++ [ row "Zwischensumme vor Abzug des hälftigen Kindergeldes" (euro zwischensummeVorKindergeld)
-                           , row "Abzug hälftiges Kindergeld" (euro (kindergeld / 2))
+                        ++ [ row "Zwischensumme vor Abzug des Kindergeldes" (euro zwischensummeVorKindergeld)
+                           , row
+                                (if kind.alter < 18 then
+                                    "Abzug hälftiges Kindergeld"
+
+                                 else
+                                    "Abzug volles Kindergeld (volljährig)"
+                                )
+                                (euro kindErgebnis.kindergeldAbzug)
                            , row "Gesamtbedarf" (euro kindErgebnis.gesamtbedarf)
                            ]
                     )
@@ -1223,7 +1230,7 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
 
               else
                 text ""
-            , viewZusatzbedarfLeistungen kindergeld kind kindErgebnis
+            , viewZusatzbedarfLeistungen kind kindErgebnis
             , div [ class "schritt-fazit" ]
                 [ viewFazitZeile "Differenz" (euro kindErgebnis.differenzAnteil)
                 , viewFazitZeile ("Auszugleichender Betrag (1/2) von " ++ personToString kindErgebnis.nichtanspruchsberechtigt ++ " zu leisten an " ++ personToString kindErgebnis.anspruchsberechtigt) (euro kindErgebnis.auszugleichenderBetrag)
@@ -1231,7 +1238,13 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
             ]
         , div [ class "schritt-abschnitt" ]
             [ viewSchrittKopf "4" "Kindergeldverrechnung"
-            , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
+            , if kind.alter >= 18 then
+                p []
+                    [ text ("Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. " ++ personToString kind.kindergeldEmpfaenger ++ " bezieht es und muss es dem Kind zukommen lassen. Ausgleichsanspruch: " ++ euro kindErgebnis.ausgleichsanspruch) ]
+
+              else
+                div []
+                    [ table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
                 [ thead [] [ tabellenKopf "Bezeichnung" "Betrag" ]
                 , tbody []
                     [ row "Kindergeld" (euro kindergeld)
@@ -1251,6 +1264,7 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
                     , row "Rechnung Ausgleichsanspruch" (euro kindErgebnis.auszugleichenderBetrag ++ " " ++ rechenzeichen ++ " " ++ euro kindErgebnis.betreuungsanteil ++ " = " ++ euro kindErgebnis.ausgleichsanspruch)
                     ]
                 ]
+                    ]
             , p [ class "mt-4 has-text-grey" ] [ text "Der Ausgleichsanspruch ist auf volle Euro aufzurunden." ]
             , viewGesamtergebnis
                 ((if mehrere then
@@ -1457,9 +1471,16 @@ viewHHinweisAnteilEltern model nr kind elterenteil einkommen =
         ]
 
 
-viewZusatzbedarfLeistungen : Float -> Kind -> KindErgebnis -> Html Msg
-viewZusatzbedarfLeistungen kindergeld kind ergebnis =
+viewZusatzbedarfLeistungen : Kind -> KindErgebnis -> Html Msg
+viewZusatzbedarfLeistungen kind ergebnis =
     let
+        anrechnungText =
+            if kind.alter < 18 then
+                "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: "
+
+            else
+                "Volljährig: keine Kindergeldanrechnung bei den Eltern"
+
         zusatzbedarfItems =
             List.map (\item -> ( "Mehrbedarf", item )) kind.mehrbedarf
                 ++ List.map (\item -> ( "Sonderbedarf", item )) kind.sonderbedarf
@@ -1483,7 +1504,7 @@ viewZusatzbedarfLeistungen kindergeld kind ergebnis =
 
         anrechnung person =
             if kind.kindergeldEmpfaenger == person then
-                kindergeld / 2
+                ergebnis.kindergeldAnrechnung
 
             else
                 0
@@ -1541,8 +1562,8 @@ viewZusatzbedarfLeistungen kindergeld kind ergebnis =
                         ]
                     ]
                 , tr []
-                    [ td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
-                    , td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
+                    [ td [] [ text anrechnungText ]
+                    , td [] [ text anrechnungText ]
                     ]
                 , tr []
                     [ td [] [ text (rechnung ergebnis.haftungsbetragVater paidByVater Vater ergebnis.anteilVaterGesamtbedarf) ]

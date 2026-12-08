@@ -6668,14 +6668,19 @@ var $author$project$Calculation$calculateBereitsGezahlterZusatzbedarf = F4(
 var $author$project$Calculation$istNachrangig = function (kind) {
 	return (kind.alter >= 18) && (!((kind.alter <= 20) && kind.privilegiert));
 };
+var $author$project$Calculation$kindergeldAbzug = F2(
+	function (kindergeld, kind) {
+		return (kind.alter < 18) ? (kindergeld / 2) : kindergeld;
+	});
 var $author$project$Calculation$ausgleichFuerKind = F6(
 	function (kindergeld, anteilVater, anteilMutter, b, haftungsbetragVater, haftungsbetragMutter) {
 		var kind = b.kind;
+		var elternKindergeld = (kind.alter < 18) ? kindergeld : 0;
 		var nachAnrechnung = F2(
 			function (person, haftungsbetrag) {
-				return (haftungsbetrag - A4($author$project$Calculation$calculateBereitsGezahlterZusatzbedarf, person, kind.mehrbedarf, kind.sonderbedarf, kind.erbrachteLeistungen)) + (_Utils_eq(kind.kindergeldEmpfaenger, person) ? (kindergeld / 2) : 0);
+				return (haftungsbetrag - A4($author$project$Calculation$calculateBereitsGezahlterZusatzbedarf, person, kind.mehrbedarf, kind.sonderbedarf, kind.erbrachteLeistungen)) + (_Utils_eq(kind.kindergeldEmpfaenger, person) ? (elternKindergeld / 2) : 0);
 			});
-		var betreuungsanteil = kindergeld / 4;
+		var betreuungsanteil = elternKindergeld / 4;
 		var anteilVaterNach = A2(nachAnrechnung, $author$project$Types$Vater, haftungsbetragVater);
 		var anteilMutterNach = A2(nachAnrechnung, $author$project$Types$Mutter, haftungsbetragMutter);
 		var differenzAnteil = $elm$core$Basics$abs(anteilMutterNach - anteilVaterNach);
@@ -6690,8 +6695,8 @@ var $author$project$Calculation$ausgleichFuerKind = F6(
 			anteilVaterGesamtbedarf: anteilVaterNach,
 			ausgleichsanspruch: ausgleichsanspruch,
 			auszugleichenderBetrag: auszugleichenderBetrag,
-			baranteilMutter: (kindergeld / 2) * anteilMutter,
-			baranteilVater: (kindergeld / 2) * anteilVater,
+			baranteilMutter: (elternKindergeld / 2) * anteilMutter,
+			baranteilVater: (elternKindergeld / 2) * anteilVater,
 			betreuungsanteil: betreuungsanteil,
 			differenzAnteil: differenzAnteil,
 			empfaenger: $author$project$Calculation$anderer(zahler),
@@ -6700,6 +6705,8 @@ var $author$project$Calculation$ausgleichFuerKind = F6(
 			haftungsbetragMutterVorBegrenzung: b.einsatzMutter,
 			haftungsbetragVater: haftungsbetragVater,
 			haftungsbetragVaterVorBegrenzung: b.einsatzVater,
+			kindergeldAbzug: A2($author$project$Calculation$kindergeldAbzug, kindergeld, kind),
+			kindergeldAnrechnung: elternKindergeld / 2,
 			nachrangig: $author$project$Calculation$istNachrangig(kind),
 			nichtanspruchsberechtigt: $author$project$Calculation$anderer(anspruchsberechtigt),
 			regelbedarf: b.regelbedarf,
@@ -6721,7 +6728,7 @@ var $author$project$Elternteil$calculateEinkommen = function (elternteil) {
 	return haupttaetigkeit + weitereEinkuenfte;
 };
 var $author$project$Kind$calculateGesamtKindbedarf = F6(
-	function (regelbedarf, einkuenfte, mehrbedarf, sonderbedarf, haelftigesKindergeld, alter) {
+	function (regelbedarf, einkuenfte, mehrbedarf, sonderbedarf, kindergeldAbzug, alter) {
 		var zusatzbedarfGes = $elm$core$List$sum(
 			A2(
 				$elm$core$List$map,
@@ -6760,7 +6767,7 @@ var $author$project$Kind$calculateGesamtKindbedarf = F6(
 						$author$project$Utils$Format$formatInputToFloat(item.kosten));
 				},
 				einkuenfte));
-		return A2($elm$core$Basics$max, 0, ((regelbedarf + zusatzbedarfGes) - einkuenfteGes) - haelftigesKindergeld);
+		return A2($elm$core$Basics$max, 0, ((regelbedarf + zusatzbedarfGes) - einkuenfteGes) - kindergeldAbzug);
 	});
 var $author$project$Calculation$selbstbehaltVon = F2(
 	function (person, model) {
@@ -7514,7 +7521,14 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 		var gesamtbedarf = function () {
 			if (regelbedarf.$ === 'Just') {
 				var betrag = regelbedarf.a;
-				return A6($author$project$Kind$calculateGesamtKindbedarf, betrag, kind.einkuenfte, kind.mehrbedarf, kind.sonderbedarf, kindergeld / 2, kind.alter);
+				return A6(
+					$author$project$Kind$calculateGesamtKindbedarf,
+					betrag,
+					kind.einkuenfte,
+					kind.mehrbedarf,
+					kind.sonderbedarf,
+					A2($author$project$Calculation$kindergeldAbzug, kindergeld, kind),
+					kind.alter);
 			} else {
 				return 0;
 			}
@@ -8202,8 +8216,14 @@ var $author$project$ImportExport$encodeKindErgebnis = F3(
 					'kindergeld',
 					$elm$json$Json$Encode$int(kindergeld)),
 					_Utils_Tuple2(
-					'haelftigesKindergeld',
-					euro(kindergeld / 2)),
+					'volljaehrig',
+					$elm$json$Json$Encode$bool(kind.alter >= 18)),
+					_Utils_Tuple2(
+					'kindergeldAbzug',
+					euro(ergebnis.kindergeldAbzug)),
+					_Utils_Tuple2(
+					'kindergeldAnrechnung',
+					euro(ergebnis.kindergeldAnrechnung)),
 					_Utils_Tuple2(
 					'kindergeldEmpfaenger',
 					person(kind.kindergeldEmpfaenger)),
@@ -19133,8 +19153,8 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F5(
 	});
 var $elm$html$Html$li = _VirtualDom_node('li');
 var $elm$html$Html$ul = _VirtualDom_node('ul');
-var $author$project$View$Components$viewZusatzbedarfLeistungen = F3(
-	function (kindergeld, kind, ergebnis) {
+var $author$project$View$Components$viewZusatzbedarfLeistungen = F2(
+	function (kind, ergebnis) {
 		var zusatzbedarfItems = _Utils_ap(
 			A2(
 				$elm$core$List$map,
@@ -19224,8 +19244,9 @@ var $author$project$View$Components$viewZusatzbedarfLeistungen = F3(
 			paidBy($author$project$Types$Mutter));
 		var paidByVater = sumItems(
 			paidBy($author$project$Types$Vater));
+		var anrechnungText = (kind.alter < 18) ? 'Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ' : 'Volljährig: keine Kindergeldanrechnung bei den Eltern';
 		var anrechnung = function (person) {
-			return _Utils_eq(kind.kindergeldEmpfaenger, person) ? (kindergeld / 2) : 0;
+			return _Utils_eq(kind.kindergeldEmpfaenger, person) ? ergebnis.kindergeldAnrechnung : 0;
 		};
 		var rechnung = F4(
 			function (haftungsbetrag, bezahlt, person, ergebnisWert) {
@@ -19361,14 +19382,14 @@ var $author$project$View$Components$viewZusatzbedarfLeistungen = F3(
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
+													$elm$html$Html$text(anrechnungText)
 												])),
 											A2(
 											$elm$html$Html$td,
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
+													$elm$html$Html$text(anrechnungText)
 												]))
 										])),
 									A2(
@@ -19634,12 +19655,12 @@ var $author$project$View$Components$viewKindRechenweg = F4(
 														[
 															A2(
 															$author$project$View$Components$row,
-															'Zwischensumme vor Abzug des hälftigen Kindergeldes',
+															'Zwischensumme vor Abzug des Kindergeldes',
 															$author$project$View$Components$euro(zwischensummeVorKindergeld)),
 															A2(
 															$author$project$View$Components$row,
-															'Abzug hälftiges Kindergeld',
-															$author$project$View$Components$euro(kindergeld / 2)),
+															(kind.alter < 18) ? 'Abzug hälftiges Kindergeld' : 'Abzug volles Kindergeld (volljährig)',
+															$author$project$View$Components$euro(kindErgebnis.kindergeldAbzug)),
 															A2(
 															$author$project$View$Components$row,
 															'Gesamtbedarf',
@@ -19824,7 +19845,7 @@ var $author$project$View$Components$viewKindRechenweg = F4(
 									A3(vorschlag, hinweise.deckelVater, hinweise.hoechstbetragVater, kindErgebnis.haftungsbetragVater),
 									A3(vorschlag, hinweise.deckelMutter, hinweise.hoechstbetragMutter, kindErgebnis.haftungsbetragMutter))
 								])) : $elm$html$Html$text(''),
-							A3($author$project$View$Components$viewZusatzbedarfLeistungen, kindergeld, kind, kindErgebnis),
+							A2($author$project$View$Components$viewZusatzbedarfLeistungen, kind, kindErgebnis),
 							A2(
 							$elm$html$Html$div,
 							_List_fromArray(
@@ -19852,97 +19873,110 @@ var $author$project$View$Components$viewKindRechenweg = F4(
 					_List_fromArray(
 						[
 							A2($author$project$View$Components$viewSchrittKopf, '4', 'Kindergeldverrechnung'),
-							A2(
-							$elm$html$Html$table,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
-								]),
-							_List_fromArray(
-								[
-									A2(
-									$elm$html$Html$thead,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2($author$project$View$Components$tabellenKopf, 'Bezeichnung', 'Betrag')
-										])),
-									A2(
-									$elm$html$Html$tbody,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$author$project$View$Components$row,
-											'Kindergeld',
-											$author$project$View$Components$euro(kindergeld)),
-											A2(
-											$author$project$View$Components$row,
-											'Kindergeldempfänger',
-											$author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger)),
-											A2(
-											$author$project$View$Components$row,
-											'Betreuungsanteil Mutter',
-											$author$project$View$Components$euro(kindErgebnis.betreuungsanteil)),
-											A2(
-											$author$project$View$Components$row,
-											'Baranteil Mutter',
-											$author$project$View$Components$euro(kindErgebnis.baranteilMutter)),
-											A2(
-											$author$project$View$Components$row,
-											'Betreuungsanteil Vater',
-											$author$project$View$Components$euro(kindErgebnis.betreuungsanteil)),
-											A2(
-											$author$project$View$Components$row,
-											'Baranteil Vater',
-											$author$project$View$Components$euro(kindErgebnis.baranteilVater))
-										]))
-								])),
-							A2(
+							(kind.alter >= 18) ? A2(
 							$elm$html$Html$p,
+							_List_Nil,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('mt-4')
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. Verbleibend ist allein die Verrechnung des '),
-									A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Betreuungsanteils'),
 									$elm$html$Html$text(
-									' in Höhe von ' + ($author$project$View$Components$euro(kindErgebnis.betreuungsanteil) + (' von ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' an ' + ($author$project$Utils$Format$personToString(nichtKindergeldEmpfänger) + ': '))))))
-								])),
-							A2(
-							$elm$html$Html$table,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth mt-4')
-								]),
+									'Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' bezieht es und muss es dem Kind zukommen lassen. Ausgleichsanspruch: ' + $author$project$View$Components$euro(kindErgebnis.ausgleichsanspruch))))
+								])) : A2(
+							$elm$html$Html$div,
+							_List_Nil,
 							_List_fromArray(
 								[
 									A2(
-									$elm$html$Html$thead,
-									_List_Nil,
+									$elm$html$Html$table,
 									_List_fromArray(
 										[
-											A2($author$project$View$Components$tabellenKopf, 'Zwischenschritt', 'Betrag')
+											$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$thead,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2($author$project$View$Components$tabellenKopf, 'Bezeichnung', 'Betrag')
+												])),
+											A2(
+											$elm$html$Html$tbody,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2(
+													$author$project$View$Components$row,
+													'Kindergeld',
+													$author$project$View$Components$euro(kindergeld)),
+													A2(
+													$author$project$View$Components$row,
+													'Kindergeldempfänger',
+													$author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger)),
+													A2(
+													$author$project$View$Components$row,
+													'Betreuungsanteil Mutter',
+													$author$project$View$Components$euro(kindErgebnis.betreuungsanteil)),
+													A2(
+													$author$project$View$Components$row,
+													'Baranteil Mutter',
+													$author$project$View$Components$euro(kindErgebnis.baranteilMutter)),
+													A2(
+													$author$project$View$Components$row,
+													'Betreuungsanteil Vater',
+													$author$project$View$Components$euro(kindErgebnis.betreuungsanteil)),
+													A2(
+													$author$project$View$Components$row,
+													'Baranteil Vater',
+													$author$project$View$Components$euro(kindErgebnis.baranteilVater))
+												]))
 										])),
 									A2(
-									$elm$html$Html$tbody,
-									_List_Nil,
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('mt-4')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. Verbleibend ist allein die Verrechnung des '),
+											A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Betreuungsanteils'),
+											$elm$html$Html$text(
+											' in Höhe von ' + ($author$project$View$Components$euro(kindErgebnis.betreuungsanteil) + (' von ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' an ' + ($author$project$Utils$Format$personToString(nichtKindergeldEmpfänger) + ': '))))))
+										])),
+									A2(
+									$elm$html$Html$table,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth mt-4')
+										]),
 									_List_fromArray(
 										[
 											A2(
-											$author$project$View$Components$row,
-											'Auszugleichender Betrag (1/2)',
-											$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag)),
+											$elm$html$Html$thead,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2($author$project$View$Components$tabellenKopf, 'Zwischenschritt', 'Betrag')
+												])),
 											A2(
-											$author$project$View$Components$row,
-											'Betreuungsanteil Kindergeld von ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' an ' + $author$project$Utils$Format$personToString(nichtKindergeldEmpfänger))),
-											rechenzeichen + (' ' + $author$project$View$Components$euro(kindErgebnis.betreuungsanteil))),
-											A2(
-											$author$project$View$Components$row,
-											'Rechnung Ausgleichsanspruch',
-											$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag) + (' ' + (rechenzeichen + (' ' + ($author$project$View$Components$euro(kindErgebnis.betreuungsanteil) + (' = ' + $author$project$View$Components$euro(kindErgebnis.ausgleichsanspruch)))))))
+											$elm$html$Html$tbody,
+											_List_Nil,
+											_List_fromArray(
+												[
+													A2(
+													$author$project$View$Components$row,
+													'Auszugleichender Betrag (1/2)',
+													$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag)),
+													A2(
+													$author$project$View$Components$row,
+													'Betreuungsanteil Kindergeld von ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' an ' + $author$project$Utils$Format$personToString(nichtKindergeldEmpfänger))),
+													rechenzeichen + (' ' + $author$project$View$Components$euro(kindErgebnis.betreuungsanteil))),
+													A2(
+													$author$project$View$Components$row,
+													'Rechnung Ausgleichsanspruch',
+													$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag) + (' ' + (rechenzeichen + (' ' + ($author$project$View$Components$euro(kindErgebnis.betreuungsanteil) + (' = ' + $author$project$View$Components$euro(kindErgebnis.ausgleichsanspruch)))))))
+												]))
 										]))
 								])),
 							A2(

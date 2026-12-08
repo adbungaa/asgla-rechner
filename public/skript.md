@@ -90,6 +90,8 @@ Das Maß des Unterhalts richtet sich nach § [1610](https://gesetze.co/DE/BGB/16
 
 Der Barbedarf wird gem. § [1612b Abs. 1](https://gesetze.co/DE/BGB/1612b) BGB um die Hälfte des Kindergeldes gemindert. Diese Anrechnung des hälftigen Kindergeldes gilt auch im Wechselmodell (BGH v. 11.01.2017 – [XII ZB 565/15](https://www.dejure.org/dienste/vernetzung/rechtsprechung?Text=XII%20ZB%20565%2F15), Rn. 47).
 
+Bei volljährigen Kindern wird dagegen das volle Kindergeld auf den Bedarf angerechnet (§ [1612b Abs. 1](https://gesetze.co/DE/BGB/1612b) Satz 1 Nr. 2 BGB). Einen Betreuungsanteil gibt es dann nicht, und das Kindergeld wird nicht zwischen den Eltern verrechnet.
+
 ### Regelbedarf (/Grundbedarf)
 
 Der Regelbedarf ist aus der Düsseldorfer Tabelle zu entnehmen, was durch den ASGLA-Rechner automatisch erfolgt. Maßgeblich für die Einkommensgruppe ist die Gesamtsumme der bereinigten Einkommen beider Eltern. Liegt der Haftungsanteil von einem der Elternteile bei 0 % (unter Ansatz des notwendigen Selbstbehalts) ist hingegen nur das Einkommen des anderen Elternteils für die Höhe des Regelbedarfs maßgeblich (OLG Karlsruhe v. 30.04.2025 – [5 UF 49/23](https://www.dejure.org/dienste/vernetzung/rechtsprechung?Text=5%20UF%2049%2F23), Rz. 30).

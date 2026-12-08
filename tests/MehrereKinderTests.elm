@@ -162,6 +162,12 @@ suite =
                                     ()
                            )
             ]
+        , test "bei Volljährigen deckt das volle Kindergeld den Bedarf und wird nicht zwischen den Eltern verrechnet" <|
+            \_ ->
+                (calculateAusgleichsanspruch (modell "2600" "2300" [ kindMitAlter 8, kindMitAlter 14, kindMitAlter 19 ])).kinder
+                    |> List.drop 2
+                    |> List.map (\k -> ( formatEuroRounded k.kindergeldAbzug, k.haftungsbetragVater + k.haftungsbetragMutter, k.zahlbetrag ))
+                    |> Expect.equal [ ( "259,00", 0, 0 ) ]
         , describe "Speichern und Laden"
             [ test "eine alte Datei mit einem Kind wird weiter gelesen" <|
                 \_ ->

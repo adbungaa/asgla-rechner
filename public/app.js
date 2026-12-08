@@ -916,7 +916,7 @@ app.ports.generatePdf.subscribe(async (data) => {
     }
 
     kindRows.push(
-        ["Abzug hälftiges Kindergeld", `${data.haelftigesKindergeld || 0} €`],
+        [data.volljaehrig ? "Abzug volles Kindergeld" : "Abzug hälftiges Kindergeld", `${data.kindergeldAbzug || 0} €`],
         ["Gesamtbedarf", `${data.gesamtbedarf_mitGetrageneZusatzbedarf || 0} €`]
     );
 
@@ -924,15 +924,20 @@ app.ports.generatePdf.subscribe(async (data) => {
     const kindergeldRows = [
         ["Kindergeld", `${data.kindergeld || 0} €`],
         ["Kindergeld Empfänger", data.kindergeldEmpfaenger || ""],
-        ["Betreuungsanteil Mutter", `${data.betreuungsanteil || 0} €`],
-        ["Baranteil Mutter", `${data.baranteilMutter || 0} €`],
-        ["Betreuungsanteil Vater", `${data.betreuungsanteil || 0} €`],
-        ["Baranteil Vater", `${data.baranteilVater || 0} €`]
+        ...(data.volljaehrig ? [] : [
+            ["Betreuungsanteil Mutter", `${data.betreuungsanteil || 0} €`],
+            ["Baranteil Mutter", `${data.baranteilMutter || 0} €`],
+            ["Betreuungsanteil Vater", `${data.betreuungsanteil || 0} €`],
+            ["Baranteil Vater", `${data.baranteilVater || 0} €`]
+        ])
     ];
 
 
     const nichtKindergeldEmpfaenger = data.kindergeldEmpfaenger === "Vater" ? "Mutter" : "Vater";
-    const kindergeldVerrechnungText = "Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. "
+    const kindergeldVerrechnungText = data.volljaehrig
+        ? "Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. "
+            + `${data.kindergeldEmpfaenger || ""} bezieht es und muss es dem Kind zukommen lassen.`
+        : "Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. "
         + "Verbleibend ist allein die Verrechnung des Betreuungsanteils in Höhe von "
         + `${data.kindergeldBetreuungsanteilAusgleich || "0,00"}€ von ${data.kindergeldEmpfaenger || ""} an ${nichtKindergeldEmpfaenger}:`;
 
@@ -1150,22 +1155,25 @@ app.ports.generatePdf.subscribe(async (data) => {
     const paidByMutterItems = paidItemsBy("Mutter");
     const paidByVater = sumPaidItems(paidByVaterItems);
     const paidByMutter = sumPaidItems(paidByMutterItems);
-    const abzugVater = data.kindergeldEmpfaenger === "Vater" ? parseEuro(data.haelftigesKindergeld) : 0;
-    const abzugMutter = data.kindergeldEmpfaenger === "Mutter" ? parseEuro(data.haelftigesKindergeld) : 0;
+    const abzugVater = data.kindergeldEmpfaenger === "Vater" ? parseEuro(data.kindergeldAnrechnung) : 0;
+    const abzugMutter = data.kindergeldEmpfaenger === "Mutter" ? parseEuro(data.kindergeldAnrechnung) : 0;
+    const anrechnungText = data.volljaehrig
+        ? "Volljährig: keine Kindergeldanrechnung"
+        : "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger:";
 
     drawZusatzbedarfLeistungenTable(
         "Bereits getragene Zusatzbedarfe und erbrachte Leistungen",
         [
             renderPaidItems(paidByVaterItems),
             `Summe: ${formatEuroNumber(paidByVater)} €`,
-            "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger:",
+            anrechnungText,
             `${data.haftungsbetragVater || "0,00"} - ${formatEuroNumber(paidByVater)} + ${formatEuroNumber(abzugVater)} = ${data.anteilVaterGesamtbedarf || "0,00"} €`,
             `Haftungsbetrag nach Anrechnung Vater: ${data.anteilVaterGesamtbedarf || "0,00"} €`,
         ],
         [
             renderPaidItems(paidByMutterItems),
             `Summe: ${formatEuroNumber(paidByMutter)} €`,
-            "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger:",
+            anrechnungText,
             `${data.haftungsbetragMutter || "0,00"} - ${formatEuroNumber(paidByMutter)} + ${formatEuroNumber(abzugMutter)} = ${data.anteilMutterGesamtbedarf || "0,00"} €`,
             `Haftungsbetrag nach Anrechnung Mutter: ${data.anteilMutterGesamtbedarf || "0,00"} €`,
         ]
@@ -1224,7 +1232,9 @@ app.ports.generatePdf.subscribe(async (data) => {
     y -= 20;
     const kindergeldWirdAddiert = data.anspruchsberechtigtNachAnrechnung === nichtKindergeldEmpfaenger;
     const ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? "+" : "-";
-    const zwischenschritteRows = [
+    const zwischenschritteRows = data.volljaehrig ? [
+        ["Ausgleichsanspruch", `${data.ausgleichsanspruchNachAnrechnung || "0,00"} €`],
+    ] : [
         ["Auszugleichender Betrag (1/2)", `${data.auszugleichenderBetragNachAnrechnung || "0,00"} €`],
         [
             `Betreuungsanteil Kindergeld von ${data.kindergeldEmpfaenger || ""} an ${nichtKindergeldEmpfaenger}`,

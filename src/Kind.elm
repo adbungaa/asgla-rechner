@@ -10,7 +10,7 @@ import Utils.Format exposing (formatInputToFloat)
 
 
 calculateGesamtKindbedarf : Float -> List StringFieldType -> List ZusatzbedarfTyp -> List ZusatzbedarfTyp -> Float -> Int -> Float
-calculateGesamtKindbedarf regelbedarf einkuenfte mehrbedarf sonderbedarf haelftigesKindergeld alter =
+calculateGesamtKindbedarf regelbedarf einkuenfte mehrbedarf sonderbedarf kindergeldAbzug alter =
     let
         zusatzbedarfGes =
             List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) mehrbedarf) + List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) sonderbedarf)
@@ -22,7 +22,7 @@ calculateGesamtKindbedarf regelbedarf einkuenfte mehrbedarf sonderbedarf haelfti
             else
                 List.sum (List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0) einkuenfte)
     in
-    max 0 (regelbedarf + zusatzbedarfGes - einkuenfteGes - haelftigesKindergeld)
+    max 0 (regelbedarf + zusatzbedarfGes - einkuenfteGes - kindergeldAbzug)
 
 
 

@@ -123,6 +123,8 @@ type alias KindErgebnis =
     , gesamtbedarf : Float
     , nachrangig : Bool
     , betreuungsanteil : Float
+    , kindergeldAbzug : Float
+    , kindergeldAnrechnung : Float
     , baranteilVater : Float
     , baranteilMutter : Float
     , haftungsbetragVaterVorBegrenzung : Float

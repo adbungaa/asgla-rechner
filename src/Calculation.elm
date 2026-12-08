@@ -216,7 +216,7 @@ calculateAusgleichsanspruch model =
                 gesamtbedarf =
                     case regelbedarf of
                         Just betrag ->
-                            calculateGesamtKindbedarf betrag kind.einkuenfte kind.mehrbedarf kind.sonderbedarf (kindergeld / 2) kind.alter
+                            calculateGesamtKindbedarf betrag kind.einkuenfte kind.mehrbedarf kind.sonderbedarf (kindergeldAbzug kindergeld kind) kind.alter
 
                         Nothing ->
                             0
@@ -292,6 +292,17 @@ calculateAusgleichsanspruch model =
     }
 
 
+{-| § 1612b Abs. 1 BGB: Bei Minderjährigen deckt das halbe, bei Volljährigen das volle Kindergeld den Bedarf.
+-}
+kindergeldAbzug : Float -> Kind -> Float
+kindergeldAbzug kindergeld kind =
+    if kind.alter < 18 then
+        kindergeld / 2
+
+    else
+        kindergeld
+
+
 ausgleichFuerKind :
     Float
     -> Float
@@ -306,14 +317,23 @@ ausgleichFuerKind kindergeld anteilVater anteilMutter b haftungsbetragVater haft
             b.kind
 
         -- Verteilung des Betreuungsanteils (gleichmäßig) und des Baranteils (nach Haftungsanteil)
+        -- Nur bei Minderjährigen wird Kindergeld zwischen den Eltern verrechnet. Volljährige
+        -- haben keinen Betreuungsanteil, ihr Kindergeld deckt allein ihren eigenen Bedarf.
+        elternKindergeld =
+            if kind.alter < 18 then
+                kindergeld
+
+            else
+                0
+
         betreuungsanteil =
-            kindergeld / 4
+            elternKindergeld / 4
 
         nachAnrechnung person haftungsbetrag =
             haftungsbetrag
                 - calculateBereitsGezahlterZusatzbedarf person kind.mehrbedarf kind.sonderbedarf kind.erbrachteLeistungen
                 + (if kind.kindergeldEmpfaenger == person then
-                    kindergeld / 2
+                    elternKindergeld / 2
 
                    else
                     0
@@ -366,8 +386,10 @@ ausgleichFuerKind kindergeld anteilVater anteilMutter b haftungsbetragVater haft
     , gesamtbedarf = b.gesamtbedarf
     , nachrangig = istNachrangig kind
     , betreuungsanteil = betreuungsanteil
-    , baranteilVater = kindergeld / 2 * anteilVater
-    , baranteilMutter = kindergeld / 2 * anteilMutter
+    , kindergeldAbzug = kindergeldAbzug kindergeld kind
+    , kindergeldAnrechnung = elternKindergeld / 2
+    , baranteilVater = elternKindergeld / 2 * anteilVater
+    , baranteilMutter = elternKindergeld / 2 * anteilMutter
     , haftungsbetragVaterVorBegrenzung = b.einsatzVater
     , haftungsbetragMutterVorBegrenzung = b.einsatzMutter
     , haftungsbetragVater = haftungsbetragVater
