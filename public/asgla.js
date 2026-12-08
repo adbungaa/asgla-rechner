@@ -6106,16 +6106,7 @@ var $author$project$Main$aktualisiereKind = function (kind) {
 		});
 };
 var $author$project$Elternteil$aktiveEinkunftsarten = _List_fromArray(
-	['Nebentätigkeit', 'Überstundenvergütungen', 'Selbstständige Tätigkeit', 'Fiktives Einkommen']);
-var $elm$core$List$head = function (list) {
-	if (list.b) {
-		var x = list.a;
-		var xs = list.b;
-		return $elm$core$Maybe$Just(x);
-	} else {
-		return $elm$core$Maybe$Nothing;
-	}
-};
+	['Nebentätigkeit', 'Überstundenvergütungen', 'Fiktives Einkommen']);
 var $elm$core$Maybe$map = F2(
 	function (f, maybe) {
 		if (maybe.$ === 'Just') {
@@ -6126,9 +6117,6 @@ var $elm$core$Maybe$map = F2(
 			return $elm$core$Maybe$Nothing;
 		}
 	});
-var $elm$core$Basics$negate = function (n) {
-	return -n;
-};
 var $elm$core$String$replace = F3(
 	function (before, after, string) {
 		return A2(
@@ -6138,6 +6126,19 @@ var $elm$core$String$replace = F3(
 	});
 var $elm$core$Basics$round = _Basics_round;
 var $elm$core$String$toFloat = _String_toFloat;
+var $author$project$Utils$Format$formatInputToFloat = function (input) {
+	var cleaned = $elm$core$String$trim(input);
+	return A2($elm$core$String$contains, '.', cleaned) ? $elm$core$Maybe$Nothing : A2(
+		$elm$core$Maybe$map,
+		function (euros) {
+			return $elm$core$Basics$round(euros * 100) / 100;
+		},
+		$elm$core$String$toFloat(
+			A3($elm$core$String$replace, ',', '.', cleaned)));
+};
+var $elm$core$List$sum = function (numbers) {
+	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
+};
 var $elm$core$Maybe$withDefault = F2(
 	function (_default, maybe) {
 		if (maybe.$ === 'Just') {
@@ -6147,50 +6148,6 @@ var $elm$core$Maybe$withDefault = F2(
 			return _default;
 		}
 	});
-var $author$project$Utils$Format$formatInputToFloat = function (input) {
-	var cleaned = $elm$core$String$trim(input);
-	var commaCount = $elm$core$List$length(
-		A2($elm$core$String$indexes, ',', cleaned));
-	var dotCount = $elm$core$List$length(
-		A2($elm$core$String$indexes, '.', cleaned));
-	var totalSeparators = dotCount + commaCount;
-	var normalized = function () {
-		if (!totalSeparators) {
-			return cleaned;
-		} else {
-			if (totalSeparators === 1) {
-				return A3($elm$core$String$replace, ',', '.', cleaned);
-			} else {
-				var lastDotIndex = A2(
-					$elm$core$Maybe$withDefault,
-					-1,
-					$elm$core$List$head(
-						$elm$core$List$reverse(
-							A2($elm$core$String$indexes, '.', cleaned))));
-				var lastCommaIndex = A2(
-					$elm$core$Maybe$withDefault,
-					-1,
-					$elm$core$List$head(
-						$elm$core$List$reverse(
-							A2($elm$core$String$indexes, ',', cleaned))));
-				return (_Utils_cmp(lastCommaIndex, lastDotIndex) > 0) ? A3(
-					$elm$core$String$replace,
-					',',
-					'.',
-					A3($elm$core$String$replace, '.', '', cleaned)) : A3($elm$core$String$replace, ',', '', cleaned);
-			}
-		}
-	}();
-	return A2(
-		$elm$core$Maybe$map,
-		function (euros) {
-			return $elm$core$Basics$round(euros * 100) / 100;
-		},
-		$elm$core$String$toFloat(normalized));
-};
-var $elm$core$List$sum = function (numbers) {
-	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
-};
 var $author$project$Elternteil$calculateWeitereEinkuenfte = function (postenList) {
 	return $elm$core$List$sum(
 		A2(
@@ -6242,6 +6199,15 @@ var $author$project$Elternteil$calculateAktivesEinkommen = F2(
 		return haupt + aktiveWeitereEinkuenfte;
 	});
 var $elm$core$String$fromFloat = _String_fromNumber;
+var $elm$core$List$head = function (list) {
+	if (list.b) {
+		var x = list.a;
+		var xs = list.b;
+		return $elm$core$Maybe$Just(x);
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
 var $elm$core$String$cons = _String_cons;
 var $elm$core$String$fromChar = function (_char) {
 	return A2($elm$core$String$cons, _char, '');
@@ -6400,20 +6366,6 @@ var $author$project$Utils$Format$renderSelbstbehaltBetrag = function (selb) {
 			return betrag;
 	}
 };
-var $elm$core$Basics$ge = _Utils_ge;
-var $author$project$Utils$Validation$isValidAge = function (age) {
-	return (age >= 0) && (age <= 120);
-};
-var $author$project$Utils$Validation$isValidAgeInput = function (value) {
-	var _v0 = $elm$core$String$toInt(
-		$elm$core$String$trim(value));
-	if (_v0.$ === 'Just') {
-		var age = _v0.a;
-		return $author$project$Utils$Validation$isValidAge(age);
-	} else {
-		return false;
-	}
-};
 var $elm$core$Maybe$andThen = F2(
 	function (callback, maybeValue) {
 		if (maybeValue.$ === 'Just') {
@@ -6423,6 +6375,110 @@ var $elm$core$Maybe$andThen = F2(
 			return $elm$core$Maybe$Nothing;
 		}
 	});
+var $author$project$Utils$Validation$calculateAge = F3(
+	function (calculationMonth, calculationYear, birthday) {
+		var baseAge = calculationYear - birthday.year;
+		return (_Utils_cmp(birthday.month, calculationMonth) > 0) ? (baseAge - 1) : baseAge;
+	});
+var $elm$core$Basics$ge = _Utils_ge;
+var $author$project$Utils$Validation$isValidAge = function (age) {
+	return (age >= 0) && (age <= 30);
+};
+var $elm$core$Maybe$map3 = F4(
+	function (func, ma, mb, mc) {
+		if (ma.$ === 'Nothing') {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			var a = ma.a;
+			if (mb.$ === 'Nothing') {
+				return $elm$core$Maybe$Nothing;
+			} else {
+				var b = mb.a;
+				if (mc.$ === 'Nothing') {
+					return $elm$core$Maybe$Nothing;
+				} else {
+					var c = mc.a;
+					return $elm$core$Maybe$Just(
+						A3(func, a, b, c));
+				}
+			}
+		}
+	});
+var $author$project$Utils$Validation$monthToInt = function (month) {
+	var _v0 = $elm$core$String$trim(month);
+	switch (_v0) {
+		case '1':
+			return $elm$core$Maybe$Just(1);
+		case '01':
+			return $elm$core$Maybe$Just(1);
+		case 'Januar':
+			return $elm$core$Maybe$Just(1);
+		case '2':
+			return $elm$core$Maybe$Just(2);
+		case '02':
+			return $elm$core$Maybe$Just(2);
+		case 'Februar':
+			return $elm$core$Maybe$Just(2);
+		case '3':
+			return $elm$core$Maybe$Just(3);
+		case '03':
+			return $elm$core$Maybe$Just(3);
+		case 'März':
+			return $elm$core$Maybe$Just(3);
+		case 'Maerz':
+			return $elm$core$Maybe$Just(3);
+		case '4':
+			return $elm$core$Maybe$Just(4);
+		case '04':
+			return $elm$core$Maybe$Just(4);
+		case 'April':
+			return $elm$core$Maybe$Just(4);
+		case '5':
+			return $elm$core$Maybe$Just(5);
+		case '05':
+			return $elm$core$Maybe$Just(5);
+		case 'Mai':
+			return $elm$core$Maybe$Just(5);
+		case '6':
+			return $elm$core$Maybe$Just(6);
+		case '06':
+			return $elm$core$Maybe$Just(6);
+		case 'Juni':
+			return $elm$core$Maybe$Just(6);
+		case '7':
+			return $elm$core$Maybe$Just(7);
+		case '07':
+			return $elm$core$Maybe$Just(7);
+		case 'Juli':
+			return $elm$core$Maybe$Just(7);
+		case '8':
+			return $elm$core$Maybe$Just(8);
+		case '08':
+			return $elm$core$Maybe$Just(8);
+		case 'August':
+			return $elm$core$Maybe$Just(8);
+		case '9':
+			return $elm$core$Maybe$Just(9);
+		case '09':
+			return $elm$core$Maybe$Just(9);
+		case 'September':
+			return $elm$core$Maybe$Just(9);
+		case '10':
+			return $elm$core$Maybe$Just(10);
+		case 'Oktober':
+			return $elm$core$Maybe$Just(10);
+		case '11':
+			return $elm$core$Maybe$Just(11);
+		case 'November':
+			return $elm$core$Maybe$Just(11);
+		case '12':
+			return $elm$core$Maybe$Just(12);
+		case 'Dezember':
+			return $elm$core$Maybe$Just(12);
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
 var $elm$core$Basics$modBy = _Basics_modBy;
 var $elm$core$Basics$neq = _Utils_notEqual;
 var $author$project$Utils$Validation$isLeapYear = function (year) {
@@ -6453,26 +6509,6 @@ var $author$project$Utils$Validation$isValidDate = function (_v0) {
 		day,
 		A2($author$project$Utils$Validation$daysInMonth, month, year)) < 1))));
 };
-var $elm$core$Maybe$map3 = F4(
-	function (func, ma, mb, mc) {
-		if (ma.$ === 'Nothing') {
-			return $elm$core$Maybe$Nothing;
-		} else {
-			var a = ma.a;
-			if (mb.$ === 'Nothing') {
-				return $elm$core$Maybe$Nothing;
-			} else {
-				var b = mb.a;
-				if (mc.$ === 'Nothing') {
-					return $elm$core$Maybe$Nothing;
-				} else {
-					var c = mc.a;
-					return $elm$core$Maybe$Just(
-						A3(func, a, b, c));
-				}
-			}
-		}
-	});
 var $author$project$Utils$Validation$parseBirthday = function (value) {
 	var _v0 = A2($elm$core$String$split, '.', value);
 	if (((_v0.b && _v0.b.b) && _v0.b.b.b) && (!_v0.b.b.b.b)) {
@@ -6503,26 +6539,35 @@ var $author$project$Utils$Validation$parseBirthday = function (value) {
 		return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Utils$Validation$isValidBirthdayInput = function (value) {
-	return A2(
-		$elm$core$Maybe$withDefault,
-		false,
-		A2(
-			$elm$core$Maybe$map,
-			function (_v0) {
-				return true;
-			},
-			$author$project$Utils$Validation$parseBirthday(
-				$elm$core$String$trim(value))));
-};
-var $author$project$Utils$Validation$isAgeOrBirthdayFormatValid = function (value) {
-	return $author$project$Utils$Validation$isValidAgeInput(value) || $author$project$Utils$Validation$isValidBirthdayInput(value);
-};
-var $author$project$Utils$Validation$validateAgeOrBirthday = function (value) {
-	return ($elm$core$String$trim(value) === '') ? $elm$core$Maybe$Just('Dieses Feld darf nicht leer sein.') : ($author$project$Utils$Validation$isAgeOrBirthdayFormatValid(value) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just('Bitte Alter als Zahl oder Geburtsdatum im Format TT.MM.JJJJ eingeben.'));
-};
+var $author$project$Utils$Validation$inputAgeOrBirthdayToAge = F3(
+	function (calculationMonth, calculationYear, value) {
+		var trimmedValue = $elm$core$String$trim(value);
+		var _v0 = $elm$core$String$toInt(trimmedValue);
+		if (_v0.$ === 'Just') {
+			var age = _v0.a;
+			return $author$project$Utils$Validation$isValidAge(age) ? $elm$core$Maybe$Just(age) : $elm$core$Maybe$Nothing;
+		} else {
+			return A2(
+				$elm$core$Maybe$andThen,
+				function (age) {
+					return $author$project$Utils$Validation$isValidAge(age) ? $elm$core$Maybe$Just(age) : $elm$core$Maybe$Nothing;
+				},
+				A4(
+					$elm$core$Maybe$map3,
+					$author$project$Utils$Validation$calculateAge,
+					$author$project$Utils$Validation$monthToInt(calculationMonth),
+					$elm$core$String$toInt(calculationYear),
+					$author$project$Utils$Validation$parseBirthday(trimmedValue)));
+		}
+	});
+var $author$project$Utils$Validation$validateAgeOrBirthday = F3(
+	function (calculationMonth, calculationYear, value) {
+		return ($elm$core$String$trim(value) === '') ? $elm$core$Maybe$Just('Dieses Feld darf nicht leer sein.') : ((!_Utils_eq(
+			A3($author$project$Utils$Validation$inputAgeOrBirthdayToAge, calculationMonth, calculationYear, value),
+			$elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just('Bitte Alter von 0 bis 30 oder Geburtsdatum im Format TT.MM.JJJJ eingeben. Das Datum darf nicht in der Zukunft und höchstens 30 Jahre zurückliegen.'));
+	});
 var $author$project$Utils$Validation$validateMoney = function (value) {
-	return ($elm$core$String$trim(value) === '') ? $elm$core$Maybe$Nothing : ($author$project$Utils$Validation$isValidNumber(value) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just('Bitte nur Zahlen eingeben, z.B. 300 oder 300,50.'));
+	return ($elm$core$String$trim(value) === '') ? $elm$core$Maybe$Nothing : ($author$project$Utils$Validation$isValidNumber(value) ? $elm$core$Maybe$Nothing : $elm$core$Maybe$Just('Bitte nur Zahlen ohne Punkt eingeben, z.B. 2500 oder 2500,50.'));
 };
 var $author$project$Utils$Validation$validateRequiredMoney = function (value) {
 	return ($elm$core$String$trim(value) === '') ? $elm$core$Maybe$Just('Dieses Feld darf nicht leer sein.') : $author$project$Utils$Validation$validateMoney(value);
@@ -6539,7 +6584,7 @@ var $author$project$Utils$Validation$areInputsValid = function (model) {
 		$elm$core$List$all,
 		function (kind) {
 			return _Utils_eq(
-				$author$project$Utils$Validation$validateAgeOrBirthday(kind.alterInput),
+				A3($author$project$Utils$Validation$validateAgeOrBirthday, model.monat, model.jahr, kind.alterInput),
 				$elm$core$Maybe$Nothing) && ((!kind.customRegelbedarf) || _Utils_eq(
 				$author$project$Utils$Validation$validateRequiredMoney(kind.regelbedarf),
 				$elm$core$Maybe$Nothing));
@@ -6627,6 +6672,9 @@ var $author$project$Utils$Validation$areInputsValid = function (model) {
 										},
 										model.kinder)))))))));
 	return (totalSum > 0) && (A2($elm$core$List$all, $author$project$Utils$Validation$isValidNumber, allStrings) && kinderValid);
+};
+var $elm$core$Basics$negate = function (n) {
+	return -n;
 };
 var $elm$core$Basics$abs = function (n) {
 	return (n < 0) ? (-n) : n;
@@ -7177,7 +7225,9 @@ var $author$project$Constants$matchIncome = F2(
 		var einkommenVon = _v0.einkommenVon;
 		var einkommenBis = _v0.einkommenBis;
 		var regelbedarf = _v0.regelbedarf;
-		return ((_Utils_cmp(income, einkommenVon) > -1) && (_Utils_cmp(income, einkommenBis) < 1)) ? $elm$core$Maybe$Just(regelbedarf) : $elm$core$Maybe$Nothing;
+		var euro = $elm$core$Basics$ceiling(
+			$elm$core$Basics$round(income * 100) / 100);
+		return ((_Utils_cmp(euro, einkommenVon) > -1) && (_Utils_cmp(euro, einkommenBis) < 1)) ? $elm$core$Maybe$Just(regelbedarf) : $elm$core$Maybe$Nothing;
 	});
 var $author$project$Constants$getHoechstbetrag = F3(
 	function (jahr, income, alter) {
@@ -7930,13 +7980,16 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 	var obergrenze = F3(
 		function (bereinigt, quote, b) {
 			return A2(
-				$elm$core$Maybe$withDefault,
-				A2($elm$core$Maybe$withDefault, 0, b.regelbedarf) - kindergeld,
-				A3(
-					$author$project$Constants$getHoechstbetrag,
-					model.jahr,
-					$elm$core$Basics$ceiling(bereinigt),
-					b.kind.alter)) + (quote * $author$project$Calculation$zusatzbedarf(b.kind));
+				$elm$core$Basics$max,
+				0,
+				A2(
+					$elm$core$Maybe$withDefault,
+					A2($elm$core$Maybe$withDefault, 0, b.regelbedarf) - kindergeld,
+					A3(
+						$author$project$Constants$getHoechstbetrag,
+						model.jahr,
+						$elm$core$Basics$ceiling(bereinigt),
+						b.kind.alter))) + (quote * $author$project$Calculation$zusatzbedarf(b.kind));
 		});
 	var gesamtAbzugsVater = $author$project$Elternteil$sumAbzugsposten(model.vater.abzugsposten);
 	var gesamtAbzugsMutter = $author$project$Elternteil$sumAbzugsposten(model.mutter.abzugsposten);
@@ -16797,107 +16850,6 @@ var $author$project$Main$mitHaftung = F2(
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $author$project$Main$openPdfBlob = _Platform_outgoingPort('openPdfBlob', $elm$json$Json$Encode$string);
-var $author$project$Utils$Validation$calculateAge = F3(
-	function (calculationMonth, calculationYear, birthday) {
-		var baseAge = calculationYear - birthday.year;
-		return (_Utils_cmp(birthday.month, calculationMonth) > 0) ? (baseAge - 1) : baseAge;
-	});
-var $author$project$Utils$Validation$monthToInt = function (month) {
-	var _v0 = $elm$core$String$trim(month);
-	switch (_v0) {
-		case '1':
-			return $elm$core$Maybe$Just(1);
-		case '01':
-			return $elm$core$Maybe$Just(1);
-		case 'Januar':
-			return $elm$core$Maybe$Just(1);
-		case '2':
-			return $elm$core$Maybe$Just(2);
-		case '02':
-			return $elm$core$Maybe$Just(2);
-		case 'Februar':
-			return $elm$core$Maybe$Just(2);
-		case '3':
-			return $elm$core$Maybe$Just(3);
-		case '03':
-			return $elm$core$Maybe$Just(3);
-		case 'März':
-			return $elm$core$Maybe$Just(3);
-		case 'Maerz':
-			return $elm$core$Maybe$Just(3);
-		case '4':
-			return $elm$core$Maybe$Just(4);
-		case '04':
-			return $elm$core$Maybe$Just(4);
-		case 'April':
-			return $elm$core$Maybe$Just(4);
-		case '5':
-			return $elm$core$Maybe$Just(5);
-		case '05':
-			return $elm$core$Maybe$Just(5);
-		case 'Mai':
-			return $elm$core$Maybe$Just(5);
-		case '6':
-			return $elm$core$Maybe$Just(6);
-		case '06':
-			return $elm$core$Maybe$Just(6);
-		case 'Juni':
-			return $elm$core$Maybe$Just(6);
-		case '7':
-			return $elm$core$Maybe$Just(7);
-		case '07':
-			return $elm$core$Maybe$Just(7);
-		case 'Juli':
-			return $elm$core$Maybe$Just(7);
-		case '8':
-			return $elm$core$Maybe$Just(8);
-		case '08':
-			return $elm$core$Maybe$Just(8);
-		case 'August':
-			return $elm$core$Maybe$Just(8);
-		case '9':
-			return $elm$core$Maybe$Just(9);
-		case '09':
-			return $elm$core$Maybe$Just(9);
-		case 'September':
-			return $elm$core$Maybe$Just(9);
-		case '10':
-			return $elm$core$Maybe$Just(10);
-		case 'Oktober':
-			return $elm$core$Maybe$Just(10);
-		case '11':
-			return $elm$core$Maybe$Just(11);
-		case 'November':
-			return $elm$core$Maybe$Just(11);
-		case '12':
-			return $elm$core$Maybe$Just(12);
-		case 'Dezember':
-			return $elm$core$Maybe$Just(12);
-		default:
-			return $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Utils$Validation$inputAgeOrBirthdayToAge = F3(
-	function (calculationMonth, calculationYear, value) {
-		var trimmedValue = $elm$core$String$trim(value);
-		var _v0 = $elm$core$String$toInt(trimmedValue);
-		if (_v0.$ === 'Just') {
-			var age = _v0.a;
-			return $author$project$Utils$Validation$isValidAge(age) ? $elm$core$Maybe$Just(age) : $elm$core$Maybe$Nothing;
-		} else {
-			return A2(
-				$elm$core$Maybe$andThen,
-				function (age) {
-					return $author$project$Utils$Validation$isValidAge(age) ? $elm$core$Maybe$Just(age) : $elm$core$Maybe$Nothing;
-				},
-				A4(
-					$elm$core$Maybe$map3,
-					$author$project$Utils$Validation$calculateAge,
-					$author$project$Utils$Validation$monthToInt(calculationMonth),
-					$elm$core$String$toInt(calculationYear),
-					$author$project$Utils$Validation$parseBirthday(trimmedValue)));
-		}
-	});
 var $author$project$Main$recalculateKindAlter = F3(
 	function (monat, jahr, kind) {
 		return _Utils_update(
@@ -17403,28 +17355,23 @@ var $author$project$Main$update = F2(
 							});
 					case 'ChangeBedarf':
 						var action = a.a;
-						return _Utils_Tuple2(
-							A3(
-								$author$project$Kind$updateKind,
-								index,
-								function () {
-									switch (action.$) {
-										case 'AddBedarf':
-											var typ = action.a;
-											return $author$project$Kind$addBedarf(typ);
-										case 'RemoveBedarf':
-											var typ = action.a;
-											var posten = action.b;
-											return A2($author$project$Kind$removeBedarf, typ, posten);
-										default:
-											var typ = action.a;
-											var posten = action.b;
-											var field = action.c;
-											return A3($author$project$Kind$updateBedarf, typ, posten, field);
-									}
-								}(),
-								model),
-							$elm$core$Platform$Cmd$none);
+						return neu(
+							function () {
+								switch (action.$) {
+									case 'AddBedarf':
+										var typ = action.a;
+										return $author$project$Kind$addBedarf(typ);
+									case 'RemoveBedarf':
+										var typ = action.a;
+										var posten = action.b;
+										return A2($author$project$Kind$removeBedarf, typ, posten);
+									default:
+										var typ = action.a;
+										var posten = action.b;
+										var field = action.c;
+										return A3($author$project$Kind$updateBedarf, typ, posten, field);
+								}
+							}());
 					case 'UpdateRegelbedarf':
 						var val = a.a;
 						return neu(
@@ -19465,9 +19412,9 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F5(
 	function (nr, kind, hinweise, vorschlagVater, vorschlagMutter) {
 		var wert = F4(
 			function (eingabe, deckel, hoechstbetrag, bisher) {
-				var _v0 = $author$project$Utils$Format$formatInputToFloat(eingabe);
-				if (_v0.$ === 'Just') {
-					var betrag = _v0.a;
+				var _v1 = $author$project$Utils$Format$formatInputToFloat(eingabe);
+				if (_v1.$ === 'Just') {
+					var betrag = _v1.a;
 					return $elm$core$Maybe$Just(betrag);
 				} else {
 					return deckel ? $elm$core$Maybe$Just(hoechstbetrag) : bisher;
@@ -19511,7 +19458,25 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F5(
 									$elm$html$Html$Events$onInput(
 									A2($author$project$Types$UpdateHaftungsbetragInput, nr, person))
 								]),
-							_List_Nil)
+							_List_Nil),
+							function () {
+							var _v0 = $author$project$Utils$Validation$validateMoney(eingabe);
+							if (_v0.$ === 'Just') {
+								var fehler = _v0.a;
+								return A2(
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('help is-danger')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(fehler)
+										]));
+							} else {
+								return $elm$html$Html$text('');
+							}
+						}()
 						]));
 			});
 		return A2(
@@ -19549,6 +19514,12 @@ var $author$project$View$Components$viewVorschlagHaftungsanteil = F5(
 						[
 							$elm$html$Html$Attributes$class('button is-primary hhinweis-form-button'),
 							$elm$html$Html$Attributes$type_('button'),
+							$elm$html$Html$Attributes$disabled(
+							(!_Utils_eq(
+								$author$project$Utils$Validation$validateMoney(haftung.vaterInput),
+								$elm$core$Maybe$Nothing)) || (!_Utils_eq(
+								$author$project$Utils$Validation$validateMoney(haftung.mutterInput),
+								$elm$core$Maybe$Nothing))),
 							$elm$html$Html$Events$onClick(
 							A3(
 								$author$project$Types$ApplyHaftungsbetraege,
@@ -22093,7 +22064,7 @@ var $author$project$View$Layout$viewFortschritt = function (model) {
 		$elm$core$List$all,
 		function (kind) {
 			return _Utils_eq(
-				$author$project$Utils$Validation$validateAgeOrBirthday(kind.alterInput),
+				A3($author$project$Utils$Validation$validateAgeOrBirthday, model.monat, model.jahr, kind.alterInput),
 				$elm$core$Maybe$Nothing);
 		},
 		model.kinder);
@@ -22512,7 +22483,7 @@ var $author$project$View$Eltern$viewAbzugsVorlagen = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$text('Schnell hinzufügen: '),
-							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
+							$author$project$View$Components$showTooltip('Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u00A0%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Einkünfte aus selbstständiger Tätigkeit, Miete und Kapital zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u00A0€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u00A0km einfach) meist 0,28\u00A0€. Den Betrag tragen Sie selbst ein.')
 						])),
 					A2(
 					$elm$html$Html$div,
@@ -24779,7 +24750,7 @@ var $author$project$View$Kind$viewKind = function (model) {
 		$author$project$Kind$leeresKind,
 		$elm$core$List$head(
 			A2($elm$core$List$drop, nr, model.kinder)));
-	var altersFehler = (($elm$core$String$trim(kind.alterInput) === '') && _Utils_eq(model.error, $elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Nothing : $author$project$Utils$Validation$validateAgeOrBirthday(kind.alterInput);
+	var altersFehler = (($elm$core$String$trim(kind.alterInput) === '') && _Utils_eq(model.error, $elm$core$Maybe$Nothing)) ? $elm$core$Maybe$Nothing : A3($author$project$Utils$Validation$validateAgeOrBirthday, model.monat, model.jahr, kind.alterInput);
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(

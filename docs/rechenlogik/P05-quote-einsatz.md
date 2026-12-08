@@ -59,6 +59,6 @@ flowchart TD
 | R5.7 | Nur bei Minderjährigen kann ein Betrag aus [P10](P10-hinweise.md) die Rechnung ersetzen. | BGH XII ZB 565/15 Rn. 24 | `einsatz` |
 | R5.8 | Einsatz = Quote × Bedarf | § 1606 Abs. 3 Satz 1 BGB | `einsatz` |
 | R5.9 | Zahlbetrag der vierten Altersstufe allein aus dem eigenen bereinigten Einkommen, das Einkommen auf volle Euro aufgerundet. (neu) | LL 13.3, Anhang 2; BGH XII ZR 34/03 | `obergrenze`, `Constants.getHoechstbetrag` |
-| R5.10 | Ohne Tabellenwert: Regelbedarf des Kindes minus ganzes Kindergeld. Eine Untergrenze von 0 fehlt (siehe [A9](abweichungen.md)). (neu) | offen | `obergrenze` |
+| R5.10 | Ohne Tabellenwert: Regelbedarf des Kindes minus ganzes Kindergeld. Die Obergrenze aus R5.9 oder R5.10 ist mindestens 0 €. (neu) | offen | `obergrenze` |
 | R5.11 | Mehr- und Sonderbedarf kommen nach Quote zur Obergrenze hinzu. (neu) | offen | `obergrenze` |
 | R5.12 | Einsatz = min(Quote × Bedarf, Obergrenze) (neu) | LL 13.3 | `einsatz` |

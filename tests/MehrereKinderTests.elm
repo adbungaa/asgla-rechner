@@ -74,7 +74,19 @@ haftungVater model =
 suite : Test
 suite =
     describe "Mehrere Kinder"
-        [ describe "Mangelfallverteilung"
+        [ test "Obergrenze Volljähriger ist nie negativ" <|
+            \_ ->
+                let
+                    basis =
+                        kindMitAlter 19
+
+                    kind =
+                        { basis | customRegelbedarf = True, regelbedarf = "100" }
+                in
+                (calculateAusgleichsanspruch (modell "12000" "2500" [ kind ])).kinder
+                    |> List.map .unterhaltVater
+                    |> Expect.equal [ 0 ]
+        , describe "Mangelfallverteilung"
             [ test "gleichrangige Kinder werden mit demselben Faktor gekürzt" <|
                 \_ ->
                     verteileMangelfall { vorrang = 1000, nachrang = 1000 }

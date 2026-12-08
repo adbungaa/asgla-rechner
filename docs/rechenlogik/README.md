@@ -4,7 +4,7 @@ Diese Unterlagen zeigen, wie der Rechner den Ausgleichsanspruch im symmetrischen
 
 | Angabe | Stand |
 |---|---|
-| Programmstand | Commit `9c6d5a0`, Branch `feature/rechenlogik-erweiterung` |
+| Programmstand | Branch `feature/rechenlogik-erweiterung`: Commit `9c6d5a0` mit den Korrekturen zu A1, A2, A6, A7, A9 und B2 |
 | Leitlinien | OLG Naumburg, Stand 01.01.2026 („LL“ mit Nummer) |
 | Tabellenwerte 2026 | mit Anhang 1 und 2 der LL abgeglichen, keine Abweichung |
 | Tabellenwerte 2023 bis 2025 | nicht abgeglichen |

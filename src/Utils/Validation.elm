@@ -1,4 +1,4 @@
-module Utils.Validation exposing (areInputsValid, inputAgeOrBirthdayToAge, isAgeOrBirthdayFormatValid, validateAgeOrBirthday, validateMoney, validateRequiredMoney)
+module Utils.Validation exposing (areInputsValid, inputAgeOrBirthdayToAge, validateAgeOrBirthday, validateMoney, validateRequiredMoney)
 
 import Types exposing (Model)
 import Utils.Format exposing (formatInputToFloat, renderSelbstbehaltBetrag)
@@ -67,7 +67,7 @@ areInputsValid model =
         kinderValid =
             List.all
                 (\kind ->
-                    (validateAgeOrBirthday kind.alterInput == Nothing)
+                    (validateAgeOrBirthday model.monat model.jahr kind.alterInput == Nothing)
                         && (not kind.customRegelbedarf || validateRequiredMoney kind.regelbedarf == Nothing)
                 )
                 model.kinder
@@ -100,7 +100,7 @@ validateMoney value =
         Nothing
 
     else
-        Just "Bitte nur Zahlen eingeben, z.B. 300 oder 300,50."
+        Just "Bitte nur Zahlen ohne Punkt eingeben, z.B. 2500 oder 2500,50."
 
 
 validateRequiredMoney : String -> Maybe String
@@ -112,21 +112,16 @@ validateRequiredMoney value =
         validateMoney value
 
 
-isAgeOrBirthdayFormatValid : String -> Bool
-isAgeOrBirthdayFormatValid value =
-    isValidAgeInput value || isValidBirthdayInput value
-
-
-validateAgeOrBirthday : String -> Maybe String
-validateAgeOrBirthday value =
+validateAgeOrBirthday : String -> String -> String -> Maybe String
+validateAgeOrBirthday calculationMonth calculationYear value =
     if String.trim value == "" then
         Just "Dieses Feld darf nicht leer sein."
 
-    else if isAgeOrBirthdayFormatValid value then
+    else if inputAgeOrBirthdayToAge calculationMonth calculationYear value /= Nothing then
         Nothing
 
     else
-        Just "Bitte Alter als Zahl oder Geburtsdatum im Format TT.MM.JJJJ eingeben."
+        Just "Bitte Alter von 0 bis 30 oder Geburtsdatum im Format TT.MM.JJJJ eingeben. Das Datum darf nicht in der Zukunft und höchstens 30 Jahre zurückliegen."
 
 
 inputAgeOrBirthdayToAge : String -> String -> String -> Maybe Int
@@ -158,26 +153,9 @@ inputAgeOrBirthdayToAge calculationMonth calculationYear value =
                     )
 
 
-isValidAgeInput : String -> Bool
-isValidAgeInput value =
-    case String.toInt (String.trim value) of
-        Just age ->
-            isValidAge age
-
-        Nothing ->
-            False
-
-
 isValidAge : Int -> Bool
 isValidAge age =
-    age >= 0 && age <= 120
-
-
-isValidBirthdayInput : String -> Bool
-isValidBirthdayInput value =
-    parseBirthday (String.trim value)
-        |> Maybe.map (\_ -> True)
-        |> Maybe.withDefault False
+    age >= 0 && age <= 30
 
 
 parseBirthday : String -> Maybe { day : Int, month : Int, year : Int }

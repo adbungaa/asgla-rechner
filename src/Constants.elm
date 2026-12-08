@@ -806,7 +806,12 @@ getRegelbedarf jahr income alter =
 
 matchIncome : Float -> Einkommensgruppe -> Maybe Float
 matchIncome income { einkommenVon, einkommenBis, regelbedarf } =
-    if income >= toFloat einkommenVon && income <= toFloat einkommenBis then
+    let
+        -- Zur Einordnung auf volle Euro aufrunden; erst auf Cent runden, damit 2500,0000001 nicht zu 2501 wird
+        euro =
+            ceiling (toFloat (round (income * 100)) / 100)
+    in
+    if euro >= einkommenVon && euro <= einkommenBis then
         Just regelbedarf
 
     else

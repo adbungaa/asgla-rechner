@@ -1727,6 +1727,12 @@ viewVorschlagHaftungsanteil nr kind hinweise vorschlagVater vorschlagMutter =
                     , onInput (UpdateHaftungsbetragInput nr person)
                     ]
                     []
+                , case validateMoney eingabe of
+                    Just fehler ->
+                        p [ class "help is-danger" ] [ text fehler ]
+
+                    Nothing ->
+                        text ""
                 ]
     in
     div [ class "hhinweis-form-inner" ]
@@ -1738,6 +1744,9 @@ viewVorschlagHaftungsanteil nr kind hinweise vorschlagVater vorschlagMutter =
         , button
             [ class "button is-primary hhinweis-form-button"
             , type_ "button"
+
+            -- Eine unlesbare Eingabe zählte sonst wie ein leeres Feld
+            , disabled (validateMoney haftung.vaterInput /= Nothing || validateMoney haftung.mutterInput /= Nothing)
             , onClick
                 (ApplyHaftungsbetraege nr
                     (wert haftung.vaterInput hinweise.deckelVater hinweise.hoechstbetragVater haftung.vaterUebernommen)

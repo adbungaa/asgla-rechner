@@ -239,8 +239,10 @@ calculateAusgleichsanspruch model =
         -- Volljährige: Höchstens der Betrag, der sich allein aus dem eigenen Einkommen ergäbe (BGH XII ZR 34/03).
         -- Mehr- und Sonderbedarf kommen nach der Quote hinzu.
         obergrenze bereinigt quote b =
-            Maybe.withDefault (Maybe.withDefault 0 b.regelbedarf - kindergeld)
-                (getHoechstbetrag model.jahr (toFloat (ceiling bereinigt)) b.kind.alter)
+            max 0
+                (Maybe.withDefault (Maybe.withDefault 0 b.regelbedarf - kindergeld)
+                    (getHoechstbetrag model.jahr (toFloat (ceiling bereinigt)) b.kind.alter)
+                )
                 + quote
                 * zusatzbedarf b.kind
 

@@ -43,7 +43,7 @@ viewKind model =
                 Nothing
 
             else
-                validateAgeOrBirthday kind.alterInput
+                validateAgeOrBirthday model.monat model.jahr kind.alterInput
     in
     div [ class "content" ]
         [ viewKinderAuswahl model nr

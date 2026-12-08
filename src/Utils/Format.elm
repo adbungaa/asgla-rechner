@@ -15,51 +15,14 @@ formatInputToFloat input =
     let
         cleaned =
             String.trim input
-
-        dotCount =
-            String.indexes "." cleaned |> List.length
-
-        commaCount =
-            String.indexes "," cleaned |> List.length
-
-        totalSeparators =
-            dotCount + commaCount
-
-        normalized =
-            if totalSeparators == 0 then
-                cleaned
-
-            else if totalSeparators == 1 then
-                -- Single separator: treat as decimal
-                String.replace "," "." cleaned
-
-            else
-                -- Multiple separators: last one is decimal
-                let
-                    lastDotIndex =
-                        String.indexes "." cleaned
-                            |> List.reverse
-                            |> List.head
-                            |> Maybe.withDefault -1
-
-                    lastCommaIndex =
-                        String.indexes "," cleaned
-                            |> List.reverse
-                            |> List.head
-                            |> Maybe.withDefault -1
-                in
-                if lastCommaIndex > lastDotIndex then
-                    -- German format: 1.000,50 -> remove dots, replace comma with dot
-                    cleaned
-                        |> String.replace "." ""
-                        |> String.replace "," "."
-
-                else
-                    -- International format: 1,000.50 -> remove commas, keep dots
-                    String.replace "," "" cleaned
     in
-    String.toFloat normalized
-        |> Maybe.map (\euros -> toFloat (round (euros * 100)) / 100)
+    -- Punkte sind verboten: "2.500" wäre sonst 2,50 €
+    if String.contains "." cleaned then
+        Nothing
+
+    else
+        String.toFloat (String.replace "," "." cleaned)
+            |> Maybe.map (\euros -> toFloat (round (euros * 100)) / 100)
 
 
 

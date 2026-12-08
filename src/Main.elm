@@ -269,7 +269,7 @@ update msg model =
                     neu (\kind -> { kind | einkuenfte = updateAt posten (always field) kind.einkuenfte })
 
                 ChangeBedarf action ->
-                    ( updateKind index
+                    neu
                         (case action of
                             AddBedarf typ ->
                                 addBedarf typ
@@ -280,9 +280,6 @@ update msg model =
                             UpdateBedarf typ posten field ->
                                 updateBedarf typ posten field
                         )
-                        model
-                    , Cmd.none
-                    )
 
                 UpdateRegelbedarf val ->
                     neu (\kind -> { kind | regelbedarf = val })

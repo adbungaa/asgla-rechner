@@ -112,7 +112,7 @@ viewFortschritt model =
                 |> List.any (\v -> v > 0)
 
         hatAlter =
-            List.all (\kind -> validateAgeOrBirthday kind.alterInput == Nothing) model.kinder
+            List.all (\kind -> validateAgeOrBirthday model.monat model.jahr kind.alterInput == Nothing) model.kinder
 
         punkte =
             [ ( True, "Zeitraum gewählt", "" )

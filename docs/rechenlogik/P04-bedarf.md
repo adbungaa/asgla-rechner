@@ -19,7 +19,7 @@ flowchart TD
 | Nr. | Regel | Fundstelle | Code |
 |---|---|---|---|
 | R4.1 | Ein eigener Regelbedarf ersetzt den Tabellenwert, etwa über 11.200 € (2023: 11.000 €) oder bei anderer Einstufung. | LL Anhang 1, 11.2 | `kind.customRegelbedarf` |
-| R4.2 | Altersstufen 0–5, 6–11, 12–17 und ab 18. Einkommensgruppe nach P3. | LL 11, 13.1.1, Anhang 1 | `Constants.getRegelbedarf` |
+| R4.2 | Altersstufen 0–5, 6–11, 12–17 und ab 18. Einkommensgruppe nach P3; zur Einordnung wird das Einkommen auf volle Euro aufgerundet. | LL 11, 13.1.1, Anhang 1 | `Constants.getRegelbedarf` |
 | R4.3 | Alle eingetragenen Posten für Mehr- und Sonderbedarf werden addiert. | § 1610 Abs. 2 BGB; LL 12.4 | `Kind.calculateGesamtKindbedarf` |
 | R4.4 | Minderjährige: die Hälfte des Einkommens. Volljährige: das ganze. | LL 12.2, 13.2 | `Kind.calculateGesamtKindbedarf` |
 | R4.5 | Kindergeld 2023 und 2024: 250 €, 2025: 255 €, 2026: 259 €. | § 1612b Abs. 1 BGB; LL 14 | `Calculation.kindergeldAbzug` |

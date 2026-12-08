@@ -111,7 +111,7 @@ viewAbzugsVorlagen p modelPerson =
     div [ class "asgla-vorlagen" ]
         [ span [ class "asgla-vorlagen-titel" ]
             [ text "Schnell hinzufügen: "
-            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Miet- und Kapitaleinkünfte zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
+            , showTooltip "Fahrtkosten gehören zu den berufsbedingten Kosten. In der Regel setzen Sie entweder die 5\u{00A0}%-Pauschale oder die tatsächlichen Fahrtkosten an. Die Pauschale bemisst sich am aktiven Einkommen; Einkünfte aus selbstständiger Tätigkeit, Miete und Kapital zählen nicht mit. Die Leitlinien nennen keine feste Ober- oder Untergrenze; im Einzelfall ist der Betrag anpassbar. Fahrtkosten: 0,42\u{00A0}€ je gefahrenem Kilometer, bei langen Strecken (ab ca. 30\u{00A0}km einfach) meist 0,28\u{00A0}€. Den Betrag tragen Sie selbst ein."
             ]
         , div [ class "asgla-vorlagen-buttons" ]
             [ button
