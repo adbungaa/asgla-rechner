@@ -1,6 +1,6 @@
 module Calculation exposing (calculateAusgleichsanspruch, calculateBereitsGezahlterZusatzbedarf, calculateVerteilbarerBetrag, istNachrangig, verteileMangelfall)
 
-import Constants exposing (getKindergeld, getRegelbedarf, getSelbstbehalt)
+import Constants exposing (getHoechstbetrag, getKindergeld, getRegelbedarf, getSelbstbehalt)
 import Elternteil exposing (calculateEinkommen, calculateWeitereEinkuenfte, sumAbzugsposten)
 import Kind exposing (calculateGesamtKindbedarf)
 import Types exposing (Ergebnis, Kind, KindErgebnis, Model, Person(..), Selbstbehalt(..), ZusatzbedarfTyp)
@@ -84,6 +84,13 @@ calculateBereitsGezahlterZusatzbedarf person mehrbedarf sonderbedarf erbrachteLe
     (mehrbedarf ++ sonderbedarf ++ erbrachteLeistungen)
         |> List.filter paidByPerson
         |> List.map kosten
+        |> List.sum
+
+
+zusatzbedarf : Kind -> Float
+zusatzbedarf kind =
+    (kind.mehrbedarf ++ kind.sonderbedarf)
+        |> List.map (\item -> formatInputToFloat item.kosten |> Maybe.withDefault 0)
         |> List.sum
 
 
@@ -224,27 +231,126 @@ calculateAusgleichsanspruch model =
             { kind = kind
             , regelbedarf = regelbedarf
             , gesamtbedarf = gesamtbedarf
-            , einsatzVater = Maybe.withDefault (anteilVater * gesamtbedarf) kind.haftung.vaterUebernommen
-            , einsatzMutter = Maybe.withDefault (anteilMutter * gesamtbedarf) kind.haftung.mutterUebernommen
             }
 
         bedarfe =
             List.map bedarf model.kinder
 
+        -- Volljährige: Höchstens der Betrag, der sich allein aus dem eigenen Einkommen ergäbe (BGH XII ZR 34/03).
+        -- Mehr- und Sonderbedarf kommen nach der Quote hinzu.
+        obergrenze bereinigt quote b =
+            Maybe.withDefault (Maybe.withDefault 0 b.regelbedarf - kindergeld)
+                (getHoechstbetrag model.jahr (toFloat (ceiling bereinigt)) b.kind.alter)
+                + quote
+                * zusatzbedarf b.kind
+
+        einsatz bereinigt quote uebernommen b =
+            if b.kind.alter < 18 then
+                Maybe.withDefault (quote * b.gesamtbedarf) (uebernommen b.kind.haftung)
+
+            else
+                min (quote * b.gesamtbedarf) (obergrenze bereinigt quote b)
+
         -- 2. Mangelfall je Elternteil über alle Kinder
-        haftungsbetraege person bereinigt einsatz =
+        haftungsbetraege person bereinigt einsaetze =
             verteileMangelfall
                 { vorrang = calculateVerteilbarerBetrag bereinigt person model
                 , nachrang = masseNachrang bereinigt person model
                 }
-                (List.map (\b -> ( istNachrangig b.kind, einsatz b )) bedarfe)
+                (List.map2 (\b betrag -> ( istNachrangig b.kind, betrag )) bedarfe einsaetze)
 
-        -- 3. Ausgleich je Kind
+        -- Was die vorrangigen Kinder binden, steht den nachrangigen nicht zur Verfügung.
+        vorrangSumme person bereinigt anteil uebernommen =
+            bedarfe
+                |> List.map
+                    (\b ->
+                        if istNachrangig b.kind then
+                            0
+
+                        else
+                            einsatz bereinigt anteil uebernommen b
+                    )
+                |> haftungsbetraege person bereinigt
+                |> List.sum
+
+        nachrangMasse =
+            { masseVater = masseNachrang bereinigtesEinkommenVater Vater model
+            , masseMutter = masseNachrang bereinigtesEinkommenMutter Mutter model
+            , vorrangVater = vorrangSumme Vater bereinigtesEinkommenVater anteilVater .vaterUebernommen
+            , vorrangMutter = vorrangSumme Mutter bereinigtesEinkommenMutter anteilMutter .mutterUebernommen
+            }
+
+        restVater =
+            max 0 (nachrangMasse.masseVater - nachrangMasse.vorrangVater)
+
+        restMutter =
+            max 0 (nachrangMasse.masseMutter - nachrangMasse.vorrangMutter)
+
+        quoten b =
+            if istNachrangig b.kind then
+                ( calculateAnteil restVater (restVater + restMutter), calculateAnteil restMutter (restVater + restMutter) )
+
+            else
+                ( anteilVater, anteilMutter )
+
+        einsaetzeVater =
+            List.map (\b -> einsatz bereinigtesEinkommenVater (Tuple.first (quoten b)) .vaterUebernommen b) bedarfe
+
+        einsaetzeMutter =
+            List.map (\b -> einsatz bereinigtesEinkommenMutter (Tuple.second (quoten b)) .mutterUebernommen b) bedarfe
+
+        -- 3. Ergebnis je Kind
+        kindErgebnis ( b, ( einsatzVater, einsatzMutter ) ) ( haftungVater, haftungMutter ) =
+            let
+                ( quoteVater, quoteMutter ) =
+                    quoten b
+
+                basis =
+                    ausgleichFuerKind kindergeld anteilVater anteilMutter b haftungVater haftungMutter
+
+                gemeinsam =
+                    { basis
+                        | quoteVater = quoteVater
+                        , quoteMutter = quoteMutter
+                        , haftungsbetragVaterVorBegrenzung = einsatzVater
+                        , haftungsbetragMutterVorBegrenzung = einsatzMutter
+                    }
+
+                unterhaltVater =
+                    toFloat (ceiling (aufCent haftungVater))
+
+                unterhaltMutter =
+                    toFloat (ceiling (aufCent haftungMutter))
+            in
+            if b.kind.alter < 18 then
+                gemeinsam
+
+            else
+                -- Der Unterhalt Volljähriger ist eine Teilschuld jedes Elternteils gegenüber dem Kind
+                -- (§ 1606 Abs. 3 Satz 1 BGB) und geht nicht in den Ausgleich zwischen den Eltern ein.
+                { gemeinsam
+                    | nachrangMasse =
+                        if istNachrangig b.kind then
+                            Just nachrangMasse
+
+                        else
+                            Nothing
+                    , obergrenzeVater = obergrenze bereinigtesEinkommenVater quoteVater b
+                    , obergrenzeMutter = obergrenze bereinigtesEinkommenMutter quoteMutter b
+                    , unterhaltVater = unterhaltVater
+                    , unterhaltMutter = unterhaltMutter
+                    , fehlbetrag = max 0 (aufCent (b.gesamtbedarf - unterhaltVater - unterhaltMutter))
+                    , ausgleichsanspruch = 0
+                    , zahlbetrag = 0
+                }
+
         kindErgebnisse =
-            List.map3 (ausgleichFuerKind kindergeld anteilVater anteilMutter)
-                bedarfe
-                (haftungsbetraege Vater bereinigtesEinkommenVater .einsatzVater)
-                (haftungsbetraege Mutter bereinigtesEinkommenMutter .einsatzMutter)
+            List.map2 kindErgebnis
+                (List.map2 Tuple.pair bedarfe (List.map2 Tuple.pair einsaetzeVater einsaetzeMutter))
+                (List.map2 Tuple.pair
+                    (haftungsbetraege Vater bereinigtesEinkommenVater einsaetzeVater)
+                    (haftungsbetraege Mutter bereinigtesEinkommenMutter einsaetzeMutter)
+                )
 
         -- 4. Saldierung der je Kind aufgerundeten Beträge (positiv: Vater zahlt)
         saldo =
@@ -307,7 +413,7 @@ ausgleichFuerKind :
     Float
     -> Float
     -> Float
-    -> { kind : Kind, regelbedarf : Maybe Float, gesamtbedarf : Float, einsatzVater : Float, einsatzMutter : Float }
+    -> { kind : Kind, regelbedarf : Maybe Float, gesamtbedarf : Float }
     -> Float
     -> Float
     -> KindErgebnis
@@ -390,8 +496,16 @@ ausgleichFuerKind kindergeld anteilVater anteilMutter b haftungsbetragVater haft
     , kindergeldAnrechnung = elternKindergeld / 2
     , baranteilVater = elternKindergeld / 2 * anteilVater
     , baranteilMutter = elternKindergeld / 2 * anteilMutter
-    , haftungsbetragVaterVorBegrenzung = b.einsatzVater
-    , haftungsbetragMutterVorBegrenzung = b.einsatzMutter
+    , quoteVater = anteilVater
+    , quoteMutter = anteilMutter
+    , nachrangMasse = Nothing
+    , obergrenzeVater = 0
+    , obergrenzeMutter = 0
+    , unterhaltVater = 0
+    , unterhaltMutter = 0
+    , fehlbetrag = 0
+    , haftungsbetragVaterVorBegrenzung = haftungsbetragVater
+    , haftungsbetragMutterVorBegrenzung = haftungsbetragMutter
     , haftungsbetragVater = haftungsbetragVater
     , haftungsbetragMutter = haftungsbetragMutter
     , anteilVaterGesamtbedarf = anteilVaterNach

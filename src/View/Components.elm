@@ -565,6 +565,15 @@ showErgebnis model =
         ungedeckt =
             gesamtbedarf - ergebnis.verteilbarerBetragGesamt
 
+        nummeriert =
+            List.indexedMap Tuple.pair kinder
+
+        minderjaehrige =
+            List.filter (\( _, ( kind, _ ) ) -> kind.alter < 18) nummeriert
+
+        volljaehrige =
+            List.filter (\( _, ( kind, _ ) ) -> kind.alter >= 18) nummeriert
+
         hinweisNoetig =
             ungedeckt
                 > 0
@@ -654,7 +663,12 @@ showErgebnis model =
         [ class "mt-5", style "margin" "1rem" ]
         [ div [ class "ergebnis-karte" ]
             [ Html.h2 [ class "title is-4 ergebnis-titel" ] [ text "Wer zahlt an wen?" ]
-            , div [ class "ergebnis-flow" ]
+            , if List.isEmpty minderjaehrige then
+                p [ class "ergebnis-satz" ] [ text "Zwischen den Eltern gibt es keinen Ausgleich. Jeder Elternteil zahlt seinen Anteil direkt an das volljährige Kind." ]
+
+              else
+                div []
+                    [ div [ class "ergebnis-flow" ]
                 [ viewErgebnisPerson "Zahlt" ergebnis.zahler
                 , div [ class "ergebnis-mitte" ]
                     [ div [ class "chevron-wave", attribute "aria-hidden" "true" ]
@@ -669,18 +683,20 @@ showErgebnis model =
                 ]
             , p [ class "ergebnis-satz" ]
                 [ text
-                    (if mehrere && ergebnis.zahlbetrag == 0 then
+                    (if List.length minderjaehrige > 1 && ergebnis.zahlbetrag == 0 then
                         "Die Beträge für die Kinder gleichen sich aus. Es ist keine Ausgleichszahlung zu leisten."
 
                      else
                         nominativMitArtikel ergebnis.zahler ++ " zahlt " ++ dativMitArtikel ergebnis.empfaenger ++ " " ++ euro ergebnis.zahlbetrag ++ " pro Monat."
                     )
                 ]
-            , if mehrere then
-                viewSaldoTabelle kinder ergebnis
+                    ]
+            , if List.length minderjaehrige > 1 then
+                viewSaldoTabelle minderjaehrige ergebnis
 
               else
                 text ""
+            , viewAnKinder volljaehrige
             , p [ class "ergebnis-disclaimer" ] [ text "Der Rechner liefert eine Einschätzung und ersetzt keine rechtliche Beratung." ]
             , if hinweisNoetig then
                 div [ class "notification is-warning is-light ergebnis-hinweis" ]
@@ -785,12 +801,12 @@ showErgebnis model =
                  ]
                     ++ List.indexedMap (viewKindRechenweg model ergebnis) kinder
                     ++ [ viewUngedeckterBedarf
-                       , if mehrere then
+                       , if List.length minderjaehrige > 1 then
                             div [ class "schritt-abschnitt" ]
-                                [ viewSchrittKopf "5" "Verrechnung aller Kinder"
+                                [ viewSchrittKopf "5" "Verrechnung der minderjährigen Kinder"
                                 , p [ class "asgla-help asgla-help-top" ]
                                     [ text "Jeder Betrag ist je Kind auf volle Euro aufgerundet. Gegenläufige Beträge werden miteinander verrechnet." ]
-                                , viewSaldoTabelle kinder ergebnis
+                                , viewSaldoTabelle minderjaehrige ergebnis
                                 , viewGesamtergebnis ("Daher insgesamt von " ++ personToString ergebnis.zahler ++ " an " ++ personToString ergebnis.empfaenger ++ " zu leistende Ausgleichszahlung") ergebnis.zahlbetrag
                                 ]
 
@@ -890,10 +906,10 @@ viewGesamtergebnis bezeichnung betrag =
         ]
 
 
-viewSaldoTabelle : List ( Kind, KindErgebnis ) -> Ergebnis -> Html msg
-viewSaldoTabelle kinder ergebnis =
+viewSaldoTabelle : List ( Int, ( Kind, KindErgebnis ) ) -> Ergebnis -> Html msg
+viewSaldoTabelle minderjaehrige ergebnis =
     let
-        kindZeile index ( kind, kindErgebnis ) =
+        kindZeile ( index, ( kind, kindErgebnis ) ) =
             row
                 ("Kind "
                     ++ String.fromInt (index + 1)
@@ -908,7 +924,7 @@ viewSaldoTabelle kinder ergebnis =
     in
     table [ class "table is-striped is-bordered is-fullwidth" ]
         [ tbody []
-            (List.indexedMap kindZeile kinder
+            (List.map kindZeile minderjaehrige
                 ++ [ row ("Saldo: " ++ personToString ergebnis.zahler ++ " an " ++ personToString ergebnis.empfaenger) (euro ergebnis.zahlbetrag) ]
             )
         ]
@@ -949,8 +965,10 @@ kindHinweise model ergebnis kind kindErgebnis =
     in
     { hoechstbetragVater = vater
     , hoechstbetragMutter = mutter
-    , deckelVater = Maybe.withDefault 0 kind.haftung.vaterSpiegel > vater
-    , deckelMutter = Maybe.withDefault 0 kind.haftung.mutterSpiegel > mutter
+
+    -- Bei Volljährigen gilt die Obergrenze schon in der Rechnung, es gibt nichts zu übernehmen.
+    , deckelVater = kind.alter < 18 && Maybe.withDefault 0 kind.haftung.vaterSpiegel > vater
+    , deckelMutter = kind.alter < 18 && Maybe.withDefault 0 kind.haftung.mutterSpiegel > mutter
     , begrenztVater = kindErgebnis.haftungsbetragVaterVorBegrenzung > kindErgebnis.haftungsbetragVater + 0.005
     , begrenztMutter = kindErgebnis.haftungsbetragMutterVorBegrenzung > kindErgebnis.haftungsbetragMutter + 0.005
     }
@@ -1166,7 +1184,12 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
                     )
                 ]
             ]
-        , div [ class "schritt-abschnitt" ]
+        , if kind.alter >= 18 then
+            viewVolljaehrigSchritt model ergebnis mehrere kind kindErgebnis
+
+          else
+            div []
+                [ div [ class "schritt-abschnitt" ]
             [ viewSchrittKopf "3" "Kostenanteile & Ausgleich vor Kindergeldverrechnung"
             , p [ class "asgla-help asgla-help-top" ]
                 [ text
@@ -1238,13 +1261,7 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
             ]
         , div [ class "schritt-abschnitt" ]
             [ viewSchrittKopf "4" "Kindergeldverrechnung"
-            , if kind.alter >= 18 then
-                p []
-                    [ text ("Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. " ++ personToString kind.kindergeldEmpfaenger ++ " bezieht es und muss es dem Kind zukommen lassen. Ausgleichsanspruch: " ++ euro kindErgebnis.ausgleichsanspruch) ]
-
-              else
-                div []
-                    [ table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
+            , table [ class "table is-striped is-bordered is-hoverable is-fullwidth" ]
                 [ thead [] [ tabellenKopf "Bezeichnung" "Betrag" ]
                 , tbody []
                     [ row "Kindergeld" (euro kindergeld)
@@ -1264,7 +1281,6 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
                     , row "Rechnung Ausgleichsanspruch" (euro kindErgebnis.auszugleichenderBetrag ++ " " ++ rechenzeichen ++ " " ++ euro kindErgebnis.betreuungsanteil ++ " = " ++ euro kindErgebnis.ausgleichsanspruch)
                     ]
                 ]
-                    ]
             , p [ class "mt-4 has-text-grey" ] [ text "Der Ausgleichsanspruch ist auf volle Euro aufzurunden." ]
             , viewGesamtergebnis
                 ((if mehrere then
@@ -1280,7 +1296,115 @@ viewKindRechenweg model ergebnis nr ( kind, kindErgebnis ) =
                 )
                 kindErgebnis.zahlbetrag
             ]
+                ]
         ]
+
+
+{-| Ergebniskarte: Was jeder Elternteil den volljährigen Kindern schuldet.
+-}
+viewAnKinder : List ( Int, ( Kind, KindErgebnis ) ) -> Html msg
+viewAnKinder volljaehrige =
+    let
+        zeilen ( index, ( kind, kindErgebnis ) ) =
+            let
+                name =
+                    "Kind " ++ String.fromInt (index + 1) ++ " (" ++ String.fromInt kind.alter ++ " Jahre): "
+            in
+            [ row (name ++ "Vater an das Kind") (euro kindErgebnis.unterhaltVater)
+            , row (name ++ "Mutter an das Kind") (euro kindErgebnis.unterhaltMutter)
+            ]
+                ++ (if kindErgebnis.fehlbetrag > 0 then
+                        [ row (name ++ "nicht gedeckter Bedarf") (euro kindErgebnis.fehlbetrag) ]
+
+                    else
+                        []
+                   )
+    in
+    if List.isEmpty volljaehrige then
+        text ""
+
+    else
+        table [ class "table is-striped is-bordered is-fullwidth asgla-an-kinder" ]
+            [ tbody [] (List.concatMap zeilen volljaehrige) ]
+
+
+{-| Rechenschritt 3 für ein volljähriges Kind: Teilschuld jedes Elternteils statt Ausgleich.
+-}
+viewVolljaehrigSchritt : Model -> Ergebnis -> Bool -> Kind -> KindErgebnis -> Html Msg
+viewVolljaehrigSchritt model ergebnis mehrere kind k =
+    let
+        gedeckelt quote obergrenze =
+            quote * k.gesamtbedarf > obergrenze + 0.005
+
+        vorwegabzug =
+            case k.nachrangMasse of
+                Just m ->
+                    [ row3 "Verfügbar nach angemessenem Selbstbehalt" (euro m.masseVater) (euro m.masseMutter)
+                    , row3 "Abzug der Haftungsbeträge vorrangiger Kinder" (euro m.vorrangVater) (euro m.vorrangMutter)
+                    , row3 "Bleibt für volljährige Kinder" (euro (max 0 (m.masseVater - m.vorrangVater))) (euro (max 0 (m.masseMutter - m.vorrangMutter)))
+                    ]
+
+                Nothing ->
+                    []
+
+        begrenzung person vorBegrenzung haftungsbetrag verteilbar =
+            if vorBegrenzung > haftungsbetrag + 0.005 then
+                [ viewBegrenzungHinweis person mehrere k.nachrangig vorBegrenzung haftungsbetrag verteilbar ]
+
+            else
+                []
+
+        getragen person =
+            Calculation.calculateBereitsGezahlterZusatzbedarf person kind.mehrbedarf kind.sonderbedarf kind.erbrachteLeistungen
+
+        absatz inhalt =
+            p [ class "mt-3" ] [ text inhalt ]
+    in
+    div [ class "schritt-abschnitt" ]
+        ([ viewSchrittKopf "3" "Unterhalt an das volljährige Kind"
+         , p [ class "asgla-help asgla-help-top" ]
+            [ text "Jeder Elternteil schuldet dem Kind seinen eigenen Anteil (§ 1606 Abs. 3 Satz 1 BGB). Zwischen den Eltern wird nichts verrechnet." ]
+         , table [ class "table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung" ]
+            [ thead []
+                [ tr []
+                    [ th [ class "has-text-left" ] [ text "Bezeichnung" ]
+                    , th [ class "has-text-right" ] [ text "Vater" ]
+                    , th [ class "has-text-right" ] [ text "Mutter" ]
+                    ]
+                ]
+            , tbody []
+                (vorwegabzug
+                    ++ [ row3 "Haftungsanteil" (prozent k.quoteVater) (prozent k.quoteMutter)
+                       , row3 ("Anteil am Gesamtbedarf von " ++ euro k.gesamtbedarf) (euro (k.quoteVater * k.gesamtbedarf)) (euro (k.quoteMutter * k.gesamtbedarf))
+                       , row3 "Obergrenze (allein nach eigenem Einkommen)" (euro k.obergrenzeVater) (euro k.obergrenzeMutter)
+                       , row3 "Haftungsbetrag" (euro k.haftungsbetragVater) (euro k.haftungsbetragMutter)
+                       , row3 "Zu zahlen an das Kind (auf volle Euro aufgerundet)" (euro k.unterhaltVater) (euro k.unterhaltMutter)
+                       ]
+                )
+            ]
+         ]
+            ++ begrenzung Vater k.haftungsbetragVaterVorBegrenzung k.haftungsbetragVater ergebnis.verteilbarerBetragVater
+            ++ begrenzung Mutter k.haftungsbetragMutterVorBegrenzung k.haftungsbetragMutter ergebnis.verteilbarerBetragMutter
+            ++ (if k.fehlbetrag > 0 then
+                    [ absatz ("Vom Bedarf bleiben " ++ euro k.fehlbetrag ++ " ungedeckt.") ]
+
+                else
+                    []
+               )
+            ++ (if k.fehlbetrag > 0 && (gedeckelt k.quoteVater k.obergrenzeVater || gedeckelt k.quoteMutter k.obergrenzeMutter) then
+                    [ absatz "Ob der andere Elternteil den durch die Obergrenze entstehenden Fehlbetrag auffüllen muss, ist nicht höchstrichterlich geklärt. Der Rechner legt ihn nicht um." ]
+
+                else
+                    []
+               )
+            ++ (if getragen Vater > 0 || getragen Mutter > 0 then
+                    [ absatz ("Bereits direkt getragen: Vater " ++ euro (getragen Vater) ++ ", Mutter " ++ euro (getragen Mutter) ++ ". Das ist nicht abgezogen. Mit Zustimmung des Kindes kann jeder Elternteil es auf seinen eigenen Anteil verrechnen.") ]
+
+                else
+                    []
+               )
+            ++ [ absatz ("Das volle Kindergeld ist beim Bedarf abgezogen (§ 1612b Abs. 1 Nr. 2 BGB). " ++ personToString kind.kindergeldEmpfaenger ++ " bezieht es und muss es dem Kind zukommen lassen.") ]
+        )
 
 
 viewGlossar : Html Msg
@@ -1474,13 +1598,6 @@ viewHHinweisAnteilEltern model nr kind elterenteil einkommen =
 viewZusatzbedarfLeistungen : Kind -> KindErgebnis -> Html Msg
 viewZusatzbedarfLeistungen kind ergebnis =
     let
-        anrechnungText =
-            if kind.alter < 18 then
-                "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: "
-
-            else
-                "Volljährig: keine Kindergeldanrechnung bei den Eltern"
-
         zusatzbedarfItems =
             List.map (\item -> ( "Mehrbedarf", item )) kind.mehrbedarf
                 ++ List.map (\item -> ( "Sonderbedarf", item )) kind.sonderbedarf
@@ -1562,8 +1679,8 @@ viewZusatzbedarfLeistungen kind ergebnis =
                         ]
                     ]
                 , tr []
-                    [ td [] [ text anrechnungText ]
-                    , td [] [ text anrechnungText ]
+                    [ td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
+                    , td [] [ text "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: " ]
                     ]
                 , tr []
                     [ td [] [ text (rechnung ergebnis.haftungsbetragVater paidByVater Vater ergebnis.anteilVaterGesamtbedarf) ]

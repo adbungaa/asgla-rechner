@@ -92,6 +92,8 @@ Der Barbedarf wird gem. § [1612b Abs. 1](https://gesetze.co/DE/BGB/1612b) BGB u
 
 Bei volljährigen Kindern wird dagegen das volle Kindergeld auf den Bedarf angerechnet (§ [1612b Abs. 1](https://gesetze.co/DE/BGB/1612b) Satz 1 Nr. 2 BGB). Einen Betreuungsanteil gibt es dann nicht, und das Kindergeld wird nicht zwischen den Eltern verrechnet.
 
+Der Unterhalt eines volljährigen Kindes geht nicht in den Ausgleich zwischen den Eltern ein. Jeder Elternteil schuldet dem Kind seinen eigenen Anteil (§ [1606 Abs. 3](https://gesetze.co/DE/BGB/1606) Satz 1 BGB), höchstens aber den Betrag, der sich allein aus seinem Einkommen ergäbe (BGH XII ZR 34/03). Bei nicht privilegierten Volljährigen werden vor der Quotenbildung die Haftungsbeträge der vorrangigen Kinder und der angemessene Selbstbehalt abgezogen.
+
 ### Regelbedarf (/Grundbedarf)
 
 Der Regelbedarf ist aus der Düsseldorfer Tabelle zu entnehmen, was durch den ASGLA-Rechner automatisch erfolgt. Maßgeblich für die Einkommensgruppe ist die Gesamtsumme der bereinigten Einkommen beider Eltern. Liegt der Haftungsanteil von einem der Elternteile bei 0 % (unter Ansatz des notwendigen Selbstbehalts) ist hingegen nur das Einkommen des anderen Elternteils für die Höhe des Regelbedarfs maßgeblich (OLG Karlsruhe v. 30.04.2025 – [5 UF 49/23](https://www.dejure.org/dienste/vernetzung/rechtsprechung?Text=5%20UF%2049%2F23), Rz. 30).
@@ -239,7 +241,7 @@ Das ergibt sich aus § [1612a Abs. 3](https://gesetze.co/DE/BGB/1612a) BGB: „D
 
 ### Es gibt im betroffenen Wechselmodell aber noch weitere Kinder!
 
-Fügen Sie im Reiter „Kind“ über „+ Kind hinzufügen“ weitere Kinder hinzu (höchstens sechs). Bedarf und Ausgleich werden für jedes Kind gesondert berechnet, je Kind auf volle Euro aufgerundet und anschließend miteinander verrechnet.
+Fügen Sie im Reiter „Kind“ über „+ Kind hinzufügen“ weitere Kinder hinzu (höchstens sechs). Jedes Kind wird gesondert berechnet. Die Ausgleichsbeträge der minderjährigen Kinder werden je Kind auf volle Euro aufgerundet und anschließend miteinander verrechnet. Für volljährige Kinder weist der Rechner aus, was jeder Elternteil dem Kind zahlt.
 
 Reicht der verteilbare Betrag eines Elternteils nicht für alle Kinder (Mangelfall), werden zuerst die minderjährigen und die privilegiert volljährigen Kinder bedient (§ [1609](https://gesetze.co/DE/BGB/1609) BGB). Gleichrangige Kinder werden im selben Verhältnis gekürzt: Verteilungsmasse geteilt durch die Summe der Einsätze, mal dem jeweiligen Einsatz. Übrige volljährige Kinder erhalten nur den Rest; ihnen gegenüber gilt der angemessene Selbstbehalt.
 

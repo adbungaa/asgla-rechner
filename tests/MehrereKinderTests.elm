@@ -168,6 +168,35 @@ suite =
                     |> List.drop 2
                     |> List.map (\k -> ( formatEuroRounded k.kindergeldAbzug, k.haftungsbetragVater + k.haftungsbetragMutter, k.zahlbetrag ))
                     |> Expect.equal [ ( "259,00", 0, 0 ) ]
+        , describe "Volljährige"
+            [ test "ihr Unterhalt geht ans Kind, mit Obergrenze, und nicht in den Elternsaldo" <|
+                \_ ->
+                    let
+                        ergebnis =
+                            calculateAusgleichsanspruch (modell "4000" "2500" [ kindMitAlter 8, kindMitAlter 14, kindMitAlter 19 ])
+                    in
+                    ( ergebnis.zahlbetrag
+                    , ergebnis.kinder |> List.drop 2 |> List.map (\k -> ( k.unterhaltVater, k.unterhaltMutter, k.fehlbetrag ))
+                    )
+                        |> Expect.equal ( 210, [ ( 635, 243, 92 ) ] )
+            , test "vor der Quote werden die Beträge der vorrangigen Kinder abgezogen" <|
+                \_ ->
+                    let
+                        basis =
+                            modell "4000" "2500" [ kindMitAlter 8, kindMitAlter 19 ]
+
+                        vater =
+                            basis.vater
+                    in
+                    (calculateAusgleichsanspruch { basis | vater = { vater | selbstbehalt = NotwendigErwerbstaetig "1450" } }).kinder
+                        |> List.drop 1
+                        |> List.map (\k -> formatEuroRounded (k.quoteVater * 100))
+                        |> Expect.equal [ "74,10" ]
+            , test "nur volljährige Kinder ergeben keinen Ausgleich zwischen den Eltern" <|
+                \_ ->
+                    (calculateAusgleichsanspruch (modell "4000" "2500" [ kindMitAlter 19, kindMitAlter 22 ])).zahlbetrag
+                        |> Expect.equal 0
+            ]
         , describe "Speichern und Laden"
             [ test "eine alte Datei mit einem Kind wird weiter gelesen" <|
                 \_ ->

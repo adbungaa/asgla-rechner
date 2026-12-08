@@ -157,6 +157,34 @@ encodeKindErgebnis kindergeld kind ergebnis =
         , ( "volljaehrig", Encode.bool (kind.alter >= 18) )
         , ( "kindergeldAbzug", euro ergebnis.kindergeldAbzug )
         , ( "kindergeldAnrechnung", euro ergebnis.kindergeldAnrechnung )
+        , ( "quoteVater", euro (ergebnis.quoteVater * 100) )
+        , ( "quoteMutter", euro (ergebnis.quoteMutter * 100) )
+        , ( "anteilQuoteVater", euro (ergebnis.quoteVater * ergebnis.gesamtbedarf) )
+        , ( "anteilQuoteMutter", euro (ergebnis.quoteMutter * ergebnis.gesamtbedarf) )
+        , ( "nachrangMasse"
+          , case ergebnis.nachrangMasse of
+                Just m ->
+                    Encode.object
+                        [ ( "masseVater", euro m.masseVater )
+                        , ( "masseMutter", euro m.masseMutter )
+                        , ( "vorrangVater", euro m.vorrangVater )
+                        , ( "vorrangMutter", euro m.vorrangMutter )
+                        ]
+
+                Nothing ->
+                    Encode.null
+          )
+        , ( "obergrenzeVater", euro ergebnis.obergrenzeVater )
+        , ( "obergrenzeMutter", euro ergebnis.obergrenzeMutter )
+        , ( "gedeckelt"
+          , Encode.bool
+                (ergebnis.quoteVater * ergebnis.gesamtbedarf > ergebnis.obergrenzeVater + 0.005
+                    || ergebnis.quoteMutter * ergebnis.gesamtbedarf > ergebnis.obergrenzeMutter + 0.005
+                )
+          )
+        , ( "unterhaltVater", euro ergebnis.unterhaltVater )
+        , ( "unterhaltMutter", euro ergebnis.unterhaltMutter )
+        , ( "fehlbetrag", euro ergebnis.fehlbetrag )
         , ( "kindergeldEmpfaenger", person kind.kindergeldEmpfaenger )
         , ( "betreuungsanteil", euro ergebnis.betreuungsanteil )
         , ( "baranteilVater", euro ergebnis.baranteilVater )

@@ -6700,16 +6700,24 @@ var $author$project$Calculation$ausgleichFuerKind = F6(
 			betreuungsanteil: betreuungsanteil,
 			differenzAnteil: differenzAnteil,
 			empfaenger: $author$project$Calculation$anderer(zahler),
+			fehlbetrag: 0,
 			gesamtbedarf: b.gesamtbedarf,
 			haftungsbetragMutter: haftungsbetragMutter,
-			haftungsbetragMutterVorBegrenzung: b.einsatzMutter,
+			haftungsbetragMutterVorBegrenzung: haftungsbetragMutter,
 			haftungsbetragVater: haftungsbetragVater,
-			haftungsbetragVaterVorBegrenzung: b.einsatzVater,
+			haftungsbetragVaterVorBegrenzung: haftungsbetragVater,
 			kindergeldAbzug: A2($author$project$Calculation$kindergeldAbzug, kindergeld, kind),
 			kindergeldAnrechnung: elternKindergeld / 2,
+			nachrangMasse: $elm$core$Maybe$Nothing,
 			nachrangig: $author$project$Calculation$istNachrangig(kind),
 			nichtanspruchsberechtigt: $author$project$Calculation$anderer(anspruchsberechtigt),
+			obergrenzeMutter: 0,
+			obergrenzeVater: 0,
+			quoteMutter: anteilMutter,
+			quoteVater: anteilVater,
 			regelbedarf: b.regelbedarf,
+			unterhaltMutter: 0,
+			unterhaltVater: 0,
 			zahlbetrag: $elm$core$Basics$ceiling(
 				$elm$core$Basics$abs(ausgleichsanspruch)),
 			zahler: zahler
@@ -6786,6 +6794,416 @@ var $author$project$Calculation$calculateVerteilbarerBetrag = F3(
 				$author$project$Utils$Format$renderSelbstbehaltBetrag(
 					A2($author$project$Calculation$selbstbehaltVon, person, model))));
 		return A2($elm$core$Basics$max, 0, bereinigtesEinkommen - selbstbehalt);
+	});
+var $author$project$Constants$getAltersgruppe = function (age) {
+	return (age <= 5) ? '0-5' : ((age <= 11) ? '6-11' : ((age <= 17) ? '12-17' : '18+'));
+};
+var $author$project$Constants$zahlungsdeckelTabelle2023 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 312},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 334},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 356},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 378},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 400},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 435},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 470},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 505},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 540},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 575},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 610},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 645},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 680},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 715},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 749}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 377},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 403},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 428},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 453},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 478},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 518},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 558},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 598},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 639},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 679},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 719},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 759},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 799},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 839},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 879}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 463},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 493},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 522},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 552},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 581},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 628},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 675},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 722},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 769},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 816},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 863},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 910},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 957},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 1004},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1051}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 378},
+					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 410},
+					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 441},
+					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 473},
+					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 504},
+					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 554},
+					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 605},
+					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 655},
+					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 705},
+					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 755},
+					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 806},
+					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 856},
+					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 906},
+					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 956},
+					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1006}
+				])
+		}
+		]),
+	jahr: '2023'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2024 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 355},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 490},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 643},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 720},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 797},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 835}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 509},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 581},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 625},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 669},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 713},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 757},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 801},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 845},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 889},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 933},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 977}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 520},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 553},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 585},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 617},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 649},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 701},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 753},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 804},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 856},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 907},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 959},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1011},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1062},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1114},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1165}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 543},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 632},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 798},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 853},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 908},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 963},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1018},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1073},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1128}
+				])
+		}
+		]),
+	jahr: '2024'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2025 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 354.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 489.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 644.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 721.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 798.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 836.5}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 510.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 582.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 626.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 670.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 715.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 759.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 803.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 848.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 892.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 936.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 980.5}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 521.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 554.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 586.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 619.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 651.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 703.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 755.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 807.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 859.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 911.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 963.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1015.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1067.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1119.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1170.5}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 438},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 473},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 542},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 633},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 799},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 854},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 910},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 965},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1021},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1076},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1131}
+				])
+		}
+		]),
+	jahr: '2025'
+};
+var $author$project$Constants$zahlungsdeckelTabelle2026 = {
+	eintraege: _List_fromArray(
+		[
+			{
+			altersgruppe: '0-5',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 356.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 381.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 405.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 429.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 454.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 493.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 531.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 570.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 609.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 648.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 687.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 726.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 765.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 804.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 842.5}
+				])
+		},
+			{
+			altersgruppe: '6-11',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 428.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 456.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 484.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 512.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 540.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 585.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 629.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 674.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 719.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 763.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 808.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 853.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 897.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 942.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 986.5}
+				])
+		},
+			{
+			altersgruppe: '12-17',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 523.5},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 556.5},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 589.5},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 621.5},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 654.5},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 706.5},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 759.5},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 811.5},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 863.5},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 915.5},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 968.5},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1020.5},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1072.5},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1124.5},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1176.5}
+				])
+		},
+			{
+			altersgruppe: '18+',
+			einkommensgruppen: _List_fromArray(
+				[
+					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
+					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
+					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 509},
+					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 544},
+					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 579},
+					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 635},
+					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 691},
+					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 747},
+					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 802},
+					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 858},
+					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 914},
+					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 970},
+					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1026},
+					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1082},
+					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1137}
+				])
+		}
+		]),
+	jahr: '2026'
+};
+var $author$project$Constants$getTabelleForYearHoechsbetrag = function (jahr) {
+	switch (jahr) {
+		case '2023':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2023);
+		case '2024':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2024);
+		case '2025':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2025);
+		case '2026':
+			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2026);
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$Constants$matchIncome = F2(
+	function (income, _v0) {
+		var einkommenVon = _v0.einkommenVon;
+		var einkommenBis = _v0.einkommenBis;
+		var regelbedarf = _v0.regelbedarf;
+		return ((_Utils_cmp(income, einkommenVon) > -1) && (_Utils_cmp(income, einkommenBis) < 1)) ? $elm$core$Maybe$Just(regelbedarf) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Constants$getHoechstbetrag = F3(
+	function (jahr, income, alter) {
+		return A2(
+			$elm$core$Maybe$andThen,
+			function (eintrag) {
+				return $elm$core$List$head(
+					A2(
+						$elm$core$List$filterMap,
+						$author$project$Constants$matchIncome(income),
+						eintrag.einkommensgruppen));
+			},
+			A2(
+				$elm$core$Maybe$andThen,
+				function (tabelle) {
+					return $elm$core$List$head(
+						A2(
+							$elm$core$List$filter,
+							function (e) {
+								return _Utils_eq(
+									e.altersgruppe,
+									$author$project$Constants$getAltersgruppe(alter));
+							},
+							tabelle.eintraege));
+				},
+				$author$project$Constants$getTabelleForYearHoechsbetrag(jahr)));
 	});
 var $elm$core$Basics$compare = _Utils_compare;
 var $elm$core$Dict$get = F2(
@@ -6954,9 +7372,6 @@ var $author$project$Constants$getKindergeld = function (jahr) {
 		$elm$core$Maybe$withDefault,
 		0,
 		A2($elm$core$Dict$get, jahr, $author$project$Constants$kindergeldTabelle));
-};
-var $author$project$Constants$getAltersgruppe = function (age) {
-	return (age <= 5) ? '0-5' : ((age <= 11) ? '6-11' : ((age <= 17) ? '12-17' : '18+'));
 };
 var $author$project$Constants$duesseldorferTabelle2023 = {
 	eintraege: _List_fromArray(
@@ -7332,13 +7747,6 @@ var $author$project$Constants$getTabelleForYear = function (jahr) {
 			return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Constants$matchIncome = F2(
-	function (income, _v0) {
-		var einkommenVon = _v0.einkommenVon;
-		var einkommenBis = _v0.einkommenBis;
-		var regelbedarf = _v0.regelbedarf;
-		return ((_Utils_cmp(income, einkommenVon) > -1) && (_Utils_cmp(income, einkommenBis) < 1)) ? $elm$core$Maybe$Just(regelbedarf) : $elm$core$Maybe$Nothing;
-	});
 var $author$project$Constants$getRegelbedarf = F3(
 	function (jahr, income, alter) {
 		return A2(
@@ -7365,7 +7773,6 @@ var $author$project$Constants$getRegelbedarf = F3(
 				},
 				$author$project$Constants$getTabelleForYear(jahr)));
 	});
-var $elm$core$List$map3 = _List_map3;
 var $author$project$Constants$selbstbehalte = $elm$core$Dict$fromList(
 	_List_fromArray(
 		[
@@ -7442,6 +7849,14 @@ var $author$project$Calculation$masseNachrang = F3(
 				return A3($author$project$Calculation$calculateVerteilbarerBetrag, bereinigtesEinkommen, person, model);
 		}
 	});
+var $elm$core$Basics$min = F2(
+	function (x, y) {
+		return (_Utils_cmp(x, y) < 0) ? x : y;
+	});
+var $elm$core$Tuple$pair = F2(
+	function (a, b) {
+		return _Utils_Tuple2(a, b);
+	});
 var $author$project$Elternteil$sumAbzugsposten = function (postenList) {
 	return $elm$core$List$sum(
 		A2(
@@ -7454,10 +7869,6 @@ var $author$project$Elternteil$sumAbzugsposten = function (postenList) {
 			},
 			postenList));
 };
-var $elm$core$Basics$min = F2(
-	function (x, y) {
-		return (_Utils_cmp(x, y) < 0) ? x : y;
-	});
 var $author$project$Calculation$verteileMangelfall = F2(
 	function (masse, einsaetze) {
 		var summe = function (nachrangig) {
@@ -7501,11 +7912,44 @@ var $author$project$Calculation$verteileMangelfall = F2(
 			},
 			einsaetze);
 	});
+var $author$project$Calculation$zusatzbedarf = function (kind) {
+	return $elm$core$List$sum(
+		A2(
+			$elm$core$List$map,
+			function (item) {
+				return A2(
+					$elm$core$Maybe$withDefault,
+					0,
+					$author$project$Utils$Format$formatInputToFloat(item.kosten));
+			},
+			_Utils_ap(kind.mehrbedarf, kind.sonderbedarf)));
+};
 var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 	var kindergeld = $author$project$Constants$getKindergeld(
 		$elm$core$String$trim(model.jahr));
+	var obergrenze = F3(
+		function (bereinigt, quote, b) {
+			return A2(
+				$elm$core$Maybe$withDefault,
+				A2($elm$core$Maybe$withDefault, 0, b.regelbedarf) - kindergeld,
+				A3(
+					$author$project$Constants$getHoechstbetrag,
+					model.jahr,
+					$elm$core$Basics$ceiling(bereinigt),
+					b.kind.alter)) + (quote * $author$project$Calculation$zusatzbedarf(b.kind));
+		});
 	var gesamtAbzugsVater = $author$project$Elternteil$sumAbzugsposten(model.vater.abzugsposten);
 	var gesamtAbzugsMutter = $author$project$Elternteil$sumAbzugsposten(model.mutter.abzugsposten);
+	var einsatz = F4(
+		function (bereinigt, quote, uebernommen, b) {
+			return (b.kind.alter < 18) ? A2(
+				$elm$core$Maybe$withDefault,
+				quote * b.gesamtbedarf,
+				uebernommen(b.kind.haftung)) : A2(
+				$elm$core$Basics$min,
+				quote * b.gesamtbedarf,
+				A3(obergrenze, bereinigt, quote, b));
+		});
 	var einkommenVater = $author$project$Elternteil$calculateEinkommen(model.vater);
 	var einkommenMutter = $author$project$Elternteil$calculateEinkommen(model.mutter);
 	var bereinigtesEinkommenVater = einkommenVater - gesamtAbzugsVater;
@@ -7533,50 +7977,143 @@ var $author$project$Calculation$calculateAusgleichsanspruch = function (model) {
 				return 0;
 			}
 		}();
-		return {
-			einsatzMutter: A2($elm$core$Maybe$withDefault, anteilMutter * gesamtbedarf, kind.haftung.mutterUebernommen),
-			einsatzVater: A2($elm$core$Maybe$withDefault, anteilVater * gesamtbedarf, kind.haftung.vaterUebernommen),
-			gesamtbedarf: gesamtbedarf,
-			kind: kind,
-			regelbedarf: regelbedarf
-		};
+		return {gesamtbedarf: gesamtbedarf, kind: kind, regelbedarf: regelbedarf};
 	};
 	var bedarfe = A2($elm$core$List$map, bedarf, model.kinder);
 	var haftungsbetraege = F3(
-		function (person, bereinigt, einsatz) {
+		function (person, bereinigt, einsaetze) {
 			return A2(
 				$author$project$Calculation$verteileMangelfall,
 				{
 					nachrang: A3($author$project$Calculation$masseNachrang, bereinigt, person, model),
 					vorrang: A3($author$project$Calculation$calculateVerteilbarerBetrag, bereinigt, person, model)
 				},
-				A2(
-					$elm$core$List$map,
-					function (b) {
-						return _Utils_Tuple2(
-							$author$project$Calculation$istNachrangig(b.kind),
-							einsatz(b));
-					},
-					bedarfe));
+				A3(
+					$elm$core$List$map2,
+					F2(
+						function (b, betrag) {
+							return _Utils_Tuple2(
+								$author$project$Calculation$istNachrangig(b.kind),
+								betrag);
+						}),
+					bedarfe,
+					einsaetze));
 		});
-	var kindErgebnisse = A4(
-		$elm$core$List$map3,
-		A3($author$project$Calculation$ausgleichFuerKind, kindergeld, anteilVater, anteilMutter),
-		bedarfe,
-		A3(
-			haftungsbetraege,
-			$author$project$Types$Vater,
-			bereinigtesEinkommenVater,
-			function ($) {
-				return $.einsatzVater;
-			}),
-		A3(
-			haftungsbetraege,
+	var vorrangSumme = F4(
+		function (person, bereinigt, anteil, uebernommen) {
+			return $elm$core$List$sum(
+				A3(
+					haftungsbetraege,
+					person,
+					bereinigt,
+					A2(
+						$elm$core$List$map,
+						function (b) {
+							return $author$project$Calculation$istNachrangig(b.kind) ? 0 : A4(einsatz, bereinigt, anteil, uebernommen, b);
+						},
+						bedarfe)));
+		});
+	var nachrangMasse = {
+		masseMutter: A3($author$project$Calculation$masseNachrang, bereinigtesEinkommenMutter, $author$project$Types$Mutter, model),
+		masseVater: A3($author$project$Calculation$masseNachrang, bereinigtesEinkommenVater, $author$project$Types$Vater, model),
+		vorrangMutter: A4(
+			vorrangSumme,
 			$author$project$Types$Mutter,
 			bereinigtesEinkommenMutter,
+			anteilMutter,
 			function ($) {
-				return $.einsatzMutter;
-			}));
+				return $.mutterUebernommen;
+			}),
+		vorrangVater: A4(
+			vorrangSumme,
+			$author$project$Types$Vater,
+			bereinigtesEinkommenVater,
+			anteilVater,
+			function ($) {
+				return $.vaterUebernommen;
+			})
+	};
+	var restMutter = A2($elm$core$Basics$max, 0, nachrangMasse.masseMutter - nachrangMasse.vorrangMutter);
+	var restVater = A2($elm$core$Basics$max, 0, nachrangMasse.masseVater - nachrangMasse.vorrangVater);
+	var quoten = function (b) {
+		return $author$project$Calculation$istNachrangig(b.kind) ? _Utils_Tuple2(
+			A2($author$project$Calculation$calculateAnteil, restVater, restVater + restMutter),
+			A2($author$project$Calculation$calculateAnteil, restMutter, restVater + restMutter)) : _Utils_Tuple2(anteilVater, anteilMutter);
+	};
+	var einsaetzeMutter = A2(
+		$elm$core$List$map,
+		function (b) {
+			return A4(
+				einsatz,
+				bereinigtesEinkommenMutter,
+				quoten(b).b,
+				function ($) {
+					return $.mutterUebernommen;
+				},
+				b);
+		},
+		bedarfe);
+	var einsaetzeVater = A2(
+		$elm$core$List$map,
+		function (b) {
+			return A4(
+				einsatz,
+				bereinigtesEinkommenVater,
+				quoten(b).a,
+				function ($) {
+					return $.vaterUebernommen;
+				},
+				b);
+		},
+		bedarfe);
+	var kindErgebnis = F2(
+		function (_v1, _v3) {
+			var b = _v1.a;
+			var _v2 = _v1.b;
+			var einsatzVater = _v2.a;
+			var einsatzMutter = _v2.b;
+			var haftungVater = _v3.a;
+			var haftungMutter = _v3.b;
+			var unterhaltVater = $elm$core$Basics$ceiling(
+				$author$project$Calculation$aufCent(haftungVater));
+			var unterhaltMutter = $elm$core$Basics$ceiling(
+				$author$project$Calculation$aufCent(haftungMutter));
+			var basis = A6($author$project$Calculation$ausgleichFuerKind, kindergeld, anteilVater, anteilMutter, b, haftungVater, haftungMutter);
+			var _v0 = quoten(b);
+			var quoteVater = _v0.a;
+			var quoteMutter = _v0.b;
+			var gemeinsam = _Utils_update(
+				basis,
+				{haftungsbetragMutterVorBegrenzung: einsatzMutter, haftungsbetragVaterVorBegrenzung: einsatzVater, quoteMutter: quoteMutter, quoteVater: quoteVater});
+			return (b.kind.alter < 18) ? gemeinsam : _Utils_update(
+				gemeinsam,
+				{
+					ausgleichsanspruch: 0,
+					fehlbetrag: A2(
+						$elm$core$Basics$max,
+						0,
+						$author$project$Calculation$aufCent((b.gesamtbedarf - unterhaltVater) - unterhaltMutter)),
+					nachrangMasse: $author$project$Calculation$istNachrangig(b.kind) ? $elm$core$Maybe$Just(nachrangMasse) : $elm$core$Maybe$Nothing,
+					obergrenzeMutter: A3(obergrenze, bereinigtesEinkommenMutter, quoteMutter, b),
+					obergrenzeVater: A3(obergrenze, bereinigtesEinkommenVater, quoteVater, b),
+					unterhaltMutter: unterhaltMutter,
+					unterhaltVater: unterhaltVater,
+					zahlbetrag: 0
+				});
+		});
+	var kindErgebnisse = A3(
+		$elm$core$List$map2,
+		kindErgebnis,
+		A3(
+			$elm$core$List$map2,
+			$elm$core$Tuple$pair,
+			bedarfe,
+			A3($elm$core$List$map2, $elm$core$Tuple$pair, einsaetzeVater, einsaetzeMutter)),
+		A3(
+			$elm$core$List$map2,
+			$elm$core$Tuple$pair,
+			A3(haftungsbetraege, $author$project$Types$Vater, bereinigtesEinkommenVater, einsaetzeVater),
+			A3(haftungsbetraege, $author$project$Types$Mutter, bereinigtesEinkommenMutter, einsaetzeMutter)));
 	var saldo = $elm$core$List$sum(
 		A2(
 			$elm$core$List$map,
@@ -8225,6 +8762,63 @@ var $author$project$ImportExport$encodeKindErgebnis = F3(
 					'kindergeldAnrechnung',
 					euro(ergebnis.kindergeldAnrechnung)),
 					_Utils_Tuple2(
+					'quoteVater',
+					euro(ergebnis.quoteVater * 100)),
+					_Utils_Tuple2(
+					'quoteMutter',
+					euro(ergebnis.quoteMutter * 100)),
+					_Utils_Tuple2(
+					'anteilQuoteVater',
+					euro(ergebnis.quoteVater * ergebnis.gesamtbedarf)),
+					_Utils_Tuple2(
+					'anteilQuoteMutter',
+					euro(ergebnis.quoteMutter * ergebnis.gesamtbedarf)),
+					_Utils_Tuple2(
+					'nachrangMasse',
+					function () {
+						var _v0 = ergebnis.nachrangMasse;
+						if (_v0.$ === 'Just') {
+							var m = _v0.a;
+							return $elm$json$Json$Encode$object(
+								_List_fromArray(
+									[
+										_Utils_Tuple2(
+										'masseVater',
+										euro(m.masseVater)),
+										_Utils_Tuple2(
+										'masseMutter',
+										euro(m.masseMutter)),
+										_Utils_Tuple2(
+										'vorrangVater',
+										euro(m.vorrangVater)),
+										_Utils_Tuple2(
+										'vorrangMutter',
+										euro(m.vorrangMutter))
+									]));
+						} else {
+							return $elm$json$Json$Encode$null;
+						}
+					}()),
+					_Utils_Tuple2(
+					'obergrenzeVater',
+					euro(ergebnis.obergrenzeVater)),
+					_Utils_Tuple2(
+					'obergrenzeMutter',
+					euro(ergebnis.obergrenzeMutter)),
+					_Utils_Tuple2(
+					'gedeckelt',
+					$elm$json$Json$Encode$bool(
+						(_Utils_cmp(ergebnis.quoteVater * ergebnis.gesamtbedarf, ergebnis.obergrenzeVater + 0.005) > 0) || (_Utils_cmp(ergebnis.quoteMutter * ergebnis.gesamtbedarf, ergebnis.obergrenzeMutter + 0.005) > 0))),
+					_Utils_Tuple2(
+					'unterhaltVater',
+					euro(ergebnis.unterhaltVater)),
+					_Utils_Tuple2(
+					'unterhaltMutter',
+					euro(ergebnis.unterhaltMutter)),
+					_Utils_Tuple2(
+					'fehlbetrag',
+					euro(ergebnis.fehlbetrag)),
+					_Utils_Tuple2(
 					'kindergeldEmpfaenger',
 					person(kind.kindergeldEmpfaenger)),
 					_Utils_Tuple2(
@@ -8278,13 +8872,13 @@ var $author$project$ImportExport$encodeKindErgebnis = F3(
 					'hftInput',
 					$elm$json$Json$Encode$string(
 						function () {
-							var _v0 = haftung.quelle;
-							if (_v0.$ === 'Just') {
-								if (_v0.a.$ === 'Vorschlag') {
-									var _v1 = _v0.a;
+							var _v1 = haftung.quelle;
+							if (_v1.$ === 'Just') {
+								if (_v1.a.$ === 'Vorschlag') {
+									var _v2 = _v1.a;
 									return 'Vorschlag';
 								} else {
-									var _v2 = _v0.a;
+									var _v3 = _v1.a;
 									return 'Individuell';
 								}
 							} else {
@@ -13463,10 +14057,6 @@ var $folkertdev$elm_flate$LengthLimitedHuffmanCodes$package = function (nodes) {
 		return nodes;
 	}
 };
-var $elm$core$Tuple$pair = F2(
-	function (a, b) {
-		return _Utils_Tuple2(a, b);
-	});
 var $elm$core$Array$repeat = F2(
 	function (n, e) {
 		return A2(
@@ -17915,406 +18505,6 @@ var $author$project$View$Components$hatHinweis = F3(
 	function (hinweise, kind, _v0) {
 		return hinweise.begrenztVater || (hinweise.begrenztMutter || ((hinweise.deckelVater && _Utils_eq(kind.haftung.vaterUebernommen, $elm$core$Maybe$Nothing)) || (hinweise.deckelMutter && _Utils_eq(kind.haftung.mutterUebernommen, $elm$core$Maybe$Nothing))));
 	});
-var $author$project$Constants$zahlungsdeckelTabelle2023 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 312},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 334},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 356},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 378},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 400},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 435},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 470},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 505},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 540},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 575},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 610},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 645},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 680},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 715},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 749}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 377},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 403},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 428},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 453},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 478},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 518},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 558},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 598},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 639},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 679},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 719},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 759},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 799},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 839},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 879}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 463},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 493},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 522},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 552},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 581},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 628},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 675},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 722},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 769},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 816},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 863},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 910},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 957},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 1004},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1051}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 1900, einkommenVon: 0, regelbedarf: 378},
-					{einkommenBis: 2300, einkommenVon: 1901, regelbedarf: 410},
-					{einkommenBis: 2700, einkommenVon: 2301, regelbedarf: 441},
-					{einkommenBis: 3100, einkommenVon: 2701, regelbedarf: 473},
-					{einkommenBis: 3500, einkommenVon: 3101, regelbedarf: 504},
-					{einkommenBis: 3900, einkommenVon: 3501, regelbedarf: 554},
-					{einkommenBis: 4300, einkommenVon: 3901, regelbedarf: 605},
-					{einkommenBis: 4700, einkommenVon: 4301, regelbedarf: 655},
-					{einkommenBis: 5100, einkommenVon: 4701, regelbedarf: 705},
-					{einkommenBis: 5500, einkommenVon: 5101, regelbedarf: 755},
-					{einkommenBis: 6200, einkommenVon: 5501, regelbedarf: 806},
-					{einkommenBis: 7000, einkommenVon: 6201, regelbedarf: 856},
-					{einkommenBis: 8000, einkommenVon: 7001, regelbedarf: 906},
-					{einkommenBis: 9500, einkommenVon: 8001, regelbedarf: 956},
-					{einkommenBis: 11000, einkommenVon: 9501, regelbedarf: 1006}
-				])
-		}
-		]),
-	jahr: '2023'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2024 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 355},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 490},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 643},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 720},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 797},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 835}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 509},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 581},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 625},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 669},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 713},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 757},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 801},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 845},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 889},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 933},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 977}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 520},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 553},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 585},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 617},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 649},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 701},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 753},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 804},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 856},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 907},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 959},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1011},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1062},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1114},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1165}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 543},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 632},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 798},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 853},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 908},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 963},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1018},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1073},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1128}
-				])
-		}
-		]),
-	jahr: '2024'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2025 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 354.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 379.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 403.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 427.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 451.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 489.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 528.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 567.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 605.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 644.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 682.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 721.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 759.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 798.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 836.5}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 426.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 454.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 482.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 510.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 537.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 582.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 626.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 670.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 715.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 759.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 803.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 848.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 892.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 936.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 980.5}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 521.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 554.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 586.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 619.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 651.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 703.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 755.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 807.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 859.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 911.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 963.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1015.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1067.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1119.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1170.5}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 438},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 473},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 508},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 542},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 577},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 633},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 688},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 743},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 799},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 854},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 910},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 965},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1021},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1076},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1131}
-				])
-		}
-		]),
-	jahr: '2025'
-};
-var $author$project$Constants$zahlungsdeckelTabelle2026 = {
-	eintraege: _List_fromArray(
-		[
-			{
-			altersgruppe: '0-5',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 356.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 381.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 405.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 429.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 454.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 493.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 531.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 570.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 609.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 648.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 687.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 726.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 765.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 804.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 842.5}
-				])
-		},
-			{
-			altersgruppe: '6-11',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 428.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 456.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 484.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 512.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 540.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 585.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 629.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 674.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 719.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 763.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 808.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 853.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 897.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 942.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 986.5}
-				])
-		},
-			{
-			altersgruppe: '12-17',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 523.5},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 556.5},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 589.5},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 621.5},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 654.5},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 706.5},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 759.5},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 811.5},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 863.5},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 915.5},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 968.5},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 1020.5},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1072.5},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1124.5},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1176.5}
-				])
-		},
-			{
-			altersgruppe: '18+',
-			einkommensgruppen: _List_fromArray(
-				[
-					{einkommenBis: 2100, einkommenVon: 0, regelbedarf: 439},
-					{einkommenBis: 2500, einkommenVon: 2101, regelbedarf: 474},
-					{einkommenBis: 2900, einkommenVon: 2501, regelbedarf: 509},
-					{einkommenBis: 3300, einkommenVon: 2901, regelbedarf: 544},
-					{einkommenBis: 3700, einkommenVon: 3301, regelbedarf: 579},
-					{einkommenBis: 4100, einkommenVon: 3701, regelbedarf: 635},
-					{einkommenBis: 4500, einkommenVon: 4101, regelbedarf: 691},
-					{einkommenBis: 4900, einkommenVon: 4501, regelbedarf: 747},
-					{einkommenBis: 5300, einkommenVon: 4901, regelbedarf: 802},
-					{einkommenBis: 5700, einkommenVon: 5301, regelbedarf: 858},
-					{einkommenBis: 6400, einkommenVon: 5701, regelbedarf: 914},
-					{einkommenBis: 7200, einkommenVon: 6401, regelbedarf: 970},
-					{einkommenBis: 8200, einkommenVon: 7201, regelbedarf: 1026},
-					{einkommenBis: 9700, einkommenVon: 8201, regelbedarf: 1082},
-					{einkommenBis: 11200, einkommenVon: 9701, regelbedarf: 1137}
-				])
-		}
-		]),
-	jahr: '2026'
-};
-var $author$project$Constants$getTabelleForYearHoechsbetrag = function (jahr) {
-	switch (jahr) {
-		case '2023':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2023);
-		case '2024':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2024);
-		case '2025':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2025);
-		case '2026':
-			return $elm$core$Maybe$Just($author$project$Constants$zahlungsdeckelTabelle2026);
-		default:
-			return $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Constants$getHoechstbetrag = F3(
-	function (jahr, income, alter) {
-		return A2(
-			$elm$core$Maybe$andThen,
-			function (eintrag) {
-				return $elm$core$List$head(
-					A2(
-						$elm$core$List$filterMap,
-						$author$project$Constants$matchIncome(income),
-						eintrag.einkommensgruppen));
-			},
-			A2(
-				$elm$core$Maybe$andThen,
-				function (tabelle) {
-					return $elm$core$List$head(
-						A2(
-							$elm$core$List$filter,
-							function (e) {
-								return _Utils_eq(
-									e.altersgruppe,
-									$author$project$Constants$getAltersgruppe(alter));
-							},
-							tabelle.eintraege));
-				},
-				$author$project$Constants$getTabelleForYearHoechsbetrag(jahr)));
-	});
 var $author$project$View$Components$kindHinweise = F4(
 	function (model, ergebnis, kind, kindErgebnis) {
 		var fallback = A2($elm$core$Maybe$withDefault, 0, kindErgebnis.regelbedarf) - ((kind.alter < 18) ? ($author$project$Constants$getKindergeld(model.jahr) / 2) : $author$project$Constants$getKindergeld(model.jahr));
@@ -18329,12 +18519,12 @@ var $author$project$View$Components$kindHinweise = F4(
 		return {
 			begrenztMutter: _Utils_cmp(kindErgebnis.haftungsbetragMutterVorBegrenzung, kindErgebnis.haftungsbetragMutter + 0.005) > 0,
 			begrenztVater: _Utils_cmp(kindErgebnis.haftungsbetragVaterVorBegrenzung, kindErgebnis.haftungsbetragVater + 0.005) > 0,
-			deckelMutter: _Utils_cmp(
+			deckelMutter: (kind.alter < 18) && (_Utils_cmp(
 				A2($elm$core$Maybe$withDefault, 0, kind.haftung.mutterSpiegel),
-				mutter) > 0,
-			deckelVater: _Utils_cmp(
+				mutter) > 0),
+			deckelVater: (kind.alter < 18) && (_Utils_cmp(
 				A2($elm$core$Maybe$withDefault, 0, kind.haftung.vaterSpiegel),
-				vater) > 0,
+				vater) > 0),
 			hoechstbetragMutter: mutter,
 			hoechstbetragVater: vater
 		};
@@ -18440,6 +18630,47 @@ var $author$project$View$Components$tabellenKopf = F2(
 var $elm$html$Html$table = _VirtualDom_node('table');
 var $elm$html$Html$tbody = _VirtualDom_node('tbody');
 var $elm$html$Html$thead = _VirtualDom_node('thead');
+var $author$project$View$Components$viewAnKinder = function (volljaehrige) {
+	var zeilen = function (_v0) {
+		var index = _v0.a;
+		var _v1 = _v0.b;
+		var kind = _v1.a;
+		var kindErgebnis = _v1.b;
+		var name = 'Kind ' + ($elm$core$String$fromInt(index + 1) + (' (' + ($elm$core$String$fromInt(kind.alter) + ' Jahre): ')));
+		return _Utils_ap(
+			_List_fromArray(
+				[
+					A2(
+					$author$project$View$Components$row,
+					name + 'Vater an das Kind',
+					$author$project$View$Components$euro(kindErgebnis.unterhaltVater)),
+					A2(
+					$author$project$View$Components$row,
+					name + 'Mutter an das Kind',
+					$author$project$View$Components$euro(kindErgebnis.unterhaltMutter))
+				]),
+			(kindErgebnis.fehlbetrag > 0) ? _List_fromArray(
+				[
+					A2(
+					$author$project$View$Components$row,
+					name + 'nicht gedeckter Bedarf',
+					$author$project$View$Components$euro(kindErgebnis.fehlbetrag))
+				]) : _List_Nil);
+	};
+	return $elm$core$List$isEmpty(volljaehrige) ? $elm$html$Html$text('') : A2(
+		$elm$html$Html$table,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('table is-striped is-bordered is-fullwidth asgla-an-kinder')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$tbody,
+				_List_Nil,
+				A2($elm$core$List$concatMap, zeilen, volljaehrige))
+			]));
+};
 var $author$project$View$Components$viewErgebnisPerson = F2(
 	function (rolle, person) {
 		var klasse = function () {
@@ -19030,6 +19261,196 @@ var $author$project$View$Components$viewSchrittKopf = F2(
 						]))
 				]));
 	});
+var $author$project$View$Components$viewVolljaehrigSchritt = F5(
+	function (model, ergebnis, mehrere, kind, k) {
+		var vorwegabzug = function () {
+			var _v0 = k.nachrangMasse;
+			if (_v0.$ === 'Just') {
+				var m = _v0.a;
+				return _List_fromArray(
+					[
+						A3(
+						$author$project$View$Components$row3,
+						'Verfügbar nach angemessenem Selbstbehalt',
+						$author$project$View$Components$euro(m.masseVater),
+						$author$project$View$Components$euro(m.masseMutter)),
+						A3(
+						$author$project$View$Components$row3,
+						'Abzug der Haftungsbeträge vorrangiger Kinder',
+						$author$project$View$Components$euro(m.vorrangVater),
+						$author$project$View$Components$euro(m.vorrangMutter)),
+						A3(
+						$author$project$View$Components$row3,
+						'Bleibt für volljährige Kinder',
+						$author$project$View$Components$euro(
+							A2($elm$core$Basics$max, 0, m.masseVater - m.vorrangVater)),
+						$author$project$View$Components$euro(
+							A2($elm$core$Basics$max, 0, m.masseMutter - m.vorrangMutter)))
+					]);
+			} else {
+				return _List_Nil;
+			}
+		}();
+		var getragen = function (person) {
+			return A4($author$project$Calculation$calculateBereitsGezahlterZusatzbedarf, person, kind.mehrbedarf, kind.sonderbedarf, kind.erbrachteLeistungen);
+		};
+		var gedeckelt = F2(
+			function (quote, obergrenze) {
+				return _Utils_cmp(quote * k.gesamtbedarf, obergrenze + 0.005) > 0;
+			});
+		var begrenzung = F4(
+			function (person, vorBegrenzung, haftungsbetrag, verteilbar) {
+				return (_Utils_cmp(vorBegrenzung, haftungsbetrag + 0.005) > 0) ? _List_fromArray(
+					[
+						A6($author$project$View$Components$viewBegrenzungHinweis, person, mehrere, k.nachrangig, vorBegrenzung, haftungsbetrag, verteilbar)
+					]) : _List_Nil;
+			});
+		var absatz = function (inhalt) {
+			return A2(
+				$elm$html$Html$p,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('mt-3')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text(inhalt)
+					]));
+		};
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					$elm$html$Html$Attributes$class('schritt-abschnitt')
+				]),
+			_Utils_ap(
+				_List_fromArray(
+					[
+						A2($author$project$View$Components$viewSchrittKopf, '3', 'Unterhalt an das volljährige Kind'),
+						A2(
+						$elm$html$Html$p,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text('Jeder Elternteil schuldet dem Kind seinen eigenen Anteil (§ 1606 Abs. 3 Satz 1 BGB). Zwischen den Eltern wird nichts verrechnet.')
+							])),
+						A2(
+						$elm$html$Html$table,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung')
+							]),
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$thead,
+								_List_Nil,
+								_List_fromArray(
+									[
+										A2(
+										$elm$html$Html$tr,
+										_List_Nil,
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$th,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('has-text-left')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Bezeichnung')
+													])),
+												A2(
+												$elm$html$Html$th,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('has-text-right')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Vater')
+													])),
+												A2(
+												$elm$html$Html$th,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('has-text-right')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Mutter')
+													]))
+											]))
+									])),
+								A2(
+								$elm$html$Html$tbody,
+								_List_Nil,
+								_Utils_ap(
+									vorwegabzug,
+									_List_fromArray(
+										[
+											A3(
+											$author$project$View$Components$row3,
+											'Haftungsanteil',
+											$author$project$View$Components$prozent(k.quoteVater),
+											$author$project$View$Components$prozent(k.quoteMutter)),
+											A3(
+											$author$project$View$Components$row3,
+											'Anteil am Gesamtbedarf von ' + $author$project$View$Components$euro(k.gesamtbedarf),
+											$author$project$View$Components$euro(k.quoteVater * k.gesamtbedarf),
+											$author$project$View$Components$euro(k.quoteMutter * k.gesamtbedarf)),
+											A3(
+											$author$project$View$Components$row3,
+											'Obergrenze (allein nach eigenem Einkommen)',
+											$author$project$View$Components$euro(k.obergrenzeVater),
+											$author$project$View$Components$euro(k.obergrenzeMutter)),
+											A3(
+											$author$project$View$Components$row3,
+											'Haftungsbetrag',
+											$author$project$View$Components$euro(k.haftungsbetragVater),
+											$author$project$View$Components$euro(k.haftungsbetragMutter)),
+											A3(
+											$author$project$View$Components$row3,
+											'Zu zahlen an das Kind (auf volle Euro aufgerundet)',
+											$author$project$View$Components$euro(k.unterhaltVater),
+											$author$project$View$Components$euro(k.unterhaltMutter))
+										])))
+							]))
+					]),
+				_Utils_ap(
+					A4(begrenzung, $author$project$Types$Vater, k.haftungsbetragVaterVorBegrenzung, k.haftungsbetragVater, ergebnis.verteilbarerBetragVater),
+					_Utils_ap(
+						A4(begrenzung, $author$project$Types$Mutter, k.haftungsbetragMutterVorBegrenzung, k.haftungsbetragMutter, ergebnis.verteilbarerBetragMutter),
+						_Utils_ap(
+							(k.fehlbetrag > 0) ? _List_fromArray(
+								[
+									absatz(
+									'Vom Bedarf bleiben ' + ($author$project$View$Components$euro(k.fehlbetrag) + ' ungedeckt.'))
+								]) : _List_Nil,
+							_Utils_ap(
+								((k.fehlbetrag > 0) && (A2(gedeckelt, k.quoteVater, k.obergrenzeVater) || A2(gedeckelt, k.quoteMutter, k.obergrenzeMutter))) ? _List_fromArray(
+									[
+										absatz('Ob der andere Elternteil den durch die Obergrenze entstehenden Fehlbetrag auffüllen muss, ist nicht höchstrichterlich geklärt. Der Rechner legt ihn nicht um.')
+									]) : _List_Nil,
+								_Utils_ap(
+									((getragen($author$project$Types$Vater) > 0) || (getragen($author$project$Types$Mutter) > 0)) ? _List_fromArray(
+										[
+											absatz(
+											'Bereits direkt getragen: Vater ' + ($author$project$View$Components$euro(
+												getragen($author$project$Types$Vater)) + (', Mutter ' + ($author$project$View$Components$euro(
+												getragen($author$project$Types$Mutter)) + '. Das ist nicht abgezogen. Mit Zustimmung des Kindes kann jeder Elternteil es auf seinen eigenen Anteil verrechnen.'))))
+										]) : _List_Nil,
+									_List_fromArray(
+										[
+											absatz(
+											'Das volle Kindergeld ist beim Bedarf abgezogen (§ 1612b Abs. 1 Nr. 2 BGB). ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + ' bezieht es und muss es dem Kind zukommen lassen.'))
+										]))))))));
+	});
 var $author$project$Types$ApplyHaftungsbetraege = F3(
 	function (a, b, c) {
 		return {$: 'ApplyHaftungsbetraege', a: a, b: b, c: c};
@@ -19244,7 +19665,6 @@ var $author$project$View$Components$viewZusatzbedarfLeistungen = F2(
 			paidBy($author$project$Types$Mutter));
 		var paidByVater = sumItems(
 			paidBy($author$project$Types$Vater));
-		var anrechnungText = (kind.alter < 18) ? 'Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ' : 'Volljährig: keine Kindergeldanrechnung bei den Eltern';
 		var anrechnung = function (person) {
 			return _Utils_eq(kind.kindergeldEmpfaenger, person) ? ergebnis.kindergeldAnrechnung : 0;
 		};
@@ -19382,14 +19802,14 @@ var $author$project$View$Components$viewZusatzbedarfLeistungen = F2(
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text(anrechnungText)
+													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
 												])),
 											A2(
 											$elm$html$Html$td,
 											_List_Nil,
 											_List_fromArray(
 												[
-													$elm$html$Html$text(anrechnungText)
+													$elm$html$Html$text('Anrechnung hälftiges Kindergeld beim Kindergeldempfänger: ')
 												]))
 										])),
 									A2(
@@ -19668,223 +20088,216 @@ var $author$project$View$Components$viewKindRechenweg = F4(
 														]))))))
 								]))
 						])),
-					A2(
+					(kind.alter >= 18) ? A5($author$project$View$Components$viewVolljaehrigSchritt, model, ergebnis, mehrere, kind, kindErgebnis) : A2(
 					$elm$html$Html$div,
+					_List_Nil,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('schritt-abschnitt')
-						]),
-					_List_fromArray(
-						[
-							A2($author$project$View$Components$viewSchrittKopf, '3', 'Kostenanteile & Ausgleich vor Kindergeldverrechnung'),
 							A2(
-							$elm$html$Html$p,
+							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
+									$elm$html$Html$Attributes$class('schritt-abschnitt')
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(
-									'Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert.' + (mehrere ? ' Der verteilbare Betrag eines Elternteils steht für alle Kinder zusammen zur Verfügung. Reicht er nicht, werden gleichrangige Kinder im selben Verhältnis gekürzt (Mangelfall).' : ''))
-								])),
-							A2(
-							$elm$html$Html$table,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung')
-								]),
-							_List_fromArray(
-								[
+									A2($author$project$View$Components$viewSchrittKopf, '3', 'Kostenanteile & Ausgleich vor Kindergeldverrechnung'),
 									A2(
-									$elm$html$Html$thead,
-									_List_Nil,
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text(
+											'Der Haftungsbetrag ergibt sich aus dem Haftungsanteil am Gesamtbedarf und wird auf den verteilbaren Betrag begrenzt. Bei übernommenen Beträgen gilt der übernommene Wert.' + (mehrere ? ' Der verteilbare Betrag eines Elternteils steht für alle Kinder zusammen zur Verfügung. Reicht er nicht, werden gleichrangige Kinder im selben Verhältnis gekürzt (Mangelfall).' : ''))
+										])),
+									A2(
+									$elm$html$Html$table,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('table is-striped is-bordered is-hoverable is-fullwidth asgla-herleitung')
+										]),
 									_List_fromArray(
 										[
 											A2(
-											$elm$html$Html$tr,
+											$elm$html$Html$thead,
 											_List_Nil,
 											_List_fromArray(
 												[
 													A2(
-													$elm$html$Html$th,
+													$elm$html$Html$tr,
+													_List_Nil,
 													_List_fromArray(
 														[
-															$elm$html$Html$Attributes$class('has-text-left')
-														]),
-													_List_fromArray(
-														[
-															$elm$html$Html$text('Bezeichnung')
-														])),
-													A2(
-													$elm$html$Html$th,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('has-text-right')
-														]),
-													_List_fromArray(
-														[
-															$elm$html$Html$text('Vater')
-														])),
-													A2(
-													$elm$html$Html$th,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('has-text-right')
-														]),
-													_List_fromArray(
-														[
-															$elm$html$Html$text('Mutter')
+															A2(
+															$elm$html$Html$th,
+															_List_fromArray(
+																[
+																	$elm$html$Html$Attributes$class('has-text-left')
+																]),
+															_List_fromArray(
+																[
+																	$elm$html$Html$text('Bezeichnung')
+																])),
+															A2(
+															$elm$html$Html$th,
+															_List_fromArray(
+																[
+																	$elm$html$Html$Attributes$class('has-text-right')
+																]),
+															_List_fromArray(
+																[
+																	$elm$html$Html$text('Vater')
+																])),
+															A2(
+															$elm$html$Html$th,
+															_List_fromArray(
+																[
+																	$elm$html$Html$Attributes$class('has-text-right')
+																]),
+															_List_fromArray(
+																[
+																	$elm$html$Html$text('Mutter')
+																]))
 														]))
-												]))
-										])),
-									A2(
-									$elm$html$Html$tbody,
-									_List_Nil,
-									_Utils_ap(
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$tr,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(
-														$elm$html$Html$td,
-														_List_fromArray(
-															[
-																$elm$html$Html$Attributes$class('has-text-left'),
-																A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
-															]),
-														_List_fromArray(
-															[
-																$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
-															])),
-														A2(
-														$elm$html$Html$td,
-														_List_fromArray(
-															[
-																A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
-																$elm$html$Html$Attributes$class('has-text-centered'),
-																A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
-																A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
-															]),
-														_List_fromArray(
-															[
-																$elm$html$Html$text(
-																$author$project$View$Components$euro(kindErgebnis.gesamtbedarf))
-															]))
-													])),
-												A3(
-												$author$project$View$Components$row3,
-												'Haftungsanteil (siehe Schritt 1)',
-												$author$project$View$Components$prozent(ergebnis.haftungsanteilVater),
-												$author$project$View$Components$prozent(ergebnis.haftungsanteilMutter)),
-												A3(
-												$author$project$View$Components$row3,
-												'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)',
-												$author$project$View$Components$euro(ergebnis.haftungsanteilVater * kindErgebnis.gesamtbedarf),
-												$author$project$View$Components$euro(ergebnis.haftungsanteilMutter * kindErgebnis.gesamtbedarf))
-											]),
-										_Utils_ap(
-											hatUebernommenenHaftungsbetrag ? _List_fromArray(
-												[
-													A3(
-													$author$project$View$Components$row3,
-													'Übernommener Haftungsbetrag',
-													uebernommenerWertText(kind.haftung.vaterUebernommen),
-													uebernommenerWertText(kind.haftung.mutterUebernommen))
-												]) : _List_Nil,
+												])),
+											A2(
+											$elm$html$Html$tbody,
+											_List_Nil,
 											_Utils_ap(
 												_List_fromArray(
 													[
+														A2(
+														$elm$html$Html$tr,
+														_List_Nil,
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$td,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$class('has-text-left'),
+																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Gesamtbedarf des Kindes (siehe Schritt 2)')
+																	])),
+																A2(
+																$elm$html$Html$td,
+																_List_fromArray(
+																	[
+																		A2($elm$html$Html$Attributes$attribute, 'colspan', '2'),
+																		$elm$html$Html$Attributes$class('has-text-centered'),
+																		A2($elm$html$Html$Attributes$style, 'padding', '0.5rem'),
+																		A2($elm$html$Html$Attributes$attribute, 'data-label', 'Betrag')
+																	]),
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text(
+																		$author$project$View$Components$euro(kindErgebnis.gesamtbedarf))
+																	]))
+															])),
 														A3(
 														$author$project$View$Components$row3,
-														'Verteilbarer Betrag (siehe Schritt 1)',
-														$author$project$View$Components$euro(ergebnis.verteilbarerBetragVater),
-														$author$project$View$Components$euro(ergebnis.verteilbarerBetragMutter))
+														'Haftungsanteil (siehe Schritt 1)',
+														$author$project$View$Components$prozent(ergebnis.haftungsanteilVater),
+														$author$project$View$Components$prozent(ergebnis.haftungsanteilMutter)),
+														A3(
+														$author$project$View$Components$row3,
+														'Haftungsbetrag vor Begrenzung (Haftungsanteil × Gesamtbedarf)',
+														$author$project$View$Components$euro(ergebnis.haftungsanteilVater * kindErgebnis.gesamtbedarf),
+														$author$project$View$Components$euro(ergebnis.haftungsanteilMutter * kindErgebnis.gesamtbedarf))
 													]),
 												_Utils_ap(
-													(mehrere && (hinweise.begrenztVater || hinweise.begrenztMutter)) ? _List_fromArray(
+													hatUebernommenenHaftungsbetrag ? _List_fromArray(
 														[
 															A3(
 															$author$project$View$Components$row3,
-															'Anteil, der nach der Kürzung bleibt',
-															A2(kuerzungsfaktor, kindErgebnis.haftungsbetragVater, kindErgebnis.haftungsbetragVaterVorBegrenzung),
-															A2(kuerzungsfaktor, kindErgebnis.haftungsbetragMutter, kindErgebnis.haftungsbetragMutterVorBegrenzung))
+															'Übernommener Haftungsbetrag',
+															uebernommenerWertText(kind.haftung.vaterUebernommen),
+															uebernommenerWertText(kind.haftung.mutterUebernommen))
 														]) : _List_Nil,
-													_List_fromArray(
-														[
-															A3(
-															$author$project$View$Components$row3,
-															'Haftungsbetrag nach Begrenzung',
-															$author$project$View$Components$euro(kindErgebnis.haftungsbetragVater),
-															$author$project$View$Components$euro(kindErgebnis.haftungsbetragMutter))
-														]))))))
+													_Utils_ap(
+														_List_fromArray(
+															[
+																A3(
+																$author$project$View$Components$row3,
+																'Verteilbarer Betrag (siehe Schritt 1)',
+																$author$project$View$Components$euro(ergebnis.verteilbarerBetragVater),
+																$author$project$View$Components$euro(ergebnis.verteilbarerBetragMutter))
+															]),
+														_Utils_ap(
+															(mehrere && (hinweise.begrenztVater || hinweise.begrenztMutter)) ? _List_fromArray(
+																[
+																	A3(
+																	$author$project$View$Components$row3,
+																	'Anteil, der nach der Kürzung bleibt',
+																	A2(kuerzungsfaktor, kindErgebnis.haftungsbetragVater, kindErgebnis.haftungsbetragVaterVorBegrenzung),
+																	A2(kuerzungsfaktor, kindErgebnis.haftungsbetragMutter, kindErgebnis.haftungsbetragMutterVorBegrenzung))
+																]) : _List_Nil,
+															_List_fromArray(
+																[
+																	A3(
+																	$author$project$View$Components$row3,
+																	'Haftungsbetrag nach Begrenzung',
+																	$author$project$View$Components$euro(kindErgebnis.haftungsbetragVater),
+																	$author$project$View$Components$euro(kindErgebnis.haftungsbetragMutter))
+																]))))))
+										])),
+									$elm$core$List$isEmpty(alleHinweise) ? $elm$html$Html$text('') : A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('asgla-hinweis-grid')
+										]),
+									alleHinweise),
+									kind.haftung.formularOffen ? A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('hhinweis-form')
+										]),
+									_List_fromArray(
+										[
+											A5(
+											$author$project$View$Components$viewVorschlagHaftungsanteil,
+											nr,
+											kind,
+											hinweise,
+											A3(vorschlag, hinweise.deckelVater, hinweise.hoechstbetragVater, kindErgebnis.haftungsbetragVater),
+											A3(vorschlag, hinweise.deckelMutter, hinweise.hoechstbetragMutter, kindErgebnis.haftungsbetragMutter))
+										])) : $elm$html$Html$text(''),
+									A2($author$project$View$Components$viewZusatzbedarfLeistungen, kind, kindErgebnis),
+									A2(
+									$elm$html$Html$div,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('schritt-fazit')
+										]),
+									_List_fromArray(
+										[
+											A2(
+											$author$project$View$Components$viewFazitZeile,
+											'Differenz',
+											$author$project$View$Components$euro(kindErgebnis.differenzAnteil)),
+											A2(
+											$author$project$View$Components$viewFazitZeile,
+											'Auszugleichender Betrag (1/2) von ' + ($author$project$Utils$Format$personToString(kindErgebnis.nichtanspruchsberechtigt) + (' zu leisten an ' + $author$project$Utils$Format$personToString(kindErgebnis.anspruchsberechtigt))),
+											$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag))
+										]))
 								])),
-							$elm$core$List$isEmpty(alleHinweise) ? $elm$html$Html$text('') : A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('asgla-hinweis-grid')
-								]),
-							alleHinweise),
-							kind.haftung.formularOffen ? A2(
-							$elm$html$Html$div,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('hhinweis-form')
-								]),
-							_List_fromArray(
-								[
-									A5(
-									$author$project$View$Components$viewVorschlagHaftungsanteil,
-									nr,
-									kind,
-									hinweise,
-									A3(vorschlag, hinweise.deckelVater, hinweise.hoechstbetragVater, kindErgebnis.haftungsbetragVater),
-									A3(vorschlag, hinweise.deckelMutter, hinweise.hoechstbetragMutter, kindErgebnis.haftungsbetragMutter))
-								])) : $elm$html$Html$text(''),
-							A2($author$project$View$Components$viewZusatzbedarfLeistungen, kind, kindErgebnis),
 							A2(
 							$elm$html$Html$div,
 							_List_fromArray(
 								[
-									$elm$html$Html$Attributes$class('schritt-fazit')
+									$elm$html$Html$Attributes$class('schritt-abschnitt')
 								]),
 							_List_fromArray(
 								[
-									A2(
-									$author$project$View$Components$viewFazitZeile,
-									'Differenz',
-									$author$project$View$Components$euro(kindErgebnis.differenzAnteil)),
-									A2(
-									$author$project$View$Components$viewFazitZeile,
-									'Auszugleichender Betrag (1/2) von ' + ($author$project$Utils$Format$personToString(kindErgebnis.nichtanspruchsberechtigt) + (' zu leisten an ' + $author$project$Utils$Format$personToString(kindErgebnis.anspruchsberechtigt))),
-									$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag))
-								]))
-						])),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('schritt-abschnitt')
-						]),
-					_List_fromArray(
-						[
-							A2($author$project$View$Components$viewSchrittKopf, '4', 'Kindergeldverrechnung'),
-							(kind.alter >= 18) ? A2(
-							$elm$html$Html$p,
-							_List_Nil,
-							_List_fromArray(
-								[
-									$elm$html$Html$text(
-									'Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. ' + ($author$project$Utils$Format$personToString(kind.kindergeldEmpfaenger) + (' bezieht es und muss es dem Kind zukommen lassen. Ausgleichsanspruch: ' + $author$project$View$Components$euro(kindErgebnis.ausgleichsanspruch))))
-								])) : A2(
-							$elm$html$Html$div,
-							_List_Nil,
-							_List_fromArray(
-								[
+									A2($author$project$View$Components$viewSchrittKopf, '4', 'Kindergeldverrechnung'),
 									A2(
 									$elm$html$Html$table,
 									_List_fromArray(
@@ -19977,36 +20390,37 @@ var $author$project$View$Components$viewKindRechenweg = F4(
 													'Rechnung Ausgleichsanspruch',
 													$author$project$View$Components$euro(kindErgebnis.auszugleichenderBetrag) + (' ' + (rechenzeichen + (' ' + ($author$project$View$Components$euro(kindErgebnis.betreuungsanteil) + (' = ' + $author$project$View$Components$euro(kindErgebnis.ausgleichsanspruch)))))))
 												]))
-										]))
-								])),
-							A2(
-							$elm$html$Html$p,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('mt-4 has-text-grey')
-								]),
-							_List_fromArray(
-								[
-									$elm$html$Html$text('Der Ausgleichsanspruch ist auf volle Euro aufzurunden.')
-								])),
-							A2(
-							$author$project$View$Components$viewGesamtergebnis,
-							(mehrere ? ('Für Kind ' + ($elm$core$String$fromInt(nr + 1) + ' von ')) : 'Daher insgesamt von ') + ($author$project$Utils$Format$personToString(kindErgebnis.zahler) + (' an ' + ($author$project$Utils$Format$personToString(kindErgebnis.empfaenger) + ' zu leistende Ausgleichszahlung'))),
-							kindErgebnis.zahlbetrag)
+										])),
+									A2(
+									$elm$html$Html$p,
+									_List_fromArray(
+										[
+											$elm$html$Html$Attributes$class('mt-4 has-text-grey')
+										]),
+									_List_fromArray(
+										[
+											$elm$html$Html$text('Der Ausgleichsanspruch ist auf volle Euro aufzurunden.')
+										])),
+									A2(
+									$author$project$View$Components$viewGesamtergebnis,
+									(mehrere ? ('Für Kind ' + ($elm$core$String$fromInt(nr + 1) + ' von ')) : 'Daher insgesamt von ') + ($author$project$Utils$Format$personToString(kindErgebnis.zahler) + (' an ' + ($author$project$Utils$Format$personToString(kindErgebnis.empfaenger) + ' zu leistende Ausgleichszahlung'))),
+									kindErgebnis.zahlbetrag)
+								]))
 						]))
 				]));
 	});
 var $author$project$View$Components$viewSaldoTabelle = F2(
-	function (kinder, ergebnis) {
-		var kindZeile = F2(
-			function (index, _v0) {
-				var kind = _v0.a;
-				var kindErgebnis = _v0.b;
-				return A2(
-					$author$project$View$Components$row,
-					'Kind ' + ($elm$core$String$fromInt(index + 1) + (' (' + ($elm$core$String$fromInt(kind.alter) + (' Jahre): ' + ($author$project$Utils$Format$personToString(kindErgebnis.zahler) + (' an ' + $author$project$Utils$Format$personToString(kindErgebnis.empfaenger))))))),
-					$author$project$View$Components$euro(kindErgebnis.zahlbetrag));
-			});
+	function (minderjaehrige, ergebnis) {
+		var kindZeile = function (_v0) {
+			var index = _v0.a;
+			var _v1 = _v0.b;
+			var kind = _v1.a;
+			var kindErgebnis = _v1.b;
+			return A2(
+				$author$project$View$Components$row,
+				'Kind ' + ($elm$core$String$fromInt(index + 1) + (' (' + ($elm$core$String$fromInt(kind.alter) + (' Jahre): ' + ($author$project$Utils$Format$personToString(kindErgebnis.zahler) + (' an ' + $author$project$Utils$Format$personToString(kindErgebnis.empfaenger))))))),
+				$author$project$View$Components$euro(kindErgebnis.zahlbetrag));
+		};
 		return A2(
 			$elm$html$Html$table,
 			_List_fromArray(
@@ -20019,7 +20433,7 @@ var $author$project$View$Components$viewSaldoTabelle = F2(
 					$elm$html$Html$tbody,
 					_List_Nil,
 					_Utils_ap(
-						A2($elm$core$List$indexedMap, kindZeile, kinder),
+						A2($elm$core$List$map, kindZeile, minderjaehrige),
 						_List_fromArray(
 							[
 								A2(
@@ -20104,6 +20518,23 @@ var $author$project$View$Components$showErgebnis = function (model) {
 			ergebnis.kinder));
 	var kinder = A3($elm$core$List$map2, $elm$core$Tuple$pair, model.kinder, ergebnis.kinder);
 	var mehrere = $elm$core$List$length(kinder) > 1;
+	var nummeriert = A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, kinder);
+	var minderjaehrige = A2(
+		$elm$core$List$filter,
+		function (_v12) {
+			var _v13 = _v12.b;
+			var kind = _v13.a;
+			return kind.alter < 18;
+		},
+		nummeriert);
+	var volljaehrige = A2(
+		$elm$core$List$filter,
+		function (_v10) {
+			var _v11 = _v10.b;
+			var kind = _v11.a;
+			return kind.alter >= 18;
+		},
+		nummeriert);
 	var renderPersonSection = F2(
 		function (title, person) {
 			var weitereEinkuenfte = function () {
@@ -20419,79 +20850,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							[
 								$elm$html$Html$text('Wer zahlt an wen?')
 							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('ergebnis-flow')
-							]),
-						_List_fromArray(
-							[
-								A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', ergebnis.zahler),
-								A2(
-								$elm$html$Html$div,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('ergebnis-mitte')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$div,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('chevron-wave'),
-												A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
-											]),
-										_List_fromArray(
-											[
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil),
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil),
-												A2(
-												$elm$html$Html$i,
-												_List_fromArray(
-													[
-														$elm$html$Html$Attributes$class('fas fa-chevron-right')
-													]),
-												_List_Nil)
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('ergebnis-betrag')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text(
-												$author$project$View$Components$euro(ergebnis.zahlbetrag))
-											])),
-										A2(
-										$elm$html$Html$p,
-										_List_fromArray(
-											[
-												$elm$html$Html$Attributes$class('ergebnis-betrag-label')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Ausgleichszahlung pro Monat')
-											]))
-									])),
-								A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', ergebnis.empfaenger)
-							])),
-						A2(
+						$elm$core$List$isEmpty(minderjaehrige) ? A2(
 						$elm$html$Html$p,
 						_List_fromArray(
 							[
@@ -20499,10 +20858,98 @@ var $author$project$View$Components$showErgebnis = function (model) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text(
-								(mehrere && (!ergebnis.zahlbetrag)) ? 'Die Beträge für die Kinder gleichen sich aus. Es ist keine Ausgleichszahlung zu leisten.' : ($author$project$View$Components$nominativMitArtikel(ergebnis.zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(ergebnis.empfaenger) + (' ' + ($author$project$View$Components$euro(ergebnis.zahlbetrag) + ' pro Monat.'))))))
+								$elm$html$Html$text('Zwischen den Eltern gibt es keinen Ausgleich. Jeder Elternteil zahlt seinen Anteil direkt an das volljährige Kind.')
+							])) : A2(
+						$elm$html$Html$div,
+						_List_Nil,
+						_List_fromArray(
+							[
+								A2(
+								$elm$html$Html$div,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('ergebnis-flow')
+									]),
+								_List_fromArray(
+									[
+										A2($author$project$View$Components$viewErgebnisPerson, 'Zahlt', ergebnis.zahler),
+										A2(
+										$elm$html$Html$div,
+										_List_fromArray(
+											[
+												$elm$html$Html$Attributes$class('ergebnis-mitte')
+											]),
+										_List_fromArray(
+											[
+												A2(
+												$elm$html$Html$div,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('chevron-wave'),
+														A2($elm$html$Html$Attributes$attribute, 'aria-hidden', 'true')
+													]),
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$i,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('fas fa-chevron-right')
+															]),
+														_List_Nil),
+														A2(
+														$elm$html$Html$i,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('fas fa-chevron-right')
+															]),
+														_List_Nil),
+														A2(
+														$elm$html$Html$i,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$class('fas fa-chevron-right')
+															]),
+														_List_Nil)
+													])),
+												A2(
+												$elm$html$Html$p,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('ergebnis-betrag')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text(
+														$author$project$View$Components$euro(ergebnis.zahlbetrag))
+													])),
+												A2(
+												$elm$html$Html$p,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('ergebnis-betrag-label')
+													]),
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Ausgleichszahlung pro Monat')
+													]))
+											])),
+										A2($author$project$View$Components$viewErgebnisPerson, 'Erhält', ergebnis.empfaenger)
+									])),
+								A2(
+								$elm$html$Html$p,
+								_List_fromArray(
+									[
+										$elm$html$Html$Attributes$class('ergebnis-satz')
+									]),
+								_List_fromArray(
+									[
+										$elm$html$Html$text(
+										(($elm$core$List$length(minderjaehrige) > 1) && (!ergebnis.zahlbetrag)) ? 'Die Beträge für die Kinder gleichen sich aus. Es ist keine Ausgleichszahlung zu leisten.' : ($author$project$View$Components$nominativMitArtikel(ergebnis.zahler) + (' zahlt ' + ($author$project$View$Components$dativMitArtikel(ergebnis.empfaenger) + (' ' + ($author$project$View$Components$euro(ergebnis.zahlbetrag) + ' pro Monat.'))))))
+									]))
 							])),
-						mehrere ? A2($author$project$View$Components$viewSaldoTabelle, kinder, ergebnis) : $elm$html$Html$text(''),
+						($elm$core$List$length(minderjaehrige) > 1) ? A2($author$project$View$Components$viewSaldoTabelle, minderjaehrige, ergebnis) : $elm$html$Html$text(''),
+						$author$project$View$Components$viewAnKinder(volljaehrige),
 						A2(
 						$elm$html$Html$p,
 						_List_fromArray(
@@ -20886,7 +21333,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 								_List_fromArray(
 									[
 										viewUngedeckterBedarf,
-										mehrere ? A2(
+										($elm$core$List$length(minderjaehrige) > 1) ? A2(
 										$elm$html$Html$div,
 										_List_fromArray(
 											[
@@ -20894,7 +21341,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 											]),
 										_List_fromArray(
 											[
-												A2($author$project$View$Components$viewSchrittKopf, '5', 'Verrechnung aller Kinder'),
+												A2($author$project$View$Components$viewSchrittKopf, '5', 'Verrechnung der minderjährigen Kinder'),
 												A2(
 												$elm$html$Html$p,
 												_List_fromArray(
@@ -20905,7 +21352,7 @@ var $author$project$View$Components$showErgebnis = function (model) {
 													[
 														$elm$html$Html$text('Jeder Betrag ist je Kind auf volle Euro aufgerundet. Gegenläufige Beträge werden miteinander verrechnet.')
 													])),
-												A2($author$project$View$Components$viewSaldoTabelle, kinder, ergebnis),
+												A2($author$project$View$Components$viewSaldoTabelle, minderjaehrige, ergebnis),
 												A2(
 												$author$project$View$Components$viewGesamtergebnis,
 												'Daher insgesamt von ' + ($author$project$Utils$Format$personToString(ergebnis.zahler) + (' an ' + ($author$project$Utils$Format$personToString(ergebnis.empfaenger) + ' zu leistende Ausgleichszahlung'))),

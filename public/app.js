@@ -858,6 +858,54 @@ app.ports.generatePdf.subscribe(async (data) => {
         y -= boxHeight + 10;
     };
 
+    // Volljährige: Teilschuld jedes Elternteils gegenüber dem Kind, kein Ausgleich zwischen den Eltern
+    const zeichneVolljaehrig = (data, index) => {
+        const absatz = (text) => {
+            for (const line of wrapText(text, font, 11, A4_WIDTH - 2 * margin)) {
+                checkSpace(1);
+                page.drawText(line, { x: margin, y, size: 11, font, color: rgb(0, 0, 0) });
+                y -= 15;
+            }
+            y -= 6;
+        };
+        const beide = (titel, vater, mutter) => absatz(`${titel}: Vater ${vater}, Mutter ${mutter}`);
+        const masse = data.nachrangMasse;
+
+        y -= 10;
+        absatz("Unterhalt an das volljährige Kind: Jeder Elternteil schuldet dem Kind seinen eigenen Anteil (§ 1606 Abs. 3 Satz 1 BGB). Zwischen den Eltern wird nichts verrechnet.");
+        if (masse) {
+            beide("Verfügbar nach angemessenem Selbstbehalt", `${masse.masseVater} €`, `${masse.masseMutter} €`);
+            beide("Abzug der Haftungsbeträge vorrangiger Kinder", `${masse.vorrangVater} €`, `${masse.vorrangMutter} €`);
+        }
+        beide("Haftungsanteil", `${data.quoteVater} %`, `${data.quoteMutter} %`);
+        beide("Anteil am Gesamtbedarf", `${data.anteilQuoteVater} €`, `${data.anteilQuoteMutter} €`);
+        beide("Obergrenze (allein nach eigenem Einkommen)", `${data.obergrenzeVater} €`, `${data.obergrenzeMutter} €`);
+        beide("Haftungsbetrag", `${data.haftungsbetragVater} €`, `${data.haftungsbetragMutter} €`);
+
+        const gekuerzt = parseEuro(data.haftungsbetragVaterVorBegrenzung) > parseEuro(data.haftungsbetragVater)
+            || parseEuro(data.haftungsbetragMutterVorBegrenzung) > parseEuro(data.haftungsbetragMutter);
+        if (gekuerzt) absatz("Die Beträge sind gekürzt, weil das verfügbare Einkommen nicht für alle Ansprüche reicht (Mangelfall).");
+
+        const fehlt = parseEuro(data.fehlbetrag);
+        if (fehlt > 0) {
+            absatz(`Vom Bedarf bleiben ${data.fehlbetrag} € ungedeckt.`
+                + (data.gedeckelt ? " Ob der andere Elternteil den durch die Obergrenze entstehenden Fehlbetrag auffüllen muss, ist nicht höchstrichterlich geklärt. Der Rechner legt ihn nicht um." : ""));
+        }
+
+        const getragen = (person) => [...(data.mehrbedarf || []), ...(data.sonderbedarf || []), ...(data.erbrachteLeistungen || [])]
+            .filter(item => item.bezahltVon === person)
+            .reduce((sum, item) => sum + parseEuro(item.kos), 0);
+        if (getragen("Vater") > 0 || getragen("Mutter") > 0) {
+            absatz(`Bereits direkt getragen: Vater ${formatEuroNumber(getragen("Vater"))} €, Mutter ${formatEuroNumber(getragen("Mutter"))} €. Das ist nicht abgezogen. Mit Zustimmung des Kindes kann jeder Elternteil es auf seinen eigenen Anteil verrechnen.`);
+        }
+        absatz(`Das volle Kindergeld ist beim Bedarf abgezogen (§ 1612b Abs. 1 Nr. 2 BGB). ${data.kindergeldEmpfaenger} bezieht es und muss es dem Kind zukommen lassen.`);
+
+        if (!mehrere) drawUngedeckterBedarf();
+        const praefix = mehrere ? `Kind ${index + 1}: ` : "";
+        drawErgebnisBox(`${praefix}Vater zahlt an das Kind ${formatEuroNumber(parseEuro(data.unterhaltVater))} €`);
+        drawErgebnisBox(`${praefix}Mutter zahlt an das Kind ${formatEuroNumber(parseEuro(data.unterhaltMutter))} €`);
+    };
+
     // Angaben und Rechenschritte eines Kindes. `data` enthält die Elternwerte und die Werte dieses Kindes.
     // lean-ctx: Rumpf nicht eingerückt, damit der Diff lesbar bleibt; beim nächsten Umbau des PDFs einrücken
     const zeichneKind = (data, index) => {
@@ -933,19 +981,22 @@ app.ports.generatePdf.subscribe(async (data) => {
     ];
 
 
+
     const nichtKindergeldEmpfaenger = data.kindergeldEmpfaenger === "Vater" ? "Mutter" : "Vater";
-    const kindergeldVerrechnungText = data.volljaehrig
-        ? "Bei volljährigen Kindern deckt das volle Kindergeld den eigenen Bedarf (§ 1612b Abs. 1 Nr. 2 BGB). Zwischen den Eltern wird es nicht verrechnet. "
-            + `${data.kindergeldEmpfaenger || ""} bezieht es und muss es dem Kind zukommen lassen.`
-        : "Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. "
+    const kindergeldVerrechnungText = "Durch den Abzug des hälftigen Kindergeldes vom Bedarf wurde der Baranteil bereits abgegolten. "
         + "Verbleibend ist allein die Verrechnung des Betreuungsanteils in Höhe von "
         + `${data.kindergeldBetreuungsanteilAusgleich || "0,00"}€ von ${data.kindergeldEmpfaenger || ""} an ${nichtKindergeldEmpfaenger}:`;
 
     const kindTitle = (mehrere ? `Kind ${index + 1}` : "Angaben zum Kind") + " (Alter: " + data.kindsalter + " Jahre)";
-    drawSideBySideTables(kindTitle, kindRows, "Kindergeldverrechnung", kindergeldRows,
+    drawSideBySideTables(kindTitle, kindRows, data.volljaehrig ? "Kindergeld" : "Kindergeldverrechnung", kindergeldRows,
         "",
         ""
     );
+
+    if (data.volljaehrig) {
+        zeichneVolljaehrig(data, index);
+        return;
+    }
 
     const vaterBegrenzt = parseEuro(data.haftungsbetragVaterVorBegrenzung) > parseEuro(data.haftungsbetragVater);
     const mutterBegrenzt = parseEuro(data.haftungsbetragMutterVorBegrenzung) > parseEuro(data.haftungsbetragMutter);
@@ -1157,9 +1208,7 @@ app.ports.generatePdf.subscribe(async (data) => {
     const paidByMutter = sumPaidItems(paidByMutterItems);
     const abzugVater = data.kindergeldEmpfaenger === "Vater" ? parseEuro(data.kindergeldAnrechnung) : 0;
     const abzugMutter = data.kindergeldEmpfaenger === "Mutter" ? parseEuro(data.kindergeldAnrechnung) : 0;
-    const anrechnungText = data.volljaehrig
-        ? "Volljährig: keine Kindergeldanrechnung"
-        : "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger:";
+    const anrechnungText = "Anrechnung hälftiges Kindergeld beim Kindergeldempfänger:";
 
     drawZusatzbedarfLeistungenTable(
         "Bereits getragene Zusatzbedarfe und erbrachte Leistungen",
@@ -1232,9 +1281,7 @@ app.ports.generatePdf.subscribe(async (data) => {
     y -= 20;
     const kindergeldWirdAddiert = data.anspruchsberechtigtNachAnrechnung === nichtKindergeldEmpfaenger;
     const ausgleichsanspruchRechenzeichen = kindergeldWirdAddiert ? "+" : "-";
-    const zwischenschritteRows = data.volljaehrig ? [
-        ["Ausgleichsanspruch", `${data.ausgleichsanspruchNachAnrechnung || "0,00"} €`],
-    ] : [
+    const zwischenschritteRows = [
         ["Auszugleichender Betrag (1/2)", `${data.auszugleichenderBetragNachAnrechnung || "0,00"} €`],
         [
             `Betreuungsanteil Kindergeld von ${data.kindergeldEmpfaenger || ""} an ${nichtKindergeldEmpfaenger}`,
@@ -1335,22 +1382,27 @@ app.ports.generatePdf.subscribe(async (data) => {
 
     if (mehrere) {
         newPage();
-        page.drawText("Verrechnung aller Kinder", { x: margin, y, size: 14, font: boldFont, color: rgb(0, 0, 0) });
+        page.drawText("Übersicht aller Kinder", { x: margin, y, size: 14, font: boldFont, color: rgb(0, 0, 0) });
         y -= 24;
         data.kinder.forEach((kind, index) => {
+            const zahlung = kind.volljaehrig
+                ? `Vater an das Kind ${kind.unterhaltVater} €, Mutter an das Kind ${kind.unterhaltMutter} €`
+                : `${kind.zahler} an ${kind.empfaenger} ${formatEuroNumber(parseEuro(kind.zahlbetrag))} €`;
             page.drawText(
-                `Kind ${index + 1} (${kind.kindsalter} Jahre): ${kind.zahler} an ${kind.empfaenger} ${formatEuroNumber(parseEuro(kind.zahlbetrag))} €`,
+                `Kind ${index + 1} (${kind.kindsalter} Jahre): ${zahlung}`,
                 { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0) }
             );
             y -= 18;
         });
         y -= 6;
-        page.drawText("Die Beträge sind je Kind auf volle Euro aufgerundet und miteinander verrechnet.", { x: margin, y, size: 10, font, color: rgb(0, 0, 0) });
+        page.drawText("Zwischen den Eltern werden nur die Beträge der minderjährigen Kinder verrechnet.", { x: margin, y, size: 10, font, color: rgb(0, 0, 0) });
         y -= 20;
         drawUngedeckterBedarf();
-        drawErgebnisBox(
-            `Insgesamt von ${data.zahler} an ${data.empfaenger} zu leistende Ausgleichszahlung: ${formatEuroNumber(parseEuro(data.zahlbetrag))} €`
-        );
+        if (data.kinder.some(kind => !kind.volljaehrig)) {
+            drawErgebnisBox(
+                `Insgesamt von ${data.zahler} an ${data.empfaenger} zu leistende Ausgleichszahlung: ${formatEuroNumber(parseEuro(data.zahlbetrag))} €`
+            );
+        }
     }
 
     y -= 30;

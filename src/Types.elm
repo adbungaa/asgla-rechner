@@ -125,6 +125,14 @@ type alias KindErgebnis =
     , betreuungsanteil : Float
     , kindergeldAbzug : Float
     , kindergeldAnrechnung : Float
+    , quoteVater : Float
+    , quoteMutter : Float
+    , nachrangMasse : Maybe { masseVater : Float, masseMutter : Float, vorrangVater : Float, vorrangMutter : Float }
+    , obergrenzeVater : Float
+    , obergrenzeMutter : Float
+    , unterhaltVater : Float
+    , unterhaltMutter : Float
+    , fehlbetrag : Float
     , baranteilVater : Float
     , baranteilMutter : Float
     , haftungsbetragVaterVorBegrenzung : Float
