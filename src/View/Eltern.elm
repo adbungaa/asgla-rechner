@@ -187,7 +187,7 @@ viewEinkommenMonat model textLabel p =
     in
     div [ class "field asgla-subcard" ]
         [ label [ class "label" ]
-            [ text (textLabel ++ " (€) ")
+            [ text textLabel
             , showTooltip "Monatliches Nettoeinkommen aus der Haupttätigkeit (z.B. Gehalt, Lohn)"
             ]
         , div [ class "control" ]
@@ -229,7 +229,7 @@ viewWeitereEinkuenfte model p =
     in
     div [ class "field asgla-subcard" ]
         [ label [ class "label" ]
-            [ text "Weitere Einkünfte (€) "
+            [ text "Weitere Einkünfte "
             , span [ class "asgla-optional" ] [ text "optional" ]
             , showTooltip ("Hierzu gehören z.B. Mieteinnahmen, Kapitalerträge, Steuererstattungen (1/12 je Monat), Elterngeld, etc. " ++ "Beim Elterngeld tragen Sie bitte nur den über dem Sockelbetrag von 300\u{00A0}€ liegenden Betrag ein (Nr. 2.5 der Leitlinien 2026); bei einem Ausnahmefall nach § 11 BEEG den vollen Betrag. " ++ "Auch der Vorteil durch mietfreies Wohnen im eigenen Haus ist hier zu berücksichtigen.")
             ]
@@ -364,7 +364,7 @@ viewElternPosten postenType model p index eingabe =
     div [ class "entry-row" ]
         [ div [ class "field has-addons entry-controls" ]
             ([ div [ class "control entry-cost" ]
-                [ label [ class "entry-field-label", for costId ] [ text "Betrag (€)" ]
+                [ label [ class "entry-field-label", for costId ] [ text "Betrag" ]
                 , input
                     [ id costId
                     , classList

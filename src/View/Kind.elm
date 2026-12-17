@@ -72,8 +72,6 @@ viewKind model =
         , div [ class "field", style "margin-top" "1.5rem" ]
             [ label [ class "label" ]
                 [ text "Wer erhält das Kindergeld?" ]
-            , p [ class "asgla-help asgla-help-top" ]
-                [ text "Bitte prüfen: Vorausgewählt ist die Mutter. Wählen Sie den Vater, falls er das ", skriptLink "kindergeldverrechnung" "Kindergeld", text " erhält." ]
             , div [ class "control half-width-control" ]
                 [ div [ class "select is-fullwidth" ]
                     [ select
@@ -93,7 +91,7 @@ viewKind model =
             ]
         , div [ class "field", style "margin-top" "1.5rem" ]
             [ label [ class "label" ]
-                [ text "Eigene Einkünfte des Kindes (€) "
+                [ text "Eigene Einkünfte des Kindes "
                 , span [ class "asgla-optional" ] [ text "optional" ]
                 , showTooltip "Hierzu gehören zum Beispiel Ausbildungsgeld oder BAföG-Zahlungen. Eigene Einkünfte des Kindes werden nur so weit angerechnet, wie es den Umständen angemessen ist. Zahlungen aus einem Schülerjob, die nur das Taschengeld erhöhen, werden zum Beispiel nicht angerechnet. Bei weiteren Einkünften wird unter Umständen nicht der volle Betrag angerechnet."
                 ]
@@ -105,7 +103,7 @@ viewKind model =
         , div
             [ class "field asgla-subcard", style "margin-top" "1.5rem" ]
             [ label [ class "label" ]
-                [ text "Mehrbedarf des Kindes (€) "
+                [ text "Mehrbedarf des Kindes "
                 , span [ class "asgla-optional" ] [ text "optional" ]
                 , showTooltip "Mehrbedarf: zusätzliche Kosten des Kindes, die regelmäßig pro Monat anfallen, z. B. Nachhilfe oder Zahnspange."
                 ]
@@ -116,7 +114,7 @@ viewKind model =
             ]
         , div [ class "field asgla-subcard" ]
             [ label [ class "label" ]
-                [ text "Sonderbedarf des Kindes (€) "
+                [ text "Sonderbedarf des Kindes "
                 , span [ class "asgla-optional" ] [ text "optional" ]
                 , showTooltip "Sonderbedarf: zusätzliche Kosten des Kindes, die einmalig anfallen, z. B. für eine größere Anschaffung."
                 ]
@@ -127,7 +125,7 @@ viewKind model =
             ]
         , div [ class "field asgla-subcard" ]
             [ label [ class "label" ]
-                [ text "Bereits erbrachte Leistungen der Eltern (€) "
+                [ text "Bereits erbrachte Leistungen der Eltern "
                 , span [ class "asgla-optional" ] [ text "optional" ]
                 , showTooltip "Weitere bereits erbrachte Leistungen der Eltern (z.B. Kleidung, Essensgeld (Kita, Schule))"
                 ]
@@ -210,7 +208,7 @@ viewBedarf bedarfsTyp model index eingabe =
     div [ class "entry-row" ]
         [ div [ class "field has-addons entry-controls" ]
             ([ div [ class "control entry-cost" ]
-                [ label [ class "entry-field-label", for costId ] [ text "Betrag (€)" ]
+                [ label [ class "entry-field-label", for costId ] [ text "Betrag" ]
                 , input
                     [ id costId
                     , classList
@@ -369,7 +367,7 @@ viewKindEinkuenfte model index eingabe =
     div [ class "entry-row" ]
         [ div [ class "field has-addons entry-controls" ]
             ([ div [ class "control entry-cost" ]
-                [ label [ class "entry-field-label", for costId ] [ text "Betrag (€)" ]
+                [ label [ class "entry-field-label", for costId ] [ text "Betrag" ]
                 , input
                     [ id costId
                     , classList
@@ -413,7 +411,7 @@ viewIndividuelleRegelbedarf : Model -> Html Msg
 viewIndividuelleRegelbedarf model =
     div [ class "field", style "margin-top" "1.5rem" ]
         [ label [ class "label" ]
-            [ text "Individueller Regelbedarf für das Kind (€) "
+            [ text "Individueller Regelbedarf für das Kind "
             ]
         , div [ class "control half-width-control" ]
             [ div [ class "euro-input" ]

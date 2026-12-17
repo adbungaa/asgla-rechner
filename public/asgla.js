@@ -22661,7 +22661,7 @@ var $author$project$View$Eltern$viewElternPosten = F5(
 											]),
 										_List_fromArray(
 											[
-												$elm$html$Html$text('Betrag (€)')
+												$elm$html$Html$text('Betrag')
 											])),
 										A2(
 										$elm$html$Html$input,
@@ -23103,7 +23103,7 @@ var $author$project$View$Eltern$viewEinkommenMonat = F3(
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text(textLabel + ' (€) '),
+							$elm$html$Html$text(textLabel),
 							$author$project$View$Components$showTooltip('Monatliches Nettoeinkommen aus der Haupttätigkeit (z.B. Gehalt, Lohn)')
 						])),
 					A2(
@@ -23626,7 +23626,7 @@ var $author$project$View$Eltern$viewWeitereEinkuenfte = F2(
 						]),
 					_List_fromArray(
 						[
-							$elm$html$Html$text('Weitere Einkünfte (€) '),
+							$elm$html$Html$text('Weitere Einkünfte '),
 							A2(
 							$elm$html$Html$span,
 							_List_fromArray(
@@ -23873,7 +23873,7 @@ var $author$project$View$Kind$viewBedarf = F4(
 											]),
 										_List_fromArray(
 											[
-												$elm$html$Html$text('Betrag (€)')
+												$elm$html$Html$text('Betrag')
 											])),
 										A2(
 										$elm$html$Html$input,
@@ -24277,7 +24277,7 @@ var $author$project$View$Kind$viewIndividuelleRegelbedarf = function (model) {
 					]),
 				_List_fromArray(
 					[
-						$elm$html$Html$text('Individueller Regelbedarf für das Kind (€) ')
+						$elm$html$Html$text('Individueller Regelbedarf für das Kind ')
 					])),
 				A2(
 				$elm$html$Html$div,
@@ -24384,7 +24384,7 @@ var $author$project$View$Kind$viewKindEinkuenfte = F3(
 											]),
 										_List_fromArray(
 											[
-												$elm$html$Html$text('Betrag (€)')
+												$elm$html$Html$text('Betrag')
 											])),
 										A2(
 										$elm$html$Html$input,
@@ -24614,18 +24614,6 @@ var $author$project$View$Kind$viewKind = function (model) {
 								$elm$html$Html$text('Wer erhält das Kindergeld?')
 							])),
 						A2(
-						$elm$html$Html$p,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('asgla-help asgla-help-top')
-							]),
-						_List_fromArray(
-							[
-								$elm$html$Html$text('Bitte prüfen: Vorausgewählt ist die Mutter. Wählen Sie den Vater, falls er das '),
-								A2($author$project$View$Components$skriptLink, 'kindergeldverrechnung', 'Kindergeld'),
-								$elm$html$Html$text(' erhält.')
-							])),
-						A2(
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
@@ -24692,7 +24680,7 @@ var $author$project$View$Kind$viewKind = function (model) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text('Eigene Einkünfte des Kindes (€) '),
+								$elm$html$Html$text('Eigene Einkünfte des Kindes '),
 								A2(
 								$elm$html$Html$span,
 								_List_fromArray(
@@ -24743,7 +24731,7 @@ var $author$project$View$Kind$viewKind = function (model) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text('Mehrbedarf des Kindes (€) '),
+								$elm$html$Html$text('Mehrbedarf des Kindes '),
 								A2(
 								$elm$html$Html$span,
 								_List_fromArray(
@@ -24795,7 +24783,7 @@ var $author$project$View$Kind$viewKind = function (model) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text('Sonderbedarf des Kindes (€) '),
+								$elm$html$Html$text('Sonderbedarf des Kindes '),
 								A2(
 								$elm$html$Html$span,
 								_List_fromArray(
@@ -24847,7 +24835,7 @@ var $author$project$View$Kind$viewKind = function (model) {
 							]),
 						_List_fromArray(
 							[
-								$elm$html$Html$text('Bereits erbrachte Leistungen der Eltern (€) '),
+								$elm$html$Html$text('Bereits erbrachte Leistungen der Eltern '),
 								A2(
 								$elm$html$Html$span,
 								_List_fromArray(
@@ -25158,7 +25146,7 @@ var $author$project$View$Layout$viewForm = function (model) {
 					]),
 				_List_fromArray(
 					[
-						$elm$html$Html$text('Felder mit * sind Pflichtfelder. Felder mit „optional“ dürfen leer bleiben.')
+						$elm$html$Html$text('Felder mit * sind Pflichtfelder.')
 					])),
 				A4(
 				$author$project$View$Layout$viewSchritt,

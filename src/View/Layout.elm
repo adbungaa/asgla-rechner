@@ -21,7 +21,7 @@ viewForm : Model -> Html Msg
 viewForm model =
     form [ class "asgla-form" ]
         [ p [ class "asgla-hinweis" ]
-            [ text "Felder mit * sind Pflichtfelder. Felder mit „optional“ dürfen leer bleiben." ]
+            [ text "Felder mit * sind Pflichtfelder." ]
         , viewSchritt "1"
             "Zeitraum wählen"
             "Wählen Sie den Monat und das Jahr der Berechnung. Bei der Durchschnittsberechnung zählt nur das Jahr."
